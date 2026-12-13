@@ -6,7 +6,7 @@
 **Current-Chain Verdict:** `NOT_EVALUATED`
 
 ## Executive Summary
-`apps/.av` is the sealed S0–S9 contract, attestation, and governance repository for the Sovereign Stack. All 14 `.av` contracts are mechanically field-audited, the S3–S9 attestation chain is signed offline with `ML-DSA-87` (NIST FIPS 204, private key held outside the repository), and `docker.av` binds the `av-sovereign:0.1.0-pre-release` OCI image to the S8/S9 DAG root. The `NOT_EVALUATED` verdict is preserved pending external Phase 7 evaluation.
+`Architecural Vectors (.av)` is the sealed S0–S9 contract, attestation, and governance repository for the Sovereign Stack. All 14 `.av` contracts are mechanically field-audited, the S3–S9 attestation chain is signed offline with `ML-DSA-87` (NIST FIPS 204, private key held outside the repository), and `docker.av` binds the `av-sovereign:0.1.0-pre-release` OCI image to the S8/S9 DAG root. The `NOT_EVALUATED` verdict is preserved pending external Phase 7 evaluation.
 
 ## Verified Test Results
 - **S1d Per-Contract Field Audit:** `14/14` contracts `PASS` (`0` dropped fields)
