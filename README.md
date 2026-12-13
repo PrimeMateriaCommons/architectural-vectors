@@ -1,4 +1,5 @@
-# `Architecural Vectors (.av)` — Sovereign Attestation & Contract Chain
+# `Architecural Vectors (.av)`
+## Sovereign Attestation & Contract Chain
 
 **Version:** `0.1.0-pre-release`  
 **DAG Root:** `sha256:f416cf166ca42e94fa69aa0d793a05572a19381277e4223e42a635ff864d6c83`  
