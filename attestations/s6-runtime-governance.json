@@ -1,0 +1,23 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "gate-decide",
+      "digest": {
+        "sha256": "7c69f96f7fe5971dbf41686cb2e10ce06030f863643589ef58569edcb5d146b8"
+      }
+    }
+  ],
+  "predicateType": "https://av/runtime-governance/v1",
+  "predicate": {
+    "pweh_root": "sha256:7c69f96f7fe5971dbf41686cb2e10ce06030f863643589ef58569edcb5d146b8",
+    "alp_gate_status": {
+      "unstable_array_empty": true
+    },
+    "csl_gate_status": {
+      "operator": "xi_cursor_standard_v1"
+    },
+    "signing_mode": "ML-DSA-87 (S2 default, NIST FIPS 204, OID 2.16.840.1.101.3.4.3.19)",
+    "verdict": "NOT_EVALUATED"
+  }
+}

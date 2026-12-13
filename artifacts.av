@@ -1,0 +1,30 @@
+{
+  "schema": "av/artifacts/v1",
+  "verdict": "NOT_EVALUATED",
+  "key_custody": "ephemeral-tmp-key (/tmp/av-keys/ml-dsa-87-private.pem, mode 0600); rotate to persistent Vault/OS-Keychain for production",
+  "dag_ref": {
+    "dag_index": 5,
+    "dag_root": "sha256:f416cf166ca42e94fa69aa0d793a05572a19381277e4223e42a635ff864d6c83"
+  },
+  "artifacts": {
+    "av-cli": {
+      "version": "0.1.0",
+      "release": "pre-release",
+      "primary_hash": "sha256:d9166169f7e5e3113601c97c1bc726f35f3041a5c3745e3cecea76c2a9838ea6",
+      "secondary_hash": "sha256:7a9058440660a7ca87747d8c441ce359543dc757daa6152d51071eaef67d1888",
+      "s3_attestation": "attestations/s3-rebuild-verified.json",
+      "s3_signature": "attestations/s3-rebuild-verified.sig",
+      "s5_attestation": "attestations/s5-cone-check.json",
+      "s5_signature": "attestations/s5-cone-check.sig",
+      "s6_attestation": "attestations/s6-runtime-governance.json",
+      "s6_signature": "attestations/s6-runtime-governance.sig",
+      "s7_attestation": "attestations/s7-residual-register.json",
+      "s7_signature": "attestations/s7-residual-register.sig",
+      "s8_attestation": "attestations/s8-sealed-state.json",
+      "s8_signature": "attestations/s8-sealed-state.sig",
+      "s9_attestation": "attestations/s9-governance.json",
+      "s9_signature": "attestations/s9-governance.sig"
+    }
+  },
+  "version": "0.1.0-pre-release"
+}

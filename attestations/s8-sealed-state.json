@@ -1,0 +1,34 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "av-toolchain",
+      "digest": {
+        "primary_hash": "sha256:d9166169f7e5e3113601c97c1bc726f35f3041a5c3745e3cecea76c2a9838ea6",
+        "secondary_hash": "sha256:7a9058440660a7ca87747d8c441ce359543dc757daa6152d51071eaef67d1888"
+      },
+      "version": "0.1.0",
+      "stability": "pre-release"
+    }
+  ],
+  "predicateType": "https://av/sealed-state/v1",
+  "predicate": {
+    "chain_verdict": "NOT_EVALUATED",
+    "verdict_reason": "Toolchain sealing complete. Chain evaluation requires Phase 7 package supply and external evaluation.",
+    "dag_root": "sha256:52b40648aa6c47f8d9100a999f4d98e1ece92dcbf00f8d46802a6af758953ea7",
+    "sealed_attestations": [
+      "attestations/audit-attestation.sig",
+      "attestations/s3-rebuild-verified.sig",
+      "artifacts.av.sig",
+      "attestations/s5-cone-check.sig",
+      "attestations/s6-runtime-governance.sig",
+      "attestations/s7-residual-register.sig"
+    ],
+    "invariants": [
+      "Zero remote endpoints in local-first mode",
+      "ML-DSA-87 (NIST FIPS 204) default signing",
+      "Hermetic Docker builds (--network=none)",
+      "Host builds are deterministic (Layer C PASS)"
+    ]
+  }
+}

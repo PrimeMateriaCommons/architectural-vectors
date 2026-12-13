@@ -1,0 +1,41 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "av-toolchain-governance",
+      "digest": {
+        "sha256": "52b40648aa6c47f8d9100a999f4d98e1ece92dcbf00f8d46802a6af758953ea7"
+      }
+    }
+  ],
+  "predicateType": "https://av/governance/v1",
+  "predicate": {
+    "governance_agenda": {
+      "key_rotation": {
+        "policy": "ML-DSA-87 keys rotate annually or upon compromise.",
+        "mechanism": "The new public key must be signed by the old private key (cross-signing) and appended as S9.1. Consumers trust the chain, not just the leaf.",
+        "revocation": "Revoked keys are recorded in a local Tombstone contract."
+      },
+      "stability_transition": {
+        "current": "0.1.0-pre-release",
+        "target": "1.0.0-stable",
+        "criteria": [
+          "No CRITICAL residuals in the S7 register.",
+          "Layer B (Nix) must be executed, not residualized.",
+          "S6-3 (ALP mock_manifest) must be replaced with live_qpu.",
+          "Three consecutive successful S3 hermetic rebuilds over 30 days."
+        ]
+      },
+      "residual_cadence": {
+        "policy": "Review S7 residual register on every minor version bump or every 90 days.",
+        "required_action": "Residuals older than 180 days must either be CLOSED or escalate to a formal architectural blocker."
+      },
+      "maintenance_triggers": {
+        "unresidualize_layer_b": "When host has Nix installed and flake.nix is authored, run S3 Layer B and update S7.",
+        "unresidualize_s6_3": "When QPU hardware is available, generate Q-SQD block and re-run S6 with live_qpu.",
+        "cve_response": "If a critical CVE is found in rustc, lean, or ML-DSA libraries, the current sealed state is marked DEPRECATED and a new S0-S8 chain is generated."
+      }
+    },
+    "next_evaluation_gate": "Supply of Phase 7 package + external chain evaluation."
+  }
+}

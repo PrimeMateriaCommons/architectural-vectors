@@ -1,0 +1,19 @@
+# Multi-stage production-grade Sovereign Stack OCI image (docker.av)
+FROM rust:1.85-slim AS rust-builder
+WORKDIR /src
+COPY crates /src
+COPY .cargo-cache /usr/local/cargo
+RUN cargo build --offline -p av-cli --release
+
+FROM node:22-slim AS runtime
+RUN groupadd -r sovereign && useradd -r -g sovereign sovereign
+WORKDIR /app
+COPY --from=rust-builder /src/target/release/av /usr/local/bin/av
+COPY apps/prime-server /app/prime-server
+COPY apps/sovereign-workstation/dist /app/sovereign-workstation/dist
+COPY apps/.av/artifacts.av /app/.av/artifacts.av
+COPY apps/.av/artifacts.av.sig /app/.av/artifacts.av.sig
+COPY apps/.av/keys/ml-dsa-87-public.pem /app/.av/keys/ml-dsa-87-public.pem
+USER sovereign
+EXPOSE 8443
+CMD ["node", "--experimental-strip-types", "/app/prime-server/src/main.ts"]
