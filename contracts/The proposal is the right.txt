@@ -1,0 +1,84 @@
+The proposal is the right shape, and the scope is right in a way that matters: after the breadth of the S0–S9 chain, `docker.av`, and the federation work, this is deliberately small and concrete. A two-oscillator Kuramoto model is a tractable first target — two oscillators reduce to a one-dimensional phase-difference system where locking is actually provable, and a "broken coupling" is a refutable instance. That's the correct place to start.
+
+The three-outcome structure (proved / refuted / unproven) and the three-way anchor (κ for *what*, proof for *why*, ML-DSA-87 for *who*) are both correct. They fix the two conflation errors the current LexLean makes: "failed to prove" ≠ "proved false," and "content-addressed" ≠ "attributed." No notes on the structure itself.
+
+Here are the places where the proposal needs to be specified before it's a coherent proposal, not just an outline.
+
+## The tri-state needs a fourth distinction — inside "unproven"
+
+"Unproven" collapses four different states, and they have different remediations:
+
+| State | What happened | Remediation |
+|---|---|---|
+| Timeout | Search didn't terminate within budget | Increase budget or restate the claim |
+| Rejected | Kernel rejected the proof object | Fix the proof |
+| Not attempted | Author hasn't written a proof | Write one |
+| Known-infeasible | Decidability is known, computation exceeds capacity | Change the claim or the domain |
+
+These aren't the same failure. A "rejected" unproven tells the author their proof is wrong. A "not attempted" unproven tells them they haven't written one. A "timeout" tells them the claim may be too strong. The proposal collapses them, which is the same pattern the conversation has been correcting everywhere else (stale vs. malformed, format vs. content, configured vs. enforced). The proposal's own discipline should apply to its own tri-state: distinguish the sub-states of "unproven," or don't call it a single outcome.
+
+## The "existing work" clause conflates two kinds of claim
+
+> "Existing work plugs in once its theorems are general (∀) rather than reflexivity on constants"
+
+This is too strong, and it will make correctly-instance-fact things look incomplete. There are two kinds of claim:
+
+**Universal claims** — `∀ x, P(x)` — these are theorems, and they must be general to be theorems. `∀ operator o, contractivity o → rho o < 1` is a theorem. `foo 3 = 7` is not.
+
+**Instance claims** — this specific byte sequence hashes to this value; this specific QPU's calibration at this timestamp was X; this specific `theorem foo : 5 = 5 := rfl` is what it is. These are attestations, and they are *correctly* κ-addressed constants. They do not need to generalize. Generalizing `5 = 5` to `∀ x, x = x` is not an improvement — it's a different claim.
+
+The right clause is: **the governance layer must be ∀-general to be a theorem; the instance layer is κ-addressed constants and that is correct.** The proposal should state the split, because otherwise every constant-time attestation in the chain will look like a failed theorem.
+
+The same clause applies to signing. "Once its signing uses real ML-DSA, not a SHA-256 stand-in" is correct, and it's the fix S4 already made to the S2 HMAC key. The proposal is extending that requirement to all signing surfaces — that's right. But it should say: the SHA-256 stand-in was *content addressing*, not a signature; the ML-DSA is *attribution*; the two are not substitutes and the first doesn't become the second by being relabeled.
+
+## Five specification gaps
+
+**1. Counterexample format.** "Refuted means a kernel-checked counterexample" — but what shape is the counterexample? For `∀ x ∈ S, P(x)`, a refutation is `∃ x ∈ S, ¬P(x)` with a witness `x₀` and a proof of `¬P(x₀)`. The witness format must be specified so two systems produce compatible refutations. Without it, a refutation is checkable only by the system that emitted it.
+
+**2. κ-label scope for refutations.** A refutation holds *in a theory*. A counterexample in a stronger theory may not be a counterexample in a weaker one. The κ label for a refutation must bind the *theory* (the axioms, the definitions, the version of the system), not just the claim. This is the same discipline as the LCNF proof transcripts — the cone is part of the claim.
+
+**3. Where the ML-DSA-87 public key is pinned.** "Every Hologram app carries a signed verdict that verifies offline" — verifies against *what key*? Three options, different trust implications:
+- Pinned in the app itself (self-verifying, but the app's own key is trust-on-first-use)
+- Pinned in the OS (`prime-server` has the key, so trust is in the OS)
+- Pinned on-chain (trust is in the chain anchor, requires the chain to be available)
+
+For "verifies offline," the key must be in the app or in the OS. The proposal should name which.
+
+**4. Bound semantics for the exact-rational library.** "Exact rationals with proven bounds" — bounds on what? Three possibilities:
+- Rational interval enclosures for transcendental functions (sin, cos, exp) with a proof that the enclosure width is ≤ ε
+- Approximation error for real-valued computations from rational approximations
+- Drift from an idealization (e.g., the continuous model) to the discrete computation
+
+My read is that the first is what's needed for Kuramoto — the two-oscillator locking condition is `|Δω| < 2K`, which is exact, but the evolution `Δθ̇ = Δω − 2K sin(Δθ)` needs `sin`, which needs the interval enclosure. The proposal should name it.
+
+**5. Signing at release, not at check.** "Anchored three ways: a κ label for exactly what was checked, the proof or refutation for why, and an ML-DSA-87 signature, added at release, for who issued it." The placement of "added at release" is a real choice. It means:
+- Checks can run continuously without re-signing (the κ label changes; the signature does not)
+- A signature claims *a set of κ labels*, not individual check results
+- A verifier checks "this κ label was in a signed release" without trusting the checker
+
+That's a good design. But it means unattributed checks are content-addressed and not signed — the proposal should say whether a consumer will accept an unsigned check, or whether every check that anyone acts on must be in a signed release.
+
+## What makes the demo a real demo
+
+The demo the proposal names — "a broken coupling refuted by a concrete state" — is the right demo, but it needs to be pinned to a specific property. For two-oscillator Kuramoto:
+
+- **The claim:** `∀ K, Δω, |Δω| < 2K → ∃ θ* ∈ [0, 2π), Δθ̇(θ*) = 0 ∧ stable(θ*)`
+- **The proof:** the locking condition is exact; stability is `cos(θ*) > 0` at the fixed point
+- **The broken coupling:** a specific `K` and `Δω` with `|Δω| ≥ 2K`, plus a witness `Δθ` where `Δθ̇(Δθ) ≠ 0` — a concrete counterexample the kernel checks
+- **The refutation verdict:** "refuted: no locking fixed point exists at (K = k₀, Δω = ω₀)" with the witness
+
+That is a demo that shows all three outcomes: the proved locking theorem (∀), the proved non-locking theorem for the complementary case (∀), and the refutation (∃ witness) for a specific broken configuration. It is small, it is complete, it is checkable, and it establishes the pattern for everything that follows.
+
+## The verdict on the proposal
+
+The proposal is architecturally correct, small in the right way, and fixes real gaps (the "failed ≠ disproved" distinction and the "hash ≠ signature" distinction are the two that matter most). What it needs before it is a specification is:
+
+1. Sub-states of "unproven" distinguished
+2. Universal claims distinguished from instance claims in the "existing work" clause
+3. Counterexample format named
+4. κ-label theory-binding named
+5. Public key pinning point named for Hologram apps
+6. Bound semantics named for the exact-rational library
+7. Unsigned-check acceptance policy named
+
+None of these is a redesign. They are the places where the proposal has said the right thing at the wrong level of specificity, and the fix is one sentence each.

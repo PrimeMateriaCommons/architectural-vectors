@@ -1,0 +1,178 @@
+{
+  "schema": "av/contracts-manifest/v1",
+  "verdict": "NOT_EVALUATED",
+  "entries": [
+    {
+      "name": "S0-Baseline-Pipeline-Audit.av",
+      "type": "contract",
+      "phase": "S0"
+    },
+    {
+      "name": "branch-protection.av",
+      "type": "contract",
+      "phase": "S1"
+    },
+    {
+      "name": "commit-signing.av",
+      "type": "contract",
+      "phase": "S1"
+    },
+    {
+      "name": "dependency-pinning.av",
+      "type": "contract",
+      "phase": "S1"
+    },
+    {
+      "name": "sbom.av",
+      "type": "contract",
+      "phase": "S1"
+    },
+    {
+      "name": "scorecard.av",
+      "type": "contract",
+      "phase": "S1"
+    },
+    {
+      "name": "attestation.av",
+      "type": "contract",
+      "phase": "S2"
+    },
+    {
+      "name": "reproducible-builds.av",
+      "type": "contract",
+      "phase": "S3"
+    },
+    {
+      "name": "merkle-attestation.av",
+      "type": "contract",
+      "phase": "S4"
+    },
+    {
+      "name": "prime-attribution.av",
+      "type": "contract",
+      "phase": "S5"
+    },
+    {
+      "name": "restructure.av",
+      "type": "contract",
+      "phase": "S6"
+    },
+    {
+      "name": "residual-register.av",
+      "type": "contract",
+      "phase": "S7"
+    },
+    {
+      "name": "sealed-state.av",
+      "type": "contract",
+      "phase": "S8"
+    },
+    {
+      "name": "governance.av",
+      "type": "contract",
+      "phase": "S9"
+    },
+    {
+      "name": "Phase S0 Contract Rendering.md",
+      "type": "spec",
+      "phase": "S0"
+    },
+    {
+      "name": "Phase S1 Typewriter Foundation.md",
+      "type": "spec",
+      "phase": "S1"
+    },
+    {
+      "name": "Phase S2 Signed Attestation.md",
+      "type": "spec",
+      "phase": "S2"
+    },
+    {
+      "name": "Phase S3 Reproducible Builds and Rebuild Verification.md",
+      "type": "spec",
+      "phase": "S3"
+    },
+    {
+      "name": "Phase S4 Whole-Repository Merkle Attestation.md",
+      "type": "spec",
+      "phase": "S4"
+    },
+    {
+      "name": "Phase S5 Prime Attribution and the Cone Check.md",
+      "type": "spec",
+      "phase": "S5"
+    },
+    {
+      "name": "Phase S6 Restructure and Differential Preservation.md",
+      "type": "spec",
+      "phase": "S6"
+    },
+    {
+      "name": "Phase S7 Residual Register Consolidation and CI-State Mapping.md",
+      "type": "spec",
+      "phase": "S7"
+    },
+    {
+      "name": "Phase S8 Sealed State and Preserved Verdict.md",
+      "type": "spec",
+      "phase": "S8"
+    },
+    {
+      "name": "Phase S9 The Governance Agenda and Maintenance Cadence.md",
+      "type": "spec",
+      "phase": "S9"
+    },
+    {
+      "name": "ADR-0001-s0-contract-rendering-as-production-adr.md",
+      "type": "doc"
+    },
+    {
+      "name": "FEDERATION-PLAN.md",
+      "type": "doc"
+    },
+    {
+      "name": "FEDERATION-PROTOCOL.md",
+      "type": "doc"
+    },
+    {
+      "name": "Repo Sealing Plan.md",
+      "type": "doc"
+    },
+    {
+      "name": "S1-RESIDUAL.md",
+      "type": "doc"
+    },
+    {
+      "name": "SOVEREIGN ENTERPRISE OS.txt",
+      "type": "doc"
+    },
+    {
+      "name": "The cone instances.md",
+      "type": "doc"
+    },
+    {
+      "name": "NodeRegistry.sol",
+      "type": "chain"
+    },
+    {
+      "name": "supply-chain",
+      "type": "subdir"
+    },
+    {
+      "name": "ADR-0002-tri-state-verdict-and-kuramoto-verification.md",
+      "type": "doc"
+    },
+    {
+      "name": "implementation-plan-kuramoto-tri-state.md",
+      "type": "doc"
+    },
+    {
+      "name": "Complex-Kappa Gravitational Coupling Evaluation.av",
+      "type": "contract"
+    },
+    {
+      "name": "Complex-Kappa Gravitational Coupling Evaluation.md",
+      "type": "spec"
+    }
+  ]
+}

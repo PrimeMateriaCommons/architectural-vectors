@@ -1,0 +1,13 @@
+{
+  "schema": "prism/av-contract/1",
+  "contract_id": "complex-kappa-gravitational-coupling-evaluation",
+  "adr": "ADR-0002-tri-state-verdict-and-kuramoto-verification.md",
+  "source_path": "Complex-Kappa Gravitational Coupling Evaluation.md",
+  "source_hash": "sha256:a86dfa4451679ee0ed07f184f1fea1bf71f384fa79e8c8cdec9e64058741f58d",
+  "chain_verdict": "NOT_EVALUATED",
+  "cone_state": "unattempted",
+  "parameter": "workflow",
+  "claim_level": "universal",
+  "description": "Contractual anchor for Complex-Kappa Gravitational Coupling Evaluation (v3) under ADR-0002 cone-state verdict discipline.",
+  "class": "spec-anchor"
+}

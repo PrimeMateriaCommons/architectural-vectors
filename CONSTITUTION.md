@@ -27,3 +27,38 @@
 | `sbom` | S1 | SPDX or CycloneDX SBOM produced per release. |
 | `scorecard` | S1 | Scorecard runs; score diffed per release. |
 | `sealed-state` | S8 | Sealed state and preserved verdict: sealed-state attestation, sealed-joints inventory, release-seal script. |
+
+## Runtime Library (`library/*.av`)
+
+Runtime payload channels served by `prime-server` and subject to CSL/ALP gates (declared in `library/manifest.json`, distinct from governance contracts):
+
+| Component | Type | Source Path |
+|---|---|---|
+| `pirtm` | `core-pirtm` | `crates/pirtm` |
+| `pirtm-attr` | `prime-attribution` | `crates/pirtm-attr` |
+| `prime-core` | `core-runtime` | `crates/prime-core` |
+| `prime-cone-seal` | `cone-sealing` | `crates/prime-cone-seal` |
+| `prime-cert-checker` | `cert-verification` | `crates/prime-cert-checker` |
+| `prime-av-parser` | `parser` | `crates/prime-av-parser` |
+| `prime-av-lockfile` | `lockfile` | `crates/prime-av-lockfile` |
+| `prime-av-transport` | `transport` | `crates/prime-av-transport` |
+| `gate-decide` | `csl-alp-gate` | `crates/gate-decide` |
+| `sqd` | `quantum-boundary` | `crates/sqd` |
+| `drift` | `telemetry` | `crates/drift` |
+| `sieve` | `prime-sieve` | `crates/sieve` |
+| `rustc_codegen_pirtm` | `codegen` | `crates/rustc_codegen_pirtm` |
+| `uorust-cone-bridge` | `cone-bridge` | `crates/uorust-cone-bridge` |
+| `phase7-federation` | `federation` | `crates/phase7-federation` |
+| `prime-server` | `runtime-gateway` | `apps/prime-server` |
+| `phase-mirror` | `app` | `apps/phase-mirror` |
+| `av-sovereign` | `oci-distribution` | `apps/.av/docker.av` |
+
+## Source-Anchor Binding (`.md` ↔ `.av`)
+
+In `contracts/`, human-readable `.md` specs are the **source layer** and `.av` contracts are the **compiled anchor layer**:
+
+- **Scope:** Required for `contracts/*.av`; optional for `library/*.av` (runtime channels).
+- **Canonical `.md` bytes:** No UTF-8 BOM, LF-normalized (`\r\n` → `\n`), trailing whitespace stripped per line, single trailing `\n`.
+- **Forward bind (`.av` → `.md`):** `.av` declares `source_path` and `source_hash == sha256(canonical(.md))`.
+- **Reverse bind (`.md` → `.av`):** `.md` header declares `anchor` and `anchor_kappa == sha256(.av)`.
+- **Audit enforcement (`scripts/audit.sh`):** Fails closed on any missing `source`/`anchor` target or hash mismatch (`stale bind`); warns on unanchored specs in progress.

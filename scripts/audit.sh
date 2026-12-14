@@ -1,9 +1,125 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Minimal S0-level repository audit script for apps/.av
+# Fail-closed repository audit script for apps/.av
 AV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 echo "Auditing ${AV_DIR}"
-test -f "${AV_DIR}/keys/ml-dsa-87-public.pem"
-test -f "${AV_DIR}/docs/FEDERATION-PROTOCOL.md"
+
+EXPECTED_PATHS=(
+  "CONSTITUTION.md"
+  "keys/ml-dsa-87-public.pem"
+  "contracts/FEDERATION-PROTOCOL.md"
+  "contracts/manifest.json"
+  "library/manifest.json"
+)
+
+for rel_path in "${EXPECTED_PATHS[@]}"; do
+  target="${AV_DIR}/${rel_path}"
+  if [[ ! -e "${target}" ]]; then
+    echo "AUDIT FAIL: missing required path: ${rel_path}" >&2
+    exit 1
+  fi
+done
+
+python3 - "${AV_DIR}" << 'PYEOF'
+import hashlib
+import json
+import os
+import re
+import sys
+
+av_dir = sys.argv[1]
+
+
+def canonical_md_sha256(path: str) -> str:
+    with open(path, "r", encoding="utf-8") as f:
+        raw = f.read().lstrip("\ufeff")
+    lines = [line.rstrip() for line in raw.replace("\r\n", "\n").split("\n")]
+    canonical = "\n".join(lines).rstrip("\n") + "\n"
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def file_sha256(path: str) -> str:
+    with open(path, "rb") as f:
+        return "sha256:" + hashlib.sha256(f.read()).hexdigest()
+
+
+with open(os.path.join(av_dir, "contracts", "manifest.json"), "r", encoding="utf-8") as f:
+    contracts_manifest = json.load(f)
+
+warnings = 0
+for entry in contracts_manifest.get("entries", []):
+    name = entry["name"]
+    etype = entry.get("type")
+    path = os.path.join(av_dir, "contracts", name)
+    if not os.path.exists(path):
+        print(f"AUDIT FAIL: contracts/manifest.json entry missing on disk: contracts/{name}", file=sys.stderr)
+        sys.exit(1)
+
+    if etype == "contract":
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        src = data.get("source_path")
+        src_hash = data.get("source_hash")
+        if src or src_hash:
+            if not (src and src_hash):
+                print(f"AUDIT FAIL: contracts/{name} has partial source_path/source_hash bind", file=sys.stderr)
+                sys.exit(1)
+            src_path = os.path.join(av_dir, "contracts", src)
+            if not os.path.exists(src_path):
+                print(f"AUDIT FAIL: orphaned .av contracts/{name} -> missing source contracts/{src}", file=sys.stderr)
+                sys.exit(1)
+            actual = canonical_md_sha256(src_path)
+            if actual != src_hash:
+                print(
+                    f"AUDIT FAIL: stale bind in contracts/{name}: expected {src_hash}, got {actual}",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+        else:
+            print(f"AUDIT WARN: contracts/{name} has no source_hash bind yet", file=sys.stderr)
+            warnings += 1
+
+    elif etype == "spec" and name.endswith(".md"):
+        with open(path, "r", encoding="utf-8") as f:
+            head = "\n".join(f.read().splitlines()[:20])
+        m_anchor = re.search(r"^anchor:\s*(.+)$", head, re.MULTILINE)
+        m_kappa = re.search(r"^anchor_kappa:\s*(sha256:[0-9a-fA-F]+)$", head, re.MULTILINE)
+        if m_anchor or m_kappa:
+            if not (m_anchor and m_kappa):
+                print(f"AUDIT FAIL: contracts/{name} has partial anchor/anchor_kappa header", file=sys.stderr)
+                sys.exit(1)
+            anchor_name = m_anchor.group(1).strip()
+            anchor_path = os.path.join(av_dir, "contracts", anchor_name)
+            if not os.path.exists(anchor_path):
+                print(f"AUDIT FAIL: contracts/{name} -> missing anchor contracts/{anchor_name}", file=sys.stderr)
+                sys.exit(1)
+            actual = file_sha256(anchor_path)
+            if actual != m_kappa.group(1).strip():
+                print(
+                    f"AUDIT FAIL: stale reverse bind in contracts/{name}: expected {m_kappa.group(1).strip()}, got {actual}",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+        else:
+            print(f"AUDIT WARN: unanchored spec contracts/{name}", file=sys.stderr)
+            warnings += 1
+
+with open(os.path.join(av_dir, "library", "manifest.json"), "r", encoding="utf-8") as f:
+    library_manifest = json.load(f)
+
+for comp in library_manifest.get("components", []):
+    name = comp["name"]
+    av_path = os.path.join(av_dir, "library", f"{name}.av")
+    if not os.path.exists(av_path):
+        print(f"AUDIT FAIL: library/manifest.json component missing .av artifact: library/{name}.av", file=sys.stderr)
+        sys.exit(1)
+
+print(
+    f"Verified {len(contracts_manifest.get('entries', []))} contracts/manifest.json entries, "
+    f"{len(library_manifest.get('components', []))} library/manifest.json components "
+    f"({warnings} binding warnings)."
+)
+PYEOF
+
 echo "Audit checks passed."

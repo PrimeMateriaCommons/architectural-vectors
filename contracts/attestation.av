@@ -59,5 +59,30 @@
       "path": "docs/ci-audit/attestation.md",
       "template": "docs.md.tpl"
     }
+  },
+  "signing": {
+    "default_mode": "ml-dsa-87",
+    "fallback_modes": [
+      "sigstore-keyless",
+      "gpg"
+    ],
+    "modes": {
+      "ml-dsa-87": {
+        "algorithm": "ML-DSA-87",
+        "standard": "NIST FIPS 204",
+        "oid": "2.16.840.1.101.3.4.3.19",
+        "key_format": "PEM-encoded public key, path: keys/ml-dsa-87-public.pem",
+        "key_pin": "pinned-deps.toml",
+        "key_rotation": "declared pin change; same discipline as toolchain pins",
+        "verification_procedure": [
+          "1. Load public key from keys/ml-dsa-87-public.pem",
+          "2. Confirm key fingerprint matches pinned-deps.toml",
+          "3. Verify signature against canonical attestation payload (RFC 8785-bound, per S1's compute_digest)",
+          "4. Confirm OID = 2.16.840.1.101.3.4.3.19",
+          "5. Compare verified subject.digest against artifact's content hash",
+          "6. All steps offline; no network required"
+        ]
+      }
+    }
   }
 }
