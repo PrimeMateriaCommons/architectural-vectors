@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "phase7-federation",
+  "type": "federation",
+  "source_path": "crates/phase7-federation",
+  "digest": "sha256:d8153c476d23be2773527595b12ac92378a5258130b2e01943a0962507c113ed",
+  "verdict": "NOT_EVALUATED"
+}

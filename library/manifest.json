@@ -1,0 +1,24 @@
+{
+  "schema": "av/library-manifest/v1",
+  "verdict": "NOT_EVALUATED",
+  "components": [
+    { "name": "pirtm", "path": "crates/pirtm", "type": "core-pirtm" },
+    { "name": "pirtm-attr", "path": "crates/pirtm-attr", "type": "prime-attribution" },
+    { "name": "prime-core", "path": "crates/prime-core", "type": "core-runtime" },
+    { "name": "prime-cone-seal", "path": "crates/prime-cone-seal", "type": "cone-sealing" },
+    { "name": "prime-cert-checker", "path": "crates/prime-cert-checker", "type": "cert-verification" },
+    { "name": "prime-av-parser", "path": "crates/prime-av-parser", "type": "parser" },
+    { "name": "prime-av-lockfile", "path": "crates/prime-av-lockfile", "type": "lockfile" },
+    { "name": "prime-av-transport", "path": "crates/prime-av-transport", "type": "transport" },
+    { "name": "gate-decide", "path": "crates/gate-decide", "type": "csl-alp-gate" },
+    { "name": "sqd", "path": "crates/sqd", "type": "quantum-boundary" },
+    { "name": "drift", "path": "crates/drift", "type": "telemetry" },
+    { "name": "sieve", "path": "crates/sieve", "type": "prime-sieve" },
+    { "name": "rustc_codegen_pirtm", "path": "crates/rustc_codegen_pirtm", "type": "codegen" },
+    { "name": "uorust-cone-bridge", "path": "crates/uorust-cone-bridge", "type": "cone-bridge" },
+    { "name": "phase7-federation", "path": "crates/phase7-federation", "type": "federation" },
+    { "name": "prime-server", "path": "apps/prime-server", "type": "runtime-gateway" },
+    { "name": "phase-mirror", "path": "apps/phase-mirror", "type": "app", "packaged_as": "apps/phase-mirror/phase-mirror.av" },
+    { "name": "av-sovereign", "path": "apps/.av/docker.av", "type": "oci-distribution" }
+  ]
+}

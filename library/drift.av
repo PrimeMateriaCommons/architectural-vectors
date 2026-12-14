@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "drift",
+  "type": "telemetry",
+  "source_path": "crates/drift",
+  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "verdict": "NOT_EVALUATED"
+}

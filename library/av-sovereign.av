@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "av-sovereign",
+  "type": "oci-distribution",
+  "source_path": "apps/.av/docker.av",
+  "digest": "sha256:da37b9774c4b5505d29e80df8b4b96150de1943ec241897516dd517d3efa0890",
+  "verdict": "NOT_EVALUATED"
+}

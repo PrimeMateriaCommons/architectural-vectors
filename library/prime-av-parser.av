@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "prime-av-parser",
+  "type": "parser",
+  "source_path": "crates/prime-av-parser",
+  "digest": "sha256:9e8b46f97ae524b3e7ea9f15de3e60d512ddd8756b38c81642facba3faf33e73",
+  "verdict": "NOT_EVALUATED"
+}

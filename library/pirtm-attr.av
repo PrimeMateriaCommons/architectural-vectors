@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "pirtm-attr",
+  "type": "prime-attribution",
+  "source_path": "crates/pirtm-attr",
+  "digest": "sha256:fda538738978ae25e5ad086862a6393512c721b6eb213aa18d67833141556dca",
+  "verdict": "NOT_EVALUATED"
+}

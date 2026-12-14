@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "prime-av-transport",
+  "type": "transport",
+  "source_path": "crates/prime-av-transport",
+  "digest": "sha256:60348fac2910a7d1fefd929c046b1f04259251a74530c5291b7e9e3f724a0e87",
+  "verdict": "NOT_EVALUATED"
+}

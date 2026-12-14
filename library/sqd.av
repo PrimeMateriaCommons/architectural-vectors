@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "sqd",
+  "type": "quantum-boundary",
+  "source_path": "crates/sqd",
+  "digest": "sha256:65f87a3ff418dfc8480d51a9850b18d3a1dc89178e824dff901bbe38784546a7",
+  "verdict": "NOT_EVALUATED"
+}
