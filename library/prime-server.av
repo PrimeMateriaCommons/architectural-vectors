@@ -4,5 +4,23 @@
   "type": "runtime-gateway",
   "source_path": "apps/prime-server",
   "digest": "sha256:0173c16eb40f7ea8e5c6d9187d88499312353525836e3d29fb18316a1d73b397",
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "adapter": {
+    "host_runtime": "node/v8",
+    "bot_budget": 100,
+    "boundary": "Node/V8 host surface; not the kernel-verified core",
+    "sandbox": {
+      "path_resolution": "safeResolveInside",
+      "env_scrub": {
+        "PORT": "0",
+        "NODE_ENV": "production"
+      },
+      "timeout_ms": 5000,
+      "workdir_isolation": "/tmp/av-run/<sha256>/"
+    },
+    "fail_closed": {
+      "missing_runtime_error": "MISSING_NODE_RUNTIME",
+      "host_fallback": false
+    }
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "claim_id": "gov-key-rotation-001",
+  "claim_level": "universal",
+  "claim": "Every reachable key history is a valid signature chain: each key after genesis is signed by its predecessor.",
+  "claim_kappa": "sha256:aec98791ecf19dfeaef84a5d2dcd7af96e690c47f90a9c77f223e5fdbae5a6b9",
+  "theory_kappa": "sha256:5339abadbc85426b6ffad6ccd34da752232014862dc25553c7bc6898087e2f12",
+  "cone_state": "unattempted",
+  "parameter": "workflow",
+  "method": "lean4-kernel",
+  "source_doc": "contracts/Phase S9 The Governance Agenda and Maintenance Cadence.md",
+  "source_hash": "sha256:8a30b68644eec66aa03ff229f90cc622db10c7d37e09f8b3cff50e94a233c385",
+  "chain_verdict": "NOT_EVALUATED"
+}

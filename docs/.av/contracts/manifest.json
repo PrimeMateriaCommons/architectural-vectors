@@ -1,0 +1,49 @@
+{
+  "schema": "av/contracts-manifest/v1",
+  "scope": "adr-docs",
+  "verdict": "NOT_EVALUATED",
+  "contracts": [
+    {
+      "id": "ADR-001",
+      "contract_path": "ADR-001.av",
+      "source_path": "../ADR-001-phase-0-reference-project-scaffold.md",
+      "source_hash": "sha256:3363022f13e99244f43bcdc93f419c936027bf04122ca8edf7ae9447d242df19",
+      "verdict": "NOT_EVALUATED"
+    },
+    {
+      "id": "ADR-002",
+      "contract_path": "ADR-002.av",
+      "source_path": "../ADR-002-phase-1-axiom-validation.md",
+      "source_hash": "sha256:5f902bcd70e055cef8320175224f2c148317bd14bc8c74f38a626b83e15c5cf4",
+      "verdict": "NOT_EVALUATED"
+    },
+    {
+      "id": "ADR-003",
+      "contract_path": "ADR-003.av",
+      "source_path": "../ADR-003-phase-2-theorem-validation.md",
+      "source_hash": "sha256:eda19614a9dc2b5d1368f4320781b41df1a77050b58078978fb4d35bfb570ff7",
+      "verdict": "NOT_EVALUATED"
+    },
+    {
+      "id": "ADR-004",
+      "contract_path": "ADR-004.av",
+      "source_path": "../ADR-004-phase-3-rust-kani-operational-implementation.md",
+      "source_hash": "sha256:73932e52e4ea91ceeac5b731322c67a25c2f0ec8ac979b3c9327b0fde2f9468c",
+      "verdict": "NOT_EVALUATED"
+    },
+    {
+      "id": "ADR-005",
+      "contract_path": "ADR-005.av",
+      "source_path": "../ADR-005-phase-4-python-mpmath-numerical-reference.md",
+      "source_hash": "sha256:f13b9d24f7492f39fff8a7b46b40a4ee44e16c419186b6600f2b6b66abcce26d",
+      "verdict": "NOT_EVALUATED"
+    },
+    {
+      "id": "ADR-006",
+      "contract_path": "ADR-006.av",
+      "source_path": "../ADR-006-phase-5-triangulation-harness.md",
+      "source_hash": "sha256:f60d639d29c0c4c6bdf38a6cedb0624be7ab7236400208c4702b3de05ffb6fb1",
+      "verdict": "NOT_EVALUATED"
+    }
+  ]
+}

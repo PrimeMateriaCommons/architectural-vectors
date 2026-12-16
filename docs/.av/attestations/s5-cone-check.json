@@ -1,0 +1,21 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "docs/ADR-00*.md",
+      "file_count": 6,
+      "adjacency_edges": 5
+    }
+  ],
+  "predicateType": "https://av/s5-cone-check/v1",
+  "predicate": {
+    "scope": "apps/.av/docs/ (docs-layer ADR markdowns)",
+    "S5_1_headers_present": true,
+    "S5_2_recompute_match": true,
+    "S5_3_S5_4_adjacency_norm_1": 0.1316,
+    "S5_4_contractivity_satisfied": true,
+    "S5_5_negative_control_rejected": true,
+    "S5_6_irreducibility_negative_control_rejected": true,
+    "verdict": "NOT_EVALUATED"
+  }
+}

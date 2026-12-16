@@ -1,0 +1,22 @@
+{
+  "schema": "av/adr-contract/v1",
+  "id": "ADR-005",
+  "title": "Phase 4 — Python + mpmath (Numerical Reference)",
+  "status": "Proposed",
+  "scope": "adr-docs",
+  "verdict": "NOT_EVALUATED",
+  "source_path": "../ADR-005-phase-4-python-mpmath-numerical-reference.md",
+  "source_hash": "sha256:f13b9d24f7492f39fff8a7b46b40a4ee44e16c419186b6600f2b6b66abcce26d",
+  "anchor_kappa": "docs/.av/ADR-005.av",
+  "cone": {
+    "axioms": [
+      "Classical.choice",
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "deliverables": [
+    "reference/kuramoto-python/"
+  ],
+  "completion_criteria_count": 3
+}

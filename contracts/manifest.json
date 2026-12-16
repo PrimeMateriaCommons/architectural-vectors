@@ -173,6 +173,18 @@
     {
       "name": "Complex-Kappa Gravitational Coupling Evaluation.md",
       "type": "spec"
+    },
+    {
+      "name": "ADR-0003-phase-mirror-mcp-library-adapter.md",
+      "type": "doc"
+    },
+    {
+      "name": "implementation-plan-phase-mirror-mcp.md",
+      "type": "doc"
+    },
+    {
+      "name": "verdict.av",
+      "type": "contract"
     }
   ]
 }

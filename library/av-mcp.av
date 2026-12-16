@@ -1,0 +1,27 @@
+{
+  "schema": "av/component/v1",
+  "name": "av-mcp",
+  "type": "mcp-server",
+  "source_path": "apps/av-mcp",
+  "verdict": "NOT_EVALUATED",
+  "adapter": {
+    "host_runtime": "go",
+    "bot_budget": 25,
+    "boundary": "Go native MCP harness surface; not the kernel-verified core",
+    "sandbox": {
+      "path_resolution": "safeResolveInside",
+      "env_scrub": {
+        "PORT": "0",
+        "NODE_ENV": "production"
+      },
+      "timeout_ms": 5000,
+      "workdir_isolation": "/tmp/av-run/<sha256>/"
+    },
+    "fail_closed": {
+      "missing_runtime_error": "MISSING_GO_BINARY",
+      "host_fallback": false
+    }
+  },
+  "origin": "github/github-mcp-server@0395fa5ce3c0bf2c2cfd7be17ce562f2ac2565f1",
+  "license": "MIT"
+}

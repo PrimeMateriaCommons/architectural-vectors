@@ -1,0 +1,10 @@
+name = "kuramoto_lean"
+version = "0.1.0"
+defaultTargets = ["kuramoto_lean"]
+
+[[lean_lib]]
+name = "KuramotoLean"
+
+[[lean_exe]]
+name = "kuramoto_lean"
+root = "Main"

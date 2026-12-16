@@ -1,0 +1,10 @@
+{
+  "schema": "av/contract/v1",
+  "name": "example-mvp",
+  "version": "0.1.0",
+  "statement": "Receipt-layer MVP: deterministic render + Ed25519 signed receipt + offline verification.",
+  "metadata": {
+    "author": "prime-forge",
+    "layer": "receipt"
+  }
+}

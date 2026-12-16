@@ -96,7 +96,8 @@ The exact-rational library provides **rational interval enclosures** $[l, u] \su
 | `parameter` | `proof_object \| budget \| workflow \| fragment` | for the four non-closed states |
 
 - **Each unproven state is relative to a parameter, not intrinsic to the claim:** `open_under_budget` is `(claim, budget)`; `invalid_object` is `(claim, proof_object)`; `unattempted` is `(claim, workflow)`; `unreachable` is `(claim, fragment)`.
-- **Method and tier are sibling axes, not folded into `cone_state`:** Lean kernel, Kani, Circom, and parity harness are properties of the checker, not of the claim's cone; they sit alongside `cone_state`.
+- **Method and tier are sibling axes, not folded into `cone_state`:** Lean kernel, Kani, Circom, and parity harness are properties of the checker, not of the claim's cone; they sit alongside `cone_state`. For non-closed states, `method` names the *intended* verifier; for closed states, it names the *actual* verifier.
+- **Pending theory tokens:** Literal tokens such as `lean4-pending` in `theory_kappa` make `theory_kappa` computable immediately; when the Lean model lands, `theory_kappa` updates to reflect the new theory.
 - **Composite rule for tier-decomposed documents:** `cone_state` of a tier-decomposed document is the minimum (weakest) state across its non-A-tier claims under the total order below (A-tier ansatzes are excluded because a definition is not a claim; `closed` and `closed_negation` are equivalent terminal states at the composite level):
 
 | `cone_state` | Rank | Join (`min`) with anything below |
@@ -131,8 +132,13 @@ The exact-rational library provides **rational interval enclosures** $[l, u] \su
 ---
 
 ## 5. Verification & Acceptance Criteria
-1. **Proved Locking:** Kernel proves $\forall K, \Delta\omega,\ |\Delta\omega| < 2K \to \exists \theta^* \in [0, 2\pi),\ \Delta\dot{\theta}(\theta^*) = 0 \land \cos(\theta^*) > 0$.
-2. **Proved Non-Locking:** Kernel proves $\forall K, \Delta\omega,\ |\Delta\omega| > 2K \to \neg \exists \theta^*,\ \Delta\dot{\theta}(\theta^*) = 0$.
-3. **Refuted Boundary Coupling ($|\Delta\omega| = 2K$):** For the boundary claim $\forall K, \Delta\omega,\ |\Delta\omega| = 2K \to \exists \theta^*,\ \Delta\dot{\theta}(\theta^*) = 0 \land \cos(\theta^*) > 0$, given witness $(K_0, 2K_0, \pi/2)$, kernel emits a `refuted` verdict with `claim_kappa`, `theory_kappa`, and negation proof $\cos(\pi/2) = 0 \to \neg(\cos(\pi/2) > 0)$.
+
+**Executed this session (Phase 3 Item 4):** `PROOF_DEFERRED → "unattempted"` emission in the Rust `evaluate_kuramoto` trichotomy model with `parameter: "workflow"` on the two deferred branches and `parameter: None` on the boundary; `test_kuramoto_trichotomy` updated to assert the new values (red→green); full av-sdk suite 18/18; `scripts/audit.sh` green (40 manifest entries, 19 components, verdict schema pass).
+
+- *Deferral mapping:* `PROOF_DEFERRED ⊆ NOT_EVALUATED` (maps to D8 `cone_state: "unattempted"`, `parameter: "workflow"`; implemented in the Rust trichotomy model — `evaluate_kuramoto` now emits `"unattempted"` + `parameter: "workflow"` on the `|Δω| < 2K` and `|Δω| > 2K` branches, boundary `closed_negation` carries `parameter: None`, verified red→green in `test_kuramoto_trichotomy` — see `implementation-plan-kuramoto-tri-state.md` Phase 3 Item 4). Lean 4 kernel checks for locking/non-locking remain `PROOF_DEFERRED` and unexecuted.
+
+1. **Locking (`PROOF_DEFERRED` — target: Lean 4 Kuramoto model):** Kernel proves $\forall K, \Delta\omega,\ |\Delta\omega| < 2K \to \exists \theta^* \in [0, 2\pi),\ \Delta\dot{\theta}(\theta^*) = 0 \land \cos(\theta^*) > 0$. **Not executed** — Rust emission now reports `unattempted`/`workflow` pending the Lean 4 proof; see Phase 3 Item 5.
+2. **Non-Locking (`PROOF_DEFERRED` — target: Lean 4 Kuramoto model):** Kernel proves $\forall K, \Delta\omega,\ |\Delta\omega| > 2K \to \neg \exists \theta^*,\ \Delta\dot{\theta}(\theta^*) = 0$. **Not executed** — Rust emission now reports `unattempted`/`workflow` pending the Lean 4 proof; see Phase 3 Item 5.
+3. **Refuted Boundary Coupling ($|\Delta\omega| = 2K$, linearized strict-stability criterion (defined as $\cos(\theta^*) > 0$, i.e., hyperbolic linear stability), definitional at $\pm\pi/2 := \pm\arccos(0)$; witness well-formedness is guaranteed by `BoundaryWitness`, sign-symmetry by `test_kuramoto_witness_branch_relation`, and near-boundary derivation from `sign(\Delta\omega)` is not required):** For the boundary claim $\forall K, \Delta\omega,\ |\Delta\omega| = 2K \to \exists \theta^*,\ \Delta\dot{\theta}(\theta^*) = 0 \land \cos(\theta^*) > 0$, given witness $(K_0, 2K_0, \pi/2)$, kernel emits a `refuted` verdict with `claim_kappa`, `theory_kappa`, and negation proof $\cos(\pi/2) = 0 \to \neg(\cos(\pi/2) > 0)$.
 4. **Non-Closed Cone States:** Automated tests exercise all four non-closed `cone_state` values (`open_under_budget`, `invalid_object`, `unattempted`, `unreachable`) and their `parameter` bindings (`budget`, `proof_object`, `workflow`, `fragment`) and confirm fail-closed handling.
 5. **Unsigned Rejection:** `prime-server` / release gate rejects an unsigned $\kappa$-check and accepts a release-signed bundle verified against the OS-pinned ML-DSA-87 public key.

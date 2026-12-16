@@ -1,0 +1,43 @@
+{
+  "schema": "prism/av-contract/1",
+  "contract_id": "verdict-schema",
+  "class": "spec-anchor",
+  "adr": "ADR-0002-tri-state-verdict-and-kuramoto-verification.md",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Canonical D8 cone-state verdict schema for ADR-0002 and av-mcp tool responses.",
+  "fields": {
+    "claim_id": { "type": "string", "required": true },
+    "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
+    "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "cone_state": {
+      "type": "enum",
+      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "required": true
+    },
+    "parameter": {
+      "type": "enum",
+      "values": ["budget", "proof_object", "workflow", "fragment"],
+      "required_if": "cone_state in ['open_under_budget', 'invalid_object', 'unattempted', 'unreachable']"
+    },
+    "cone": {
+      "type": "array<string>",
+      "min_items": 1,
+      "required_if": "cone_state in ['closed', 'closed_negation']"
+    },
+    "method": { "type": "string", "required": true },
+    "witness": { "type": "object", "required_if": "cone_state == 'closed_negation'" },
+    "negation_proof": { "type": "string", "required_if": "cone_state == 'closed_negation'" },
+    "chain_verdict": { "type": "string", "required": true }
+  },
+  "d8_constraints": {
+    "closed_states": ["closed", "closed_negation"],
+    "parameter_map": {
+      "open_under_budget": "budget",
+      "invalid_object": "proof_object",
+      "unattempted": "workflow",
+      "unreachable": "fragment"
+    },
+    "gov_prefix_requires_universal": true
+  }
+}

@@ -62,3 +62,5 @@ In `contracts/`, human-readable `.md` specs are the **source layer** and `.av` c
 - **Forward bind (`.av` → `.md`):** `.av` declares `source_path` and `source_hash == sha256(canonical(.md))`.
 - **Reverse bind (`.md` → `.av`):** `.md` header declares `anchor` and `anchor_kappa == sha256(.av)`.
 - **Audit enforcement (`scripts/audit.sh`):** Fails closed on any missing `source`/`anchor` target or hash mismatch (`stale bind`); warns on unanchored specs in progress.
+
+- **Source types (`spec` vs `doc`):** `spec` = formal phase specifications (S0–S9); `doc` = ADR narrative/decision records. A contract may anchor to either `spec` or `doc`; the type names what the source is, not whether the source is valid.

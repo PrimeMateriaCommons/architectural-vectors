@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["src/av-sdk"]
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde"] }

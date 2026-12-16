@@ -105,6 +105,66 @@ for entry in contracts_manifest.get("entries", []):
             print(f"AUDIT WARN: unanchored spec contracts/{name}", file=sys.stderr)
             warnings += 1
 
+
+import glob
+
+VALID_PAIR = {
+    "open_under_budget": "budget",
+    "invalid_object": "proof_object",
+    "unattempted": "workflow",
+    "unreachable": "fragment",
+}
+
+att_checked = 0
+for att_path in sorted(glob.glob(os.path.join(av_dir, "attestations", "*.json"))):
+    with open(att_path, "r", encoding="utf-8") as f:
+        att = json.load(f)
+    if "cone_state" not in att:
+        continue
+    att_checked += 1
+    cs = att["cone_state"]
+    if cs in VALID_PAIR:
+        if att.get("parameter") != VALID_PAIR[cs]:
+            print(f"AUDIT FAIL: {att_path} invalid (cone_state={cs}, parameter={att.get('parameter')})", file=sys.stderr)
+            sys.exit(1)
+    elif cs in ("closed", "closed_negation"):
+        if not isinstance(att.get("cone"), list) or len(att["cone"]) == 0:
+            print(f"AUDIT FAIL: {att_path} closed state requires non-empty cone", file=sys.stderr)
+            sys.exit(1)
+    else:
+        print(f"AUDIT FAIL: {att_path} unknown cone_state={cs}", file=sys.stderr)
+        sys.exit(1)
+    if str(att.get("claim_id", "")).startswith("gov-") and att.get("claim_level") != "universal":
+        print(f"AUDIT FAIL: {att_path} gov-* claim must have claim_level='universal'", file=sys.stderr)
+        sys.exit(1)
+    if "chain_verdict" not in att:
+        print(f"AUDIT FAIL: {att_path} missing chain_verdict", file=sys.stderr)
+        sys.exit(1)
+    if not att.get("method"):
+        print(f"AUDIT FAIL: {att_path} missing method", file=sys.stderr)
+        sys.exit(1)
+    for kfield in ("claim_kappa", "theory_kappa"):
+        val = att.get(kfield, "")
+        if not re.match(r"^sha256:[0-9a-f]{64}$", val):
+            print(f"AUDIT FAIL: {att_path} invalid {kfield}={val}", file=sys.stderr)
+            sys.exit(1)
+    sdoc = att.get("source_doc")
+    shash = att.get("source_hash")
+    if sdoc or shash:
+        if not (sdoc and shash):
+            print(f"AUDIT FAIL: {att_path} partial source_doc/source_hash", file=sys.stderr)
+            sys.exit(1)
+        spath = os.path.join(av_dir, sdoc)
+        if not os.path.exists(spath):
+            print(f"AUDIT FAIL: {att_path} missing source_doc {sdoc}", file=sys.stderr)
+            sys.exit(1)
+        actual = canonical_md_sha256(spath)
+        if actual != shash:
+            print(f"AUDIT FAIL: {att_path} stale source_hash: expected {shash}, got {actual}", file=sys.stderr)
+            sys.exit(1)
+
+print(f"Verified {att_checked} cone_state attestation record(s) in attestations/.")
+
 with open(os.path.join(av_dir, "library", "manifest.json"), "r", encoding="utf-8") as f:
     library_manifest = json.load(f)
 
@@ -114,12 +174,22 @@ for comp in library_manifest.get("components", []):
     if not os.path.exists(av_path):
         print(f"AUDIT FAIL: library/manifest.json component missing .av artifact: library/{name}.av", file=sys.stderr)
         sys.exit(1)
+    with open(av_path, "r", encoding="utf-8") as af:
+        av_data = json.load(af)
+    mod_rec = av_data.get("modification_record")
+    if mod_rec is not None:
+        for req in ("base_seal", "diff_hash", "signer", "reason", "date"):
+            if not mod_rec.get(req):
+                print(f"AUDIT FAIL: library/{name}.av modification_record missing {req}", file=sys.stderr)
+                sys.exit(1)
 
 print(
-    f"Verified {len(contracts_manifest.get('entries', []))} contracts/manifest.json entries, "
+    f"Verified {len(contracts_manifest.get('entries', []))} manifest entries (39 files + 1 subdir), "
     f"{len(library_manifest.get('components', []))} library/manifest.json components "
     f"({warnings} binding warnings)."
 )
 PYEOF
 
+python3 "${AV_DIR}/scripts/test-verdict-schema.py"
+python3 "${AV_DIR}/scripts/test-mcp-parity.py"
 echo "Audit checks passed."

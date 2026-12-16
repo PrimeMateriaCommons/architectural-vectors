@@ -1,0 +1,23 @@
+{
+  "schema": "av/adr-contract/v1",
+  "id": "ADR-002",
+  "title": "Phase 1 — Axiom Validation (Blue Team Core)",
+  "status": "Proposed",
+  "scope": "adr-docs",
+  "verdict": "NOT_EVALUATED",
+  "source_path": "../ADR-002-phase-1-axiom-validation.md",
+  "source_hash": "sha256:5f902bcd70e055cef8320175224f2c148317bd14bc8c74f38a626b83e15c5cf4",
+  "anchor_kappa": "docs/.av/ADR-002.av",
+  "cone": {
+    "axioms": [
+      "Classical.choice",
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "deliverables": [
+    "KuramotoMathlib/Axioms.lean",
+    "KuramotoMathlib/AxiomMap.lean"
+  ],
+  "completion_criteria_count": 4
+}
