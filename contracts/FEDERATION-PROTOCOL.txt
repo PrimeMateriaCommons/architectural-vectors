@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.1842 irreducible=true -->
+<!-- s5-tensor: lambda=0.1842 irreducible=true transmission=transmission -->
 # Cross-Node Attestation Exchange Protocol
 
 ## Overview

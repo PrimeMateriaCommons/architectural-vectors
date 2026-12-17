@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0497 irreducible=true -->
+<!-- s5-tensor: lambda=0.0497 irreducible=true transmission=local -->
 # Phase S6 — The `.av/` Restructure and Differential Preservation
 
 **Status:** Contract. The S6 contract renders to the target pipeline YAML, the migration script, the differential test, the updated S4/S5 re-runs, and the docs. It is not the rendering; it is the specification the rendering satisfies.

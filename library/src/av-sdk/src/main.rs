@@ -52,7 +52,7 @@ fn main() {
                 .try_into()
                 .expect("32-byte key");
             let key = SigningKey::from_bytes(&key_bytes);
-            let receipt = sign_receipt(&contract, &rendered, &key).expect("sign receipt");
+            let receipt = sign_receipt(&contract, &rendered, &key, None).expect("sign receipt");
             fs::write(&args[5], serde_json::to_string_pretty(&receipt).unwrap())
                 .expect("write receipt");
             println!("Signed receipt -> {}", args[5]);
@@ -73,29 +73,80 @@ fn main() {
             }
         }
         "web" => {
-            if args.len() != 4 && args.len() != 5 {
+            if args.len() != 4 && args.len() != 5 && args.len() != 6 {
                 usage();
             }
+
             let raw = fs::read_to_string(&args[2]).expect("read contract");
             let contract: AvContract = serde_json::from_str(&raw).expect("parse contract");
+            let mut declassify_reason: Option<String> = None;
+            let key_idx: usize;
+            if args.len() == 6 && args[4].starts_with("--declassify-transmission=") {
+                declassify_reason = Some(args[4][26..].to_string());
+                key_idx = 5;
+            } else if args.len() == 5 && args[4].starts_with("--declassify-transmission=") {
+                declassify_reason = Some(args[4][26..].to_string());
+                key_idx = 4;
+            } else {
+                key_idx = 4;
+            }
+
+            // F3 gate: transmission authorization check at the web output boundary.
+            // Uses the shared `transmission_authorized` check so MCP, federation,
+            // and export boundaries can reuse the same decision.
+            match av_sdk::transmission_authorized(&contract, declassify_reason.as_deref()) {
+                Ok(()) => {
+                    if declassify_reason.is_some() {
+                        eprintln!(
+                            "[F3] DECLASSIFIED: contract '{}' transmission={} \
+                             declassify-reason='{}' — web artifact produced by authorized act",
+                            contract.name, contract.transmission,
+                            declassify_reason.as_deref().unwrap_or("")
+                        );
+                    }
+                }
+                Err(av_sdk::TransmissionGateError::NotAuthorized {
+                    contract_name,
+                    label,
+                }) => {
+                    eprintln!(
+                        "[F3] TRANSMISSION_NOT_AUTHORIZED: contract '{}' \
+                         transmission={} — refusing to produce web artifact. \
+                         Use --declassify-transmission=<reason> to authorize this boundary crossing.",
+                        contract_name, label
+                    );
+                    process::exit(1);
+                }
+            }
+
             let html = render_web(&contract);
             let out_dir = Path::new(&args[3]);
             fs::create_dir_all(out_dir).expect("create out_dir");
             let html_path = out_dir.join("index.html");
             fs::write(&html_path, &html).expect("write index.html");
             println!("Generated web artifact -> {}", html_path.display());
-            if args.len() == 5 {
-                let key_hex = fs::read_to_string(&args[4]).expect("read key");
+
+            // Sign only when transmission is authorized (or declassified).
+            if args.len() >= key_idx + 1 {
+                let key_hex = fs::read_to_string(&args[key_idx]).expect("read key");
                 let key_bytes: [u8; 32] = hex::decode(key_hex.trim())
                     .expect("decode key hex")
                     .try_into()
                     .expect("32-byte key");
                 let key = SigningKey::from_bytes(&key_bytes);
-                let receipt = sign_receipt(&contract, &html, &key).expect("sign web artifact");
+                let receipt = sign_receipt(
+                    &contract,
+                    &html,
+                    &key,
+                    declassify_reason.as_deref(),
+                )
+                .expect("sign web artifact");
                 let receipt_path = out_dir.join("receipt.json");
                 fs::write(&receipt_path, serde_json::to_string_pretty(&receipt).unwrap())
                     .expect("write receipt.json");
                 println!("Signed web receipt -> {}", receipt_path.display());
+            } else {
+                println!("Web artifact produced without receipt (no signing key provided).");
             }
         }
         "check" => {

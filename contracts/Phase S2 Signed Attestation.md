@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0625 irreducible=true -->
+<!-- s5-tensor: lambda=0.0642 irreducible=true transmission=local -->
 # Phase S2 — Signed Attestation Chain
 
 **Status:** Contract. The S2 contract renders to the attestation schema, the signing workflow, the transparency-log submission job, the verification job, and the docs. It is not the rendering; it is the specification the rendering satisfies.

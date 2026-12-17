@@ -162,6 +162,9 @@ for att_path in sorted(glob.glob(os.path.join(av_dir, "attestations", "*.json"))
         if actual != shash:
             print(f"AUDIT FAIL: {att_path} stale source_hash: expected {shash}, got {actual}", file=sys.stderr)
             sys.exit(1)
+    if att.get("cone_state") in ("closed", "closed_negation") and "sorryAx" in att.get("cone", []):
+        print(f"AUDIT FAIL: {att_path} closed verdict contains sorryAx in cone", file=sys.stderr)
+        sys.exit(1)
 
 print(f"Verified {att_checked} cone_state attestation record(s) in attestations/.")
 
@@ -192,4 +195,5 @@ PYEOF
 
 python3 "${AV_DIR}/scripts/test-verdict-schema.py"
 python3 "${AV_DIR}/scripts/test-mcp-parity.py"
+cargo test --manifest-path "${AV_DIR}/library/Cargo.toml" --quiet
 echo "Audit checks passed."

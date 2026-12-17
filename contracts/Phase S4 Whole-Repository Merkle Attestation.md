@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0622 irreducible=true -->
+<!-- s5-tensor: lambda=0.0622 irreducible=true transmission=local -->
 ## Phase S4 — Whole-Repository Merkle Attestation
 
 **Status:** Contract. The S4 contract renders to the tree-hash script, the tree attestation, the CI job, and the docs. It is not the rendering; it is the specification the rendering satisfies.

@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0541 irreducible=true -->
+<!-- s5-tensor: lambda=0.0541 irreducible=true transmission=transmission -->
 # Repo Sealing Plan — Incremental Cryptographic Sealing with Industry Frameworks
 
 **Status:** Plan only. Not execution evidence, not governance approval, not a crossing record.

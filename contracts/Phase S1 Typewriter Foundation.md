@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0510 irreducible=true -->
+<!-- s5-tensor: lambda=0.0510 irreducible=true transmission=local -->
 # Phase S1 — Typewriter Foundation and First Contract Types
 
 **Status:** Contract. The S1 contract renders to the typewriter's specification, the minimum viable typewriter, the first two contract types (audit, supply-chain), and the self-rendering demonstration. It is not the rendering; it is the specification the rendering satisfies.

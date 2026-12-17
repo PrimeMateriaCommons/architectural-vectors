@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.1000 irreducible=true -->
+<!-- s5-tensor: lambda=0.1000 irreducible=true transmission=local -->
 # ADR-0001 — S0 Contract Rendering as Production-Grade ADR
 
 **Series:** `apps/`-scoped series. The ΞNFORCEMENT series has its own ADR-0001 (release/activation); this is not a collision — the path is the scope declaration.

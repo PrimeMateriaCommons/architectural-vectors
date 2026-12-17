@@ -8,6 +8,6 @@
   "parameter": "workflow",
   "method": "lean4-kernel",
   "source_doc": "contracts/Phase S9 The Governance Agenda and Maintenance Cadence.md",
-  "source_hash": "sha256:8a30b68644eec66aa03ff229f90cc622db10c7d37e09f8b3cff50e94a233c385",
+  "source_hash": "sha256:cd261c3f46e298816a58aeb149a951cc723bf7adf1d8264afdeea4b01bfa0544",
   "chain_verdict": "NOT_EVALUATED"
 }

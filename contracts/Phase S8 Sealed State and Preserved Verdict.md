@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0436 irreducible=true -->
+<!-- s5-tensor: lambda=0.0436 irreducible=true transmission=local -->
 # Phase S8 — The Sealed State and the Preserved Verdict
 
 **Status:** Contract. The S8 contract renders to the sealed-state attestation, the sealed-joints inventory, the release-seal script, the CI job, and the docs. It is not the rendering; it is the specification the rendering satisfies.

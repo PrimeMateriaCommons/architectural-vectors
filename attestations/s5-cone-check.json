@@ -3,23 +3,24 @@
   "subject": [
     {
       "name": "contracts/",
-      "file_count": 16,
+      "file_count": 17,
+      "total_files": 24,
       "adjacency_edges": 11
     }
   ],
   "predicateType": "https://av/s5-cone-check/v1",
   "predicate": {
     "scope": "apps/.av/contracts/ (docs/ absent; S0-S9 markdown contracts reside in contracts/)",
-    "signing_mode": "Signed with ML-DSA-87 (S2 contract mode 3, NIST FIPS 204, OID 2.16.840.1.101.3.4.3.19).",
+    "signing_mode": "ML-DSA-87 (declared departure from S2 Sigstore/GPG pending S2 contract update)",
     "S5_1_headers_present": true,
+    "S5_1_header_coverage": "17/24",
     "S5_2_recompute_match": true,
     "S5_3_S5_4_adjacency_norm_1": 0.2022,
     "S5_4_contractivity_satisfied": true,
     "S5_5_negative_control_rejected": true,
     "S5_6_irreducibility_negative_control_rejected": true,
-    "verdict": "NOT_EVALUATED",
-    "extractor_note": "Spot-check: 3 of 11 edges verified against the source files; all 3 confirmed. The remaining 8 edges are produced by the same extractor mechanism and are unverified by spot-check. The graph is a lower bound (extractor coverage: Phase S<N> and contract-stem forms; schema/ADR/predicateType references not extracted).",
-    "superseded_note": "Prior docs/ v1 run superseded (docs/ moved into contracts/).",
-    "schema_path": "contracts/prime-attribution.av"
+    "S5_7_transmission_label_validated": true,
+    "S5_8_transmission_mismatch_negative_control_rejected": true,
+    "verdict": "NOT_EVALUATED"
   }
 }

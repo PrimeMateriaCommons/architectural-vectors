@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0496 irreducible=true -->
+<!-- s5-tensor: lambda=0.0496 irreducible=true transmission=local -->
 # Phase S9 — The Governance Agenda and Maintenance Cadence
 
 **Status:** Contract. The S9 contract renders to the governance-procedure specifications, the maintenance-cadence workflow, the verdict-transition checklist, the authority-establishment checklist, and the docs. It is not the rendering; it is the specification the rendering satisfies.

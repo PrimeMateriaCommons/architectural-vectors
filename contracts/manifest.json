@@ -1,6 +1,25 @@
 {
   "schema": "av/contracts-manifest/v1",
   "verdict": "NOT_EVALUATED",
+  "transmission_classifications": {
+    "ADR-0001-s0-contract-rendering-as-production-adr.md": "local",
+    "FEDERATION-PLAN.md": "transmission",
+    "FEDERATION-PROTOCOL.md": "transmission",
+    "FEDERATION-PROTOCOL.txt": "transmission",
+    "Phase S0 Contract Rendering.md": "local",
+    "Phase S1 Typewriter Foundation.md": "local",
+    "Phase S2 Signed Attestation.md": "local",
+    "Phase S3 Reproducible Builds and Rebuild Verification.md": "local",
+    "Phase S4 Whole-Repository Merkle Attestation.md": "local",
+    "Phase S5 Prime Attribution and the Cone Check.md": "local",
+    "Phase S6 Restructure and Differential Preservation.md": "local",
+    "Phase S7 Residual Register Consolidation and CI-State Mapping.md": "local",
+    "Phase S8 Sealed State and Preserved Verdict.md": "local",
+    "Phase S9 The Governance Agenda and Maintenance Cadence.md": "local",
+    "Repo Sealing Plan.md": "transmission",
+    "S1-RESIDUAL.md": "local",
+    "The cone instances.md": "local"
+  },
   "entries": [
     {
       "name": "S0-Baseline-Pipeline-Audit.av",

@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
 /// Minimal `.av` contract schema for the receipt-layer SDK MVP.
+fn default_transmission() -> String {
+    "local".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct AvContract {
     pub schema: String,
@@ -16,6 +20,15 @@ pub struct AvContract {
     pub statement: String,
     #[serde(default)]
     pub metadata: BTreeMap<String, String>,
+    #[serde(default = "default_transmission")]
+    pub transmission: String,
+}
+
+impl AvContract {
+    /// Returns true if this contract is authorized for transmission across a boundary.
+    pub fn is_transmission_authorized(&self) -> bool {
+        self.transmission == "transmission"
+    }
 }
 
 /// Content-addressed, Ed25519-signed receipt produced by the typewriter renderer.
@@ -28,6 +41,10 @@ pub struct AvReceipt {
     pub public_key_hex: String,
     pub signature_hex: String,
     pub timestamp_utc: String,
+    pub transmission_label: String,
+    pub declassified: bool,
+    pub declassified_reason: Option<String>,
+    pub declassified_by: Option<String>,
 }
 
 /// Compute lowercase hex SHA-256 of arbitrary bytes.
@@ -74,15 +91,103 @@ pub fn render_web(contract: &AvContract) -> Vec<u8> {
     html.into_bytes()
 }
 
+/// Transmission gate — shared by every boundary that contracts cross.
+///
+/// Returns `Ok(())` when the contract is authorized to cross, or
+/// `Err(TransmissionGateError)` when it requires declassification.
+/// A `declassified_reason` overrides the refusal.
+#[derive(Debug, PartialEq, Eq)]
+pub enum TransmissionGateError {
+    /// The contract's label is not `transmission`, so it cannot cross
+    /// without declassification.
+    NotAuthorized { contract_name: String, label: String },
+}
+
+/// Shared check used by web, MCP, federation, and any other boundary.
+pub fn transmission_authorized(
+    contract: &AvContract,
+    declassified_reason: Option<&str>,
+) -> Result<(), TransmissionGateError> {
+    if contract.is_transmission_authorized() {
+        return Ok(());
+    }
+
+    if declassified_reason.is_some() {
+        return Ok(());
+    }
+
+    Err(TransmissionGateError::NotAuthorized {
+        contract_name: contract.name.clone(),
+        label: contract.transmission.clone(),
+    })
+}
+
+/// Audit record required when a contract's transmission label is weakened
+/// (e.g., `local` -> `transmission` or `processing` -> `transmission`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LabelChangeRecord {
+    pub label_changed_at: String,
+    pub label_changed_by: String,
+    pub label_change_reason: String,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum LabelChangeAuditError {
+    InvalidLabel(String),
+    MissingAuditRecord { from: String, to: String },
+    EmptyAuditField { field: &'static str },
+}
+
+fn label_rank(label: &str) -> Result<u8, LabelChangeAuditError> {
+    match label {
+        "local" => Ok(0),
+        "processing" => Ok(1),
+        "transmission" => Ok(2),
+        other => Err(LabelChangeAuditError::InvalidLabel(other.to_string())),
+    }
+}
+
+/// Enforce that any weakening of a transmission label (`from_label` -> `to_label`)
+/// carries a complete `LabelChangeRecord`. Tightening or unchanged labels pass
+/// without an audit record.
+pub fn audit_label_change(
+    from_label: &str,
+    to_label: &str,
+    record: Option<&LabelChangeRecord>,
+) -> Result<(), LabelChangeAuditError> {
+    let from_rank = label_rank(from_label)?;
+    let to_rank = label_rank(to_label)?;
+    if to_rank <= from_rank {
+        return Ok(());
+    }
+    let rec = record.ok_or_else(|| LabelChangeAuditError::MissingAuditRecord {
+        from: from_label.to_string(),
+        to: to_label.to_string(),
+    })?;
+    if rec.label_changed_at.trim().is_empty() {
+        return Err(LabelChangeAuditError::EmptyAuditField { field: "label_changed_at" });
+    }
+    if rec.label_changed_by.trim().is_empty() {
+        return Err(LabelChangeAuditError::EmptyAuditField { field: "label_changed_by" });
+    }
+    if rec.label_change_reason.trim().is_empty() {
+        return Err(LabelChangeAuditError::EmptyAuditField { field: "label_change_reason" });
+    }
+    Ok(())
+}
+
 fn signing_payload(contract_digest: &str, rendered_sha256: &str) -> Vec<u8> {
     format!("{}:{}", contract_digest, rendered_sha256).into_bytes()
 }
 
 /// Sign a rendered artifact and its source contract into an `AvReceipt`.
+/// `declassified_reason` is `Some` when the contract did not carry a
+/// `transmission` label and the operator authorized the crossing anyway.
 pub fn sign_receipt(
     contract: &AvContract,
     rendered_bytes: &[u8],
     signing_key: &SigningKey,
+    declassified_reason: Option<&str>,
 ) -> Result<AvReceipt, String> {
     let contract_bytes = serde_json::to_vec(contract)
         .map_err(|e| format!("Failed to serialize contract: {e}"))?;
@@ -92,6 +197,9 @@ pub fn sign_receipt(
     let payload = signing_payload(&contract_digest, &rendered_sha256);
     let signature = signing_key.sign(&payload);
 
+    let declassified = declassified_reason.is_some();
+    let declassified_by = Some(hex::encode(signing_key.verifying_key().to_bytes()));
+
     Ok(AvReceipt {
         schema: "av/receipt/v1".to_string(),
         contract_name: contract.name.clone(),
@@ -100,6 +208,10 @@ pub fn sign_receipt(
         public_key_hex: hex::encode(signing_key.verifying_key().to_bytes()),
         signature_hex: hex::encode(signature.to_bytes()),
         timestamp_utc: Utc::now().to_rfc3339(),
+        transmission_label: contract.transmission.clone(),
+        declassified,
+        declassified_reason: declassified_reason.map(|s| s.to_string()),
+        declassified_by,
     })
 }
 
@@ -161,6 +273,7 @@ mod tests {
             version: "0.1.0".to_string(),
             statement: "Receipt-layer MVP".to_string(),
             metadata,
+            transmission: "local".to_string(),
         }
     }
 
@@ -177,7 +290,7 @@ mod tests {
         let c = sample_contract();
         let rendered = render_contract(&c).unwrap();
         let key = SigningKey::generate(&mut OsRng);
-        let receipt = sign_receipt(&c, &rendered, &key).unwrap();
+        let receipt = sign_receipt(&c, &rendered, &key, None).unwrap();
         verify_receipt(&rendered, &receipt).expect("valid receipt should verify");
     }
 
@@ -186,7 +299,7 @@ mod tests {
         let c = sample_contract();
         let mut rendered = render_contract(&c).unwrap();
         let key = SigningKey::generate(&mut OsRng);
-        let receipt = sign_receipt(&c, &rendered, &key).unwrap();
+        let receipt = sign_receipt(&c, &rendered, &key, None).unwrap();
         rendered[0] ^= 0xff;
         let err = verify_receipt(&rendered, &receipt).unwrap_err();
         assert!(err.contains("Rendered hash mismatch"));
@@ -197,7 +310,7 @@ mod tests {
         let c = sample_contract();
         let rendered = render_contract(&c).unwrap();
         let key = SigningKey::generate(&mut OsRng);
-        let mut receipt = sign_receipt(&c, &rendered, &key).unwrap();
+        let mut receipt = sign_receipt(&c, &rendered, &key, None).unwrap();
         let mut sig = hex::decode(&receipt.signature_hex).unwrap();
         sig[0] ^= 0xff;
         receipt.signature_hex = hex::encode(sig);
@@ -235,7 +348,7 @@ mod tests {
         let rendered = render_contract(&c).unwrap();
         let key_a = SigningKey::generate(&mut OsRng);
         let key_b = SigningKey::generate(&mut OsRng);
-        let receipt = sign_receipt(&c, &rendered, &key_a).unwrap();
+        let receipt = sign_receipt(&c, &rendered, &key_a, None).unwrap();
         let pinned_b = hex::encode(key_b.verifying_key().to_bytes());
         let err = verify_receipt_pinned(&rendered, &receipt, &pinned_b).unwrap_err();
         assert!(err.contains("Untrusted signing key"));
@@ -253,7 +366,7 @@ mod tests {
 
         let key = SigningKey::generate(&mut OsRng);
         let pinned = hex::encode(key.verifying_key().to_bytes());
-        let receipt = sign_receipt(&c, &h1, &key).unwrap();
+        let receipt = sign_receipt(&c, &h1, &key, None).unwrap();
         verify_receipt_pinned(&h1, &receipt, &pinned).expect("web artifact receipt should verify");
     }
 
@@ -273,7 +386,7 @@ mod tests {
             assert!(html.contains(v), "missing metadata value {}", v);
         }
         let key = SigningKey::generate(&mut OsRng);
-        let receipt = sign_receipt(&c, &web, &key).unwrap();
+        let receipt = sign_receipt(&c, &web, &key, None).unwrap();
         assert_eq!(receipt.rendered_sha256, format!("sha256:{}", sha256_hex(&web)));
         verify_receipt(&web, &receipt).expect("second contract web artifact should verify");
         assert!(!rendered.is_empty());
@@ -321,5 +434,184 @@ mod tests {
             search_from = abs + marker.len();
         }
         assert!(count >= 4, "Expected sentinel in name, statement, and metadata");
+    }
+
+    // S5.8 negative control: transmission label default and classification
+    #[test]
+    fn test_transmission_defaults_to_local() {
+        let c = sample_contract();
+        assert_eq!(c.transmission, "local");
+        assert!(!c.is_transmission_authorized());
+    }
+
+    #[test]
+    fn test_transmission_authorized_when_set() {
+        let mut c = sample_contract();
+        c.transmission = "transmission".to_string();
+        assert!(c.is_transmission_authorized());
+    }
+
+    #[test]
+    fn test_transmission_processing_not_authorized() {
+        let mut c = sample_contract();
+        c.transmission = "processing".to_string();
+        assert_eq!(c.transmission, "processing");
+        assert!(!c.is_transmission_authorized());
+    }
+
+    #[test]
+    fn test_receipt_carries_transmission_label() {
+        let mut c = sample_contract();
+        c.transmission = "transmission".to_string();
+        let rendered = render_web(&c);
+        let key = SigningKey::generate(&mut OsRng);
+        let receipt = sign_receipt(&c, &rendered, &key, None).unwrap();
+        assert_eq!(receipt.transmission_label, "transmission");
+    }
+
+    #[test]
+    fn test_receipt_carries_processing_label_negative_control() {
+        // Negative control: a processing-labeled contract's receipt must carry
+        // "processing", not "transmission" — the gate's decision is visible.
+        let mut c = sample_contract();
+        c.transmission = "processing".to_string();
+        let rendered = render_web(&c);
+        let key = SigningKey::generate(&mut OsRng);
+        let receipt = sign_receipt(&c, &rendered, &key, None).unwrap();
+        assert_eq!(receipt.transmission_label, "processing");
+        assert_ne!(receipt.transmission_label, "transmission");
+    }
+
+    #[test]
+    fn test_receipt_carries_declassified_fields_when_declassified() {
+        // A processing-labeled contract that is declassified must record
+        // declassified=true, the reason, and the declassifier's public key.
+        let mut c = sample_contract();
+        c.transmission = "processing".to_string();
+        let rendered = render_web(&c);
+        let key = SigningKey::generate(&mut OsRng);
+        let declassified_by = hex::encode(key.verifying_key().to_bytes());
+        let receipt = sign_receipt(
+            &c,
+            &rendered,
+            &key,
+            Some("audit-approved-review"),
+        )
+        .unwrap();
+        assert!(receipt.declassified);
+        assert_eq!(
+            receipt.declassified_reason.as_deref(),
+            Some("audit-approved-review")
+        );
+        assert_eq!(receipt.declassified_by.as_deref(), Some(declassified_by.as_str()));
+        assert_eq!(receipt.transmission_label, "processing");
+    }
+
+    #[test]
+    fn test_receipt_not_declassified_when_transmission_label() {
+        // A transmission-labeled contract signed without declassify must have
+        // declassified=false and no reason. declassified_by records the signer
+        // regardless of declassification — it's who signed, not who declassified.
+        let mut c = sample_contract();
+        c.transmission = "transmission".to_string();
+        let rendered = render_web(&c);
+        let key = SigningKey::generate(&mut OsRng);
+        let declassified_by = hex::encode(key.verifying_key().to_bytes());
+        let receipt = sign_receipt(&c, &rendered, &key, None).unwrap();
+        assert!(!receipt.declassified);
+        assert_eq!(receipt.declassified_reason, None);
+        assert_eq!(receipt.declassified_by.as_deref(), Some(declassified_by.as_str()));
+        assert_eq!(receipt.transmission_label, "transmission");
+    }
+
+    #[test]
+    fn test_transmission_authorized_shared_function() {
+        // The shared gate accepts transmission, rejects local/processing,
+        // and accepts either when declassified.
+        let mut c = sample_contract();
+
+        c.transmission = "transmission".to_string();
+        assert!(super::transmission_authorized(&c, None).is_ok());
+
+        c.transmission = "local".to_string();
+        assert!(super::transmission_authorized(&c, None).is_err());
+        assert!(super::transmission_authorized(&c, Some("reason")).is_ok());
+
+        c.transmission = "processing".to_string();
+        assert!(super::transmission_authorized(&c, None).is_err());
+        assert!(super::transmission_authorized(&c, Some("reason")).is_ok());
+
+        let err = super::transmission_authorized(&c, None).unwrap_err();
+        match err {
+            super::TransmissionGateError::NotAuthorized { contract_name, label } => {
+                assert_eq!(contract_name, c.name);
+                assert_eq!(label, "processing");
+            }
+        }
+    }
+
+    #[test]
+    fn test_declassified_invariant_reason_and_signer_always_set() {
+        // declassified=true requires declassified_reason Some and declassified_by set;
+        // declassified=false means no reason and no signer-credit-as-declassifier.
+        let mut c = sample_contract();
+        c.transmission = "processing".to_string();
+        let rendered = render_web(&c);
+        let key = SigningKey::generate(&mut OsRng);
+
+        let by_declassified = sign_receipt(&c, &rendered, &key, Some("reason")).unwrap();
+        assert!(by_declassified.declassified);
+        assert_eq!(by_declassified.declassified_reason.as_deref(), Some("reason"));
+        assert!(by_declassified.declassified_by.is_some());
+
+        let not_decl = sign_receipt(&c, &rendered, &key, None).unwrap();
+        assert!(!not_decl.declassified);
+        assert_eq!(not_decl.declassified_reason, None);
+        // declassified_by records the signer regardless; it is not None just because
+        // declassified is false — but it is not declassification credit.
+        assert!(not_decl.declassified_by.is_some());
+    }
+
+    #[test]
+    fn test_label_weakening_requires_complete_audit_record() {
+        let valid = super::LabelChangeRecord {
+            label_changed_at: "2026-12-15T23:55:00Z".to_string(),
+            label_changed_by: "ed25519:operator".to_string(),
+            label_change_reason: "approved-release-export".to_string(),
+        };
+
+        // Weakening without record must fail closed.
+        assert_eq!(
+            super::audit_label_change("local", "transmission", None),
+            Err(super::LabelChangeAuditError::MissingAuditRecord {
+                from: "local".to_string(),
+                to: "transmission".to_string(),
+            })
+        );
+        assert_eq!(
+            super::audit_label_change("processing", "transmission", None),
+            Err(super::LabelChangeAuditError::MissingAuditRecord {
+                from: "processing".to_string(),
+                to: "transmission".to_string(),
+            })
+        );
+
+        // Weakening with empty field must fail closed.
+        let mut empty_reason = valid.clone();
+        empty_reason.label_change_reason = "  ".to_string();
+        assert_eq!(
+            super::audit_label_change("local", "processing", Some(&empty_reason)),
+            Err(super::LabelChangeAuditError::EmptyAuditField {
+                field: "label_change_reason",
+            })
+        );
+
+        // Weakening with complete record succeeds.
+        assert!(super::audit_label_change("processing", "transmission", Some(&valid)).is_ok());
+
+        // Tightening or unchanged succeeds without a record.
+        assert!(super::audit_label_change("transmission", "processing", None).is_ok());
+        assert!(super::audit_label_change("transmission", "local", None).is_ok());
+        assert!(super::audit_label_change("processing", "processing", None).is_ok());
     }
 }

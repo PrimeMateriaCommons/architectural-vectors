@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.2273 irreducible=true -->
+<!-- s5-tensor: lambda=0.2273 irreducible=true transmission=transmission -->
 # Federation Planning — Cross-Node Verification Protocol
 
 ## Scope

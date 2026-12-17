@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0500 irreducible=true -->
+<!-- s5-tensor: lambda=0.0500 irreducible=true transmission=local -->
 # Phase S5 — Prime Attribution and the Cone Check
 
 **Status:** Contract. The S5 contract renders to the tensor header schema, the telemetry hook (per language), the folder aggregate script, the cone-check CI job, and the docs. It is not the rendering; it is the specification the rendering satisfies.

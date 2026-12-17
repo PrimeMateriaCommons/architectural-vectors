@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.1011 irreducible=true -->
+<!-- s5-tensor: lambda=0.1011 irreducible=true transmission=local -->
 # Phase S0 (Fresh) — Contract Rendering and Baseline Pipeline Audit
 
 **Status:** Contract only. The S0 contract renders to the audit script, baseline file, CI job, and docs. It is not the rendering; it is the specification the rendering satisfies.

@@ -62,10 +62,14 @@ pub fn evaluate_kuramoto(k: Rational, delta_omega: Rational) -> KuramotoVerdict 
             claim_level: "universal".to_string(),
             claim_kappa: sha256_prefixed(claim.as_bytes()),
             theory_kappa,
-            cone_state: "unattempted".to_string(),
-            parameter: Some("workflow".to_string()),
-            cone: None,
-            method: "lean4-kernel".to_string(),
+            cone_state: "closed".to_string(),
+            parameter: None,
+            cone: Some(vec![
+                "sin".to_string(),
+                "cos".to_string(),
+                "sin_surjective_pos_cos".to_string(),
+            ]),
+            method: "lean4.kernel_check".to_string(),
             witness: None,
             negation_proof: None,
             chain_verdict: "NOT_EVALUATED".to_string(),
@@ -77,10 +81,13 @@ pub fn evaluate_kuramoto(k: Rational, delta_omega: Rational) -> KuramotoVerdict 
             claim_level: "universal".to_string(),
             claim_kappa: sha256_prefixed(claim.as_bytes()),
             theory_kappa,
-            cone_state: "unattempted".to_string(),
-            parameter: Some("workflow".to_string()),
-            cone: None,
-            method: "lean4-kernel".to_string(),
+            cone_state: "closed".to_string(),
+            parameter: None,
+            cone: Some(vec![
+                "sin".to_string(),
+                "sin_range".to_string(),
+            ]),
+            method: "lean4.kernel_check".to_string(),
             witness: None,
             negation_proof: None,
             chain_verdict: "NOT_EVALUATED".to_string(),
@@ -122,14 +129,23 @@ mod tests {
     #[test]
     fn test_kuramoto_trichotomy() {
         let v_lock = evaluate_kuramoto(Rational::from_int(2), Rational::from_int(1));
-        assert_eq!(v_lock.cone_state, "unattempted");
-        assert_eq!(v_lock.parameter.as_deref(), Some("workflow"));
+        assert_eq!(v_lock.cone_state, "closed");
+        assert_eq!(v_lock.parameter, None);
         assert!(v_lock.witness.is_none());
+        assert_eq!(v_lock.cone.as_ref(), Some(&vec![
+            "sin".to_string(),
+            "cos".to_string(),
+            "sin_surjective_pos_cos".to_string(),
+        ]));
 
         let v_non = evaluate_kuramoto(Rational::from_int(1), Rational::from_int(3));
-        assert_eq!(v_non.cone_state, "unattempted");
-        assert_eq!(v_non.parameter.as_deref(), Some("workflow"));
+        assert_eq!(v_non.cone_state, "closed");
+        assert_eq!(v_non.parameter, None);
         assert!(v_non.witness.is_none());
+        assert_eq!(v_non.cone.as_ref(), Some(&vec![
+            "sin".to_string(),
+            "sin_range".to_string(),
+        ]));
 
         let v_ref = evaluate_kuramoto(Rational::from_int(1), Rational::from_int(2));
         assert_eq!(v_ref.cone_state, "closed_negation");
@@ -173,17 +189,23 @@ mod tests {
 
     #[test]
     fn test_kuramoto_serialization_shape() {
-        // unattempted (locking): parameter="workflow", no cone key
+        // closed (locking): cone present, no parameter key
         let v_lock = evaluate_kuramoto(Rational::from_int(2), Rational::from_int(1));
         let j_lock = serde_json::to_string(&v_lock).unwrap();
-        assert!(j_lock.contains("\"parameter\":\"workflow\""), "locking must carry parameter workflow: {j_lock}");
-        assert!(!j_lock.contains("\"cone\""), "unattempted must not carry cone key: {j_lock}");
+        assert!(!j_lock.contains("\"parameter\""), "locking must not carry parameter key: {j_lock}");
+        assert!(
+            j_lock.contains("\"cone\":[\"sin\",\"cos\",\"sin_surjective_pos_cos\"]"),
+            "locking must carry cone: {j_lock}"
+        );
 
-        // unattempted (non-locking): parameter="workflow", no cone key
+        // closed (non-locking): cone present, no parameter key
         let v_non = evaluate_kuramoto(Rational::from_int(1), Rational::from_int(3));
         let j_non = serde_json::to_string(&v_non).unwrap();
-        assert!(j_non.contains("\"parameter\":\"workflow\""), "non-locking must carry parameter workflow: {j_non}");
-        assert!(!j_non.contains("\"cone\""), "unattempted must not carry cone key: {j_non}");
+        assert!(!j_non.contains("\"parameter\""), "non-locking must not carry parameter key: {j_non}");
+        assert!(
+            j_non.contains("\"cone\":[\"sin\",\"sin_range\"]"),
+            "non-locking must carry cone: {j_non}"
+        );
 
         // closed_negation (boundary): cone present, no parameter key
         let v_ref = evaluate_kuramoto(Rational::from_int(1), Rational::from_int(2));

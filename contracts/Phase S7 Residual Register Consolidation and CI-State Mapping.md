@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0573 irreducible=true -->
+<!-- s5-tensor: lambda=0.0573 irreducible=true transmission=local -->
 # Phase S7 — Residual Register Consolidation and CI-State Mapping
 
 **Status:** Contract. The S7 contract renders to the residual inventory script, the CI-state mapping, the consolidated register, the register audit test, and the docs. It is not the rendering; it is the specification the rendering satisfies.

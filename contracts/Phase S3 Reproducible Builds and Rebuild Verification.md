@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0599 irreducible=true -->
+<!-- s5-tensor: lambda=0.0599 irreducible=true transmission=local -->
 # Phase S3 — Reproducible Builds and Rebuild Verification
 
 **Status:** Contract. The S3 contract renders to the reproducibility workflow, the rebuild verification script, the non-reproducibility register, and the docs. It is not the rendering; it is the specification the rendering satisfies.

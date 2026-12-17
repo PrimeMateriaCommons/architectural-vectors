@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.1000 irreducible=true -->
+<!-- s5-tensor: lambda=0.1000 irreducible=true transmission=local -->
 # S1 Residual Register (apps/.av)
 
 - S1a contract format: established

@@ -1,4 +1,4 @@
-<!-- s5-tensor: lambda=0.0909 irreducible=true -->
+<!-- s5-tensor: lambda=0.0909 irreducible=true transmission=local -->
 ## The cone-instances
 
 | Function | What it checks | Tool that carries it | Fail-closed behavior |
