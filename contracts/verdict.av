@@ -7,6 +7,12 @@
   "description": "Canonical D8 cone-state verdict schema for ADR-0002 and av-mcp tool responses.",
   "fields": {
     "claim_id": { "type": "string", "required": true },
+    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": false },
+    "signature": { "type": ["string", "null"], "required": false },
+    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
+    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
+    "cone_evidence": { "type": ["string", "null"], "required": false },
+    "theory_id": { "type": "string", "required": false },
     "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
     "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
     "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
@@ -22,7 +28,7 @@
     },
     "cone": {
       "type": "array<string>",
-      "min_items": 1,
+      "min_items": 0,
       "required_if": "cone_state in ['closed', 'closed_negation']"
     },
     "method": { "type": "string", "required": true },

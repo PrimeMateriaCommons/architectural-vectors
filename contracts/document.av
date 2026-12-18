@@ -1,0 +1,30 @@
+{
+  "schema": "prism/av-contract/1",
+  "contract_id": "document-schema",
+  "class": "spec-anchor",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Canonical schema for document/plan/ADR .av anchor records.",
+  "required_fields": [
+    "source_path",
+    "source_hash",
+    "claim_level",
+    "claim",
+    "cone_state",
+    "cone",
+    "method",
+    "chain_verdict",
+    "signature",
+    "signature_status"
+  ],
+  "optional_fields": [
+    "parameter",
+    "transmission"
+  ],
+  "conditional_rules": {
+    "signature": {
+      "non_null_if": "signature_status in ['signed', 'invalid']",
+      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    },
+    "signature_semantics": "signed = author claim of presence; release gate runs verifier and transitions to invalid on failure"
+  }
+}
