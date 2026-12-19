@@ -74,8 +74,13 @@
     },
     {
       "name": "phase7-federation",
-      "path": "crates/phase7-federation",
+      "path": "crates/prime-federation",
       "type": "federation"
+    },
+    {
+      "name": "prime-verdict",
+      "path": "crates/prime-verdict",
+      "type": "verdict"
     },
     {
       "name": "prime-server",
@@ -97,6 +102,11 @@
       "name": "av-sovereign",
       "path": "apps/.av/docker.av",
       "type": "oci-distribution"
+    },
+    {
+      "name": "tex",
+      "path": "library/tex.av",
+      "type": "tex-attestation"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "av/component/v1",
   "name": "prime-av-lockfile",
   "type": "lockfile",
-  "source_path": "crates/prime-av-lockfile",
+  "source_path": "02_crates/prime-av-lockfile",
   "digest": "sha256:c037960f6311e887fcfcd7a2a2ac84b66dda9d89fbbefb36681c59d9ca9c4825",
   "verdict": "NOT_EVALUATED"
 }

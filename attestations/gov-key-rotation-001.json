@@ -1,4 +1,9 @@
 {
+  "schema": "prism/av-contract/1",
+  "contract_id": "gov-key-rotation-001",
+  "class": "spec-anchor",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Governance key rotation attestation",
   "claim_id": "gov-key-rotation-001",
   "claim_level": "universal",
   "claim": "Every reachable key history is a valid signature chain: each key after genesis is signed by its predecessor.",
@@ -9,5 +14,7 @@
   "method": "lean4-kernel",
   "source_doc": "contracts/Phase S9 The Governance Agenda and Maintenance Cadence.md",
   "source_hash": "sha256:cd261c3f46e298816a58aeb149a951cc723bf7adf1d8264afdeea4b01bfa0544",
-  "chain_verdict": "NOT_EVALUATED"
+  "chain_verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned",
+  "signature": null
 }

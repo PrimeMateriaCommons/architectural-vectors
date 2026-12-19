@@ -2,7 +2,7 @@
   "schema": "av/component/v1",
   "name": "rustc_codegen_pirtm",
   "type": "codegen",
-  "source_path": "crates/rustc_codegen_pirtm",
+  "source_path": "02_crates/rustc_codegen_pirtm",
   "digest": "sha256:7651e11aeb81bd06f16b6ab6d636f61739894be47e64b49bacb8f07aa017f841",
   "verdict": "NOT_EVALUATED"
 }

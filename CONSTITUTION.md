@@ -48,7 +48,8 @@ Runtime payload channels served by `prime-server` and subject to CSL/ALP gates (
 | `sieve` | `prime-sieve` | `crates/sieve` |
 | `rustc_codegen_pirtm` | `codegen` | `crates/rustc_codegen_pirtm` |
 | `uorust-cone-bridge` | `cone-bridge` | `crates/uorust-cone-bridge` |
-| `phase7-federation` | `federation` | `crates/phase7-federation` |
+| `phase7-federation` | `federation` | `crates/prime-federation` |
+| `prime-verdict` | `verdict` | `crates/prime-verdict` |
 | `prime-server` | `runtime-gateway` | `apps/prime-server` |
 | `phase-mirror` | `app` | `apps/phase-mirror` |
 | `av-sovereign` | `oci-distribution` | `apps/.av/docker.av` |

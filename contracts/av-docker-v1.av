@@ -1,0 +1,22 @@
+{
+  "schema": "av/docker/v1",
+  "description": "Schema for Docker image and DAG root binding records",
+  "required_fields": [
+    "schema",
+    "image",
+    "manifest_list_sha256",
+    "config_sha256",
+    "dockerfile",
+    "s8_dag_root",
+    "verdict"
+  ],
+  "field_schemas": {
+    "schema": { "type": "string", "const": "av/docker/v1" },
+    "image": { "type": "string" },
+    "manifest_list_sha256": { "type": "string", "pattern": "^sha256:[0-9a-fA-F]{64}$" },
+    "config_sha256": { "type": "string", "pattern": "^sha256:[0-9a-fA-F]{64}$" },
+    "dockerfile": { "type": "string" },
+    "s8_dag_root": { "type": "string", "pattern": "^sha256:[0-9a-fA-F]{64}$" },
+    "verdict": { "type": "string", "enum": ["NOT_EVALUATED", "VERIFIED", "FAILED"] }
+  }
+}

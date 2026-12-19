@@ -1,0 +1,31 @@
+{
+  "schema": "prism/av-kappa/1",
+  "contract_id": "kappa-schema",
+  "spec": "av/kappa/1",
+  "class": "spec-anchor",
+  "adr": "ADR-0177-kappa-layer-split-and-tool-deprecation.md",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Canonical schema for pre-attestation .kappa content-addressed claim projections (pure function of .av).",
+  "hash_family": "sha256",
+  "kappa_definition": "sha256(RFC 8785 JCS(.kappa bytes))",
+  "required_fields": [
+    "spec",
+    "claim",
+    "claim_level",
+    "cone_state",
+    "cone",
+    "method",
+    "chain_verdict",
+    "source_path",
+    "source_hash",
+    "claim_kappa",
+    "theory_kappa"
+  ],
+  "forbidden_fields": [
+    "signature_status",
+    "signed",
+    "signature",
+    "transmission",
+    "holo_hash"
+  ]
+}

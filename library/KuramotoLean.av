@@ -1,0 +1,11 @@
+{
+  "schema": "av/component/v1",
+  "name": "KuramotoLean",
+  "type": "lean4-kernel-proof",
+  "source_path": "02_crates/prime-kuramoto/lean/KuramotoLean.lean",
+  "digest": "sha256:7a27585db20029c79b52bd31b84212b81d87f267926b253a05badf1197e00add",
+  "source_hash": "sha256:7a27585db20029c79b52bd31b84212b81d87f267926b253a05badf1197e00add",
+  "verdict": "VERIFIED",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "axioms": "clean (no sorryAx)"
+}

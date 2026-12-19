@@ -9,34 +9,13 @@
  *
  * Usage: compute-and-sign-kappa.mjs [out-dir]
  */
-import { createHash, sign as cryptoSign } from 'node:crypto';
+import { jcsSha256, signPayload, keyIdFromPublicPem } from './jcs-sign.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const AV_DIR = join(process.cwd(), 'apps', '.av');
 const PRIVATE_KEY_PATH = process.env.ML_DSA_87_PRIVATE_KEY ?? '/home/multiplic/.av-keys/ml-dsa-87-private.pem';
-
-function canonicalize(v) {
-  if (v === null) return 'null';
-  if (typeof v === 'boolean') return v ? 'true' : 'false';
-  if (typeof v === 'number') return JSON.stringify(v);
-  if (typeof v === 'string') return JSON.stringify(v);
-  if (Array.isArray(v)) return '[' + v.map(canonicalize).join(',') + ']';
-  if (typeof v === 'object') {
-    const keys = Object.keys(v).sort();
-    return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalize(v[k])).join(',') + '}';
-  }
-  return JSON.stringify(v);
-}
-
-function jcsSha256(obj) {
-  return 'sha256:' + createHash('sha256').update(canonicalize(obj)).digest('hex');
-}
-
-function signPayload(payload, privPem) {
-  const data = Buffer.from(JSON.stringify(payload, { sortKeys: true }) + '\n', 'utf8');
-  return cryptoSign(null, data, privPem).toString('base64');
-}
+const PUBLIC_KEY_PATH = process.env.ML_DSA_87_PUBLIC_KEY ?? join(AV_DIR, 'keys', 'ml-dsa-87-public.pem');
 
 function main() {
   const outDir = process.argv[2] || join(process.cwd(), 'apps', '.av', 'attestations');
@@ -105,7 +84,7 @@ function main() {
     bundle: bundleLocking,
     signature: signPayload(bundleLocking, privPem),
     algorithm: 'ml-dsa-87',
-    key_id: 'sha256:' + createHash('sha256').update(privPem, 'utf8').digest('hex'),
+    key_id: keyIdFromPublicPem(readFileSync(PUBLIC_KEY_PATH, 'utf8')),
     signed_at: new Date().toISOString(),
     kernel_version: 'lean 4.37.0',
   };
@@ -145,7 +124,7 @@ function main() {
     bundle: bundleNonLocking,
     signature: signPayload(bundleNonLocking, privPem),
     algorithm: 'ml-dsa-87',
-    key_id: 'sha256:' + createHash('sha256').update(privPem, 'utf8').digest('hex'),
+    key_id: keyIdFromPublicPem(readFileSync(PUBLIC_KEY_PATH, 'utf8')),
     signed_at: new Date().toISOString(),
     kernel_version: 'lean 4.37.0',
   };

@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "prime-verdict",
+  "type": "verdict",
+  "source_path": "02_crates/prime-verdict",
+  "digest": "sha256:c21515c055dca6a631da107957501123d6d11e903f943d481bd7342e0df7e3a5",
+  "verdict": "NOT_EVALUATED"
+}

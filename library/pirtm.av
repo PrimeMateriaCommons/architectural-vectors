@@ -2,7 +2,7 @@
   "schema": "av/component/v1",
   "name": "pirtm",
   "type": "core-pirtm",
-  "source_path": "crates/pirtm",
+  "source_path": "02_crates/pirtm-runtime",
   "digest": "sha256:d5fca26d2f331a2958069f5f8847028c6de10693df0311d0f217503046dec1bf",
   "verdict": "NOT_EVALUATED"
 }

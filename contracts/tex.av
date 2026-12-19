@@ -1,0 +1,97 @@
+{
+  "schema": "prism/av-tex/1",
+  "contract_id": "tex-schema",
+  "class": "spec-anchor",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Canonical schema for Tex attestation records. Weak bond: prose-only .tex (contract fields null). Strong bond: .tex + .lean contract kernel-checked by lake build / Lean 4.37.0 (exit 0).",
+  "required_fields": [
+    "schema",
+    "contract_id",
+    "class",
+    "preserved_verdict",
+    "description",
+    "source_path",
+    "source_hash",
+    "cone_state",
+    "claim_level",
+    "claim_kappa",
+    "theory_kappa",
+    "method",
+    "chain_verdict",
+    "signature_status",
+    "signature",
+    "transmission",
+    "contract_path",
+    "contract_kappa",
+    "kernel_version",
+    "check_id"
+  ],
+  "optional_fields": [
+    "adr",
+    "signature_alg",
+    "key_id",
+    "cone_evidence",
+    "parameter",
+    "cone",
+    "witness",
+    "negation_proof"
+  ],
+  "fields": {
+    "schema": { "type": "string", "required": true },
+    "contract_id": { "type": "string", "required": true },
+    "class": { "type": "string", "required": true },
+    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
+    "description": { "type": "string", "required": true },
+    "adr": { "type": "string", "required": false },
+    "source_path": { "type": "string", "required": true },
+    "source_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "cone_state": {
+      "type": "enum",
+      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "required": true
+    },
+    "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
+    "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "method": { "type": "string", "required": true },
+    "chain_verdict": { "type": "string", "required": true },
+    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": true },
+    "signature": { "type": ["string", "null"], "required": false },
+    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
+    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
+    "cone_evidence": { "type": ["string", "null"], "required": false },
+    "parameter": {
+      "type": "enum",
+      "values": ["budget", "proof_object", "workflow", "fragment"],
+      "required": false
+    },
+    "cone": { "type": "array", "items": { "type": "string" }, "minItems": 0, "required": false },
+    "witness": { "type": "object", "required": false },
+    "negation_proof": { "type": "string", "required": false },
+    "transmission": { "type": "enum", "values": ["local", "processing", "transmission"], "required": true },
+    "contract_path": { "type": ["string", "null"], "required": true },
+    "contract_kappa": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "kernel_version": { "type": ["string", "null"], "required": true },
+    "check_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": true }
+  },
+  "conditional_rules": {
+    "signature": {
+      "non_null_if": "signature_status in ['signed', 'invalid']",
+      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    },
+    "contract_fields": {
+      "strong_bond": "cone_state == 'closed' => contract_path, contract_kappa, kernel_version, check_id non-null; kernel_version == 'lean 4.37.0'; lake build exit 0",
+      "weak_bond": "cone_state != 'closed' => contract_path, contract_kappa, kernel_version, check_id null"
+    }
+  },
+  "d8_constraints": {
+    "closed_states": ["closed", "closed_negation"],
+    "parameter_map": {
+      "open_under_budget": "budget",
+      "invalid_object": "proof_object",
+      "unattempted": "workflow",
+      "unreachable": "fragment"
+    },
+    "gov_prefix_requires_universal": true
+  }
+}

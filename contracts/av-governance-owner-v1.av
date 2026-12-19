@@ -1,0 +1,16 @@
+{
+  "schema": "av/governance-owner/v1",
+  "description": "Schema for governance owner manifest records",
+  "required_fields": [
+    "schema",
+    "owner_id",
+    "scope",
+    "status"
+  ],
+  "field_schemas": {
+    "schema": { "type": "string", "const": "av/governance-owner/v1" },
+    "owner_id": { "type": "string" },
+    "scope": { "type": "string" },
+    "status": { "type": "string", "enum": ["established", "not_established", "revoked"] }
+  }
+}

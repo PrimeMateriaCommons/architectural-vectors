@@ -78,6 +78,8 @@ Any conforming kernel can independently verify $\neg P(x_0)$ against `theory_kap
 ### D4. $\kappa$-Label Theory Binding for Refutations
 A refutation holds *only* within a specific theory. Both `claim_kappa` and `theory_kappa` **MUST** use canonical, permutation-invariant serialization (RFC 8785 JCS JSON): `claim_kappa` hashes the normalized claim AST/statement string; `theory_kappa` hashes `{ "axioms": sorted([...]), "definitions": sorted([...]), "kernel_version": "<semver+binary-sha256>" }`, preventing cross-theory equivocation or ordering-dependent hashes.
 
+> **Conditional `theory_kappa` rule:** `theory_kappa` hashes (`.lex.tex` + `lean-toolchain` + `lexlean-0.4.4`); append the Mathlib commit when the theory admits Mathlib axioms; append the language-pack segments (`language_pack`, `pack_path`, `pack_semantics_digest`, `pack_content_hash`) and NADA segments (`nada_content_hash`) when the theory uses a language pack.
+
 ### D5. ML-DSA-87 Public Key Pinning for Offline Hologram Apps
 For offline verification, the ML-DSA-87 public key is **pinned in the OS (`prime-server`)** at `keys/ml-dsa-87-public.pem` — the same root of trust used for S2–S9 release attestations — with the app carrying its signed verdict bundle. (App-pinned keys are rejected as Trust-On-First-Use; on-chain keys are rejected as incompatible with offline verification.)
 
@@ -142,3 +144,6 @@ The exact-rational library provides **rational interval enclosures** $[l, u] \su
 3. **Refuted Boundary Coupling ($|\Delta\omega| = 2K$, linearized strict-stability criterion (defined as $\cos(\theta^*) > 0$, i.e., hyperbolic linear stability), definitional at $\pm\pi/2 := \pm\arccos(0)$; witness well-formedness is guaranteed by `BoundaryWitness`, sign-symmetry by `test_kuramoto_witness_branch_relation`, and near-boundary derivation from `sign(\Delta\omega)` is not required):** For the boundary claim $\forall K, \Delta\omega,\ |\Delta\omega| = 2K \to \exists \theta^*,\ \Delta\dot{\theta}(\theta^*) = 0 \land \cos(\theta^*) > 0$, given witness $(K_0, 2K_0, \pi/2)$, kernel emits a `refuted` verdict with `claim_kappa`, `theory_kappa`, and negation proof $\cos(\pi/2) = 0 \to \neg(\cos(\pi/2) > 0)$.
 4. **Non-Closed Cone States:** Automated tests exercise all four non-closed `cone_state` values (`open_under_budget`, `invalid_object`, `unattempted`, `unreachable`) and their `parameter` bindings (`budget`, `proof_object`, `workflow`, `fragment`) and confirm fail-closed handling.
 5. **Unsigned Rejection:** `prime-server` / release gate rejects an unsigned $\kappa$-check and accepts a release-signed bundle verified against the OS-pinned ML-DSA-87 public key.
+
+## D8 Amendment (Empty Cone)
+`cone` is required for `closed` and `closed_negation`: non-empty when the kernel proof uses axioms (`#print axioms` output), and empty (`[]`) when the verification is a no-axiom kernel proof (`\noaxioms`) or a `schema-validation` check; `parameter` remains absent for closed states.

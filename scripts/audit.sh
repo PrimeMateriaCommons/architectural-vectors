@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Fail-closed repository audit script for apps/.av
+# Fail-closed repository audit script for apps/.av (canonical gate — only .av subtree)
 AV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 echo "Auditing ${AV_DIR}"
 
@@ -94,6 +94,15 @@ for entry in contracts_manifest.get("entries", []):
             if not os.path.exists(anchor_path):
                 print(f"AUDIT FAIL: contracts/{name} -> missing anchor contracts/{anchor_name}", file=sys.stderr)
                 sys.exit(1)
+            with open(anchor_path, "r", encoding="utf-8") as af:
+                anchor_doc = json.load(af)
+            jcs_bytes = json.dumps(anchor_doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            actual_kappa = "sha256:" + hashlib.sha256(jcs_bytes).hexdigest()
+            expected_kappa = m_kappa.group(1).strip().lower()
+            claim_kappa = str(anchor_doc.get("claim_kappa", "")).lower()
+            if expected_kappa not in (actual_kappa, claim_kappa):
+                print(f"AUDIT FAIL: contracts/{name} anchor_kappa {expected_kappa} != {actual_kappa} (and != claim_kappa {claim_kappa})", file=sys.stderr)
+                sys.exit(1)
             actual = file_sha256(anchor_path)
             if actual != m_kappa.group(1).strip():
                 print(
@@ -179,6 +188,27 @@ for comp in library_manifest.get("components", []):
         sys.exit(1)
     with open(av_path, "r", encoding="utf-8") as af:
         av_data = json.load(af)
+    # Validate library anchor source_path resolution + source_hash bind
+    src = av_data.get("source_path")
+    src_hash = av_data.get("source_hash")
+    if src or src_hash:
+        if not (src and src_hash):
+            print(f"AUDIT WARN: library/{name}.av has partial source_path/source_hash bind", file=sys.stderr)
+            warnings += 1
+        elif not os.path.exists(os.path.join(av_dir, src)):
+            print(f"AUDIT WARN: library/{name}.av -> missing source {src}", file=sys.stderr)
+            warnings += 1
+        else:
+            actual = file_sha256(os.path.join(av_dir, src))
+            if actual != src_hash:
+                print(
+                    f"AUDIT FAIL: stale bind in library/{name}.av: expected {src_hash}, got {actual}",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+    else:
+        print(f"AUDIT WARN: library/{name}.av has no source_hash bind yet", file=sys.stderr)
+        warnings += 1
     mod_rec = av_data.get("modification_record")
     if mod_rec is not None:
         for req in ("base_seal", "diff_hash", "signer", "reason", "date"):
@@ -194,6 +224,10 @@ print(
 PYEOF
 
 python3 "${AV_DIR}/scripts/test-verdict-schema.py"
+python3 "${AV_DIR}/scripts/test-document-schema.py"
+python3 "${AV_DIR}/scripts/test-tex-schema.py"
 python3 "${AV_DIR}/scripts/test-mcp-parity.py"
-cargo test --manifest-path "${AV_DIR}/library/Cargo.toml" --quiet
+node "${AV_DIR}/scripts/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
+node "${AV_DIR}/scripts/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-non-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
+cargo test -p av-sdk --quiet
 echo "Audit checks passed."

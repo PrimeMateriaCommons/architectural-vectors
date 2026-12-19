@@ -38,13 +38,13 @@ const DEFAULT_PRIVATE_KEYS = [
   join(AV_DIR, 'keys', 'ml-dsa-87-private.pem'),
 ];
 
-function findPrivateKey(cliKey?: string): string {
+function findPrivateKey(cliKey) {
   if (cliKey && existsSync(cliKey)) return cliKey;
   for (const p of DEFAULT_PRIVATE_KEYS) if (existsSync(p)) return p;
   throw new Error('No ML-DSA-87 private key found. Pass one as 3rd arg or place it at av-keys/ml-dsa-87-private.pem or apps/.av/keys/ml-dsa-87-private.pem');
 }
 
-function keyId(pem: string): string {
+function keyId(pem) {
   return 'sha256:' + createHash('sha256').update(pem, 'utf8').digest('hex');
 }
 

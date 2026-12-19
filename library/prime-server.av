@@ -2,7 +2,7 @@
   "schema": "av/component/v1",
   "name": "prime-server",
   "type": "runtime-gateway",
-  "source_path": "apps/prime-server",
+  "source_path": "02_crates/prime-server",
   "digest": "sha256:0173c16eb40f7ea8e5c6d9187d88499312353525836e3d29fb18316a1d73b397",
   "verdict": "NOT_EVALUATED",
   "adapter": {

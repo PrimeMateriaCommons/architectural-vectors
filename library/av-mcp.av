@@ -2,7 +2,7 @@
   "schema": "av/component/v1",
   "name": "av-mcp",
   "type": "mcp-server",
-  "source_path": "apps/av-mcp",
+  "source_path": "01_apps/av-mcp",
   "verdict": "NOT_EVALUATED",
   "adapter": {
     "host_runtime": "go",

@@ -1,0 +1,86 @@
+{
+  "schema": "prism/av-contract/1",
+  "contract_id": "verdict-schema",
+  "class": "spec-anchor",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Canonical D8 cone-state verdict schema for ADR-0002 and av-mcp tool responses.",
+  "required_fields": [
+    "contract_id",
+    "class",
+    "preserved_verdict",
+    "description",
+    "claim_id",
+    "claim_level",
+    "claim_kappa",
+    "theory_kappa",
+    "cone_state",
+    "method",
+    "chain_verdict"
+  ],
+  "optional_fields": [
+    "adr",
+    "signature_status",
+    "signature",
+    "signature_alg",
+    "key_id",
+    "cone_evidence",
+    "theory_id",
+    "parameter",
+    "cone",
+    "witness",
+    "negation_proof"
+  ],
+  "fields": {
+    "contract_id": { "type": "string", "required": true },
+    "class": { "type": "string", "required": true },
+    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
+    "description": { "type": "string", "required": true },
+    "adr": { "type": "string", "required": false },
+    "claim_id": { "type": "string", "required": true },
+    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": false },
+    "signature": { "type": ["string", "null"], "required": false },
+    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
+    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
+    "cone_evidence": { "type": ["string", "null"], "required": false },
+    "theory_id": { "type": "string", "required": false },
+    "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
+    "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "cone_state": {
+      "type": "enum",
+      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "required": true
+    },
+    "parameter": {
+      "type": "enum",
+      "values": ["budget", "proof_object", "workflow", "fragment"],
+      "required": false
+    },
+    "cone": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 0,
+      "required": false
+    },
+    "method": { "type": "string", "required": true },
+    "witness": { "type": "object", "required": false },
+    "negation_proof": { "type": "string", "required": false },
+    "chain_verdict": { "type": "string", "required": true }
+  },
+  "conditional_rules": {
+    "signature": {
+      "non_null_if": "signature_status in ['signed', 'invalid']",
+      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    }
+  },
+  "d8_constraints": {
+    "closed_states": ["closed", "closed_negation"],
+    "parameter_map": {
+      "open_under_budget": "budget",
+      "invalid_object": "proof_object",
+      "unattempted": "workflow",
+      "unreachable": "fragment"
+    },
+    "gov_prefix_requires_universal": true
+  }
+}

@@ -1,30 +1,92 @@
 {
-  "schema": "prism/av-contract/1",
+  "schema": "prism/av-document/1",
   "contract_id": "document-schema",
   "class": "spec-anchor",
   "preserved_verdict": "NOT_EVALUATED",
-  "description": "Canonical schema for document/plan/ADR .av anchor records.",
+  "description": "Canonical schema for document attestation records (prism/av-contract/1 with document-specific constraints).",
   "required_fields": [
+    "schema",
+    "contract_id",
+    "class",
+    "preserved_verdict",
+    "description",
     "source_path",
     "source_hash",
-    "claim_level",
-    "claim",
     "cone_state",
-    "cone",
+    "claim_id",
+    "claim_level",
+    "claim_kappa",
+    "theory_kappa",
     "method",
     "chain_verdict",
-    "signature",
-    "signature_status"
+    "signature_status",
+    "signature"
   ],
   "optional_fields": [
+    "adr",
+    "signature_alg",
+    "key_id",
+    "cone_evidence",
+    "theory_id",
     "parameter",
-    "transmission"
+    "cone",
+    "witness",
+    "negation_proof"
   ],
+  "fields": {
+    "schema": { "type": "string", "required": true },
+    "contract_id": { "type": "string", "required": true },
+    "class": { "type": "string", "required": true },
+    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
+    "description": { "type": "string", "required": true },
+    "adr": { "type": "string", "required": false },
+    "source_path": { "type": "string", "required": true },
+    "source_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "cone_state": {
+      "type": "enum",
+      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "required": true
+    },
+    "claim_id": { "type": "string", "required": true },
+    "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
+    "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "method": { "type": "string", "required": true },
+    "chain_verdict": { "type": "string", "required": true },
+    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": true },
+    "signature": { "type": ["string", "null"], "required": false },
+    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
+    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
+    "cone_evidence": { "type": ["string", "null"], "required": false },
+    "theory_id": { "type": "string", "required": false },
+    "parameter": {
+      "type": "enum",
+      "values": ["budget", "proof_object", "workflow", "fragment"],
+      "required": false
+    },
+    "cone": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 0,
+      "required": false
+    },
+    "witness": { "type": "object", "required": false },
+    "negation_proof": { "type": "string", "required": false }
+  },
   "conditional_rules": {
     "signature": {
       "non_null_if": "signature_status in ['signed', 'invalid']",
       "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    }
+  },
+  "d8_constraints": {
+    "closed_states": ["closed", "closed_negation"],
+    "parameter_map": {
+      "open_under_budget": "budget",
+      "invalid_object": "proof_object",
+      "unattempted": "workflow",
+      "unreachable": "fragment"
     },
-    "signature_semantics": "signed = author claim of presence; release gate runs verifier and transitions to invalid on failure"
+    "gov_prefix_requires_universal": true
   }
 }

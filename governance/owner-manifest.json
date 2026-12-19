@@ -1,7 +1,7 @@
 {
   "schema": "av/governance-owner/v1",
   "owner_id": "local-operator",
-  "scope": "apps/.av",
+  "scope": "01_apps/.av",
   "authorization_criteria": "holder of the local Merkle-DAG root and S2b signing key",
   "appointment_procedure": "local-only genesis; no external authority required for local governance",
   "signing_key_type": "ed25519 (local trust boundary) / ML-DSA-87 (federation target)",
