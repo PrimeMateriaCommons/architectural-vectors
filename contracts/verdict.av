@@ -4,9 +4,8 @@
   "class": "spec-anchor",
   "adr": "ADR-0002-tri-state-verdict-and-kuramoto-verification.md",
   "preserved_verdict": "NOT_EVALUATED",
-  "description": "Canonical D8 cone-state verdict schema for ADR-0002 and av-mcp tool responses.",
+  "description": "Canonical D8 cone-state verdict schema for ADR-0002 and av-mcp tool responses. Verdicts are attestation-free metadata: no signature_status/signature fields live here (those are in document.av and bytecode.av). The 6 signature fields added in 2f9d126 were reverted in 0348c2e because verdicts carry cone_state/claim_kappa/theory_kappa only.",
   "fields": {
-    "claim_id": { "type": "string", "required": true },
     "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
     "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
     "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },

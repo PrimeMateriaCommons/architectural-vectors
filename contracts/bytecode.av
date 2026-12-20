@@ -1,0 +1,89 @@
+{
+  "schema": "prism/av-contract/1",
+  "contract_id": "bytecode-schema",
+  "class": "spec-anchor",
+  "adr": "ADR-0260-bytecode-av-schema-contract.tex",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Compiled-artifact anchor schema prism/av-bytecode/1 for bytecode.av attestation records.",
+  "required_fields": [
+    "schema",
+    "contract_id",
+    "class",
+    "preserved_verdict",
+    "description",
+    "bytecode_hash",
+    "source_kappa",
+    "compiler_id",
+    "compiler_semantics_kappa",
+    "target",
+    "method",
+    "chain_verdict",
+    "cone_state",
+    "signature_status",
+    "signature"
+  ],
+  "optional_fields": [
+    "adr",
+    "cone",
+    "signature_alg",
+    "key_id"
+  ],
+  "forbidden_fields": [
+    "holo_hash",
+    "signed",
+    "transmission"
+  ],
+  "fields": {
+    "schema": { "type": "string", "required": true },
+    "contract_id": { "type": "string", "required": true },
+    "class": { "type": "string", "required": true },
+    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
+    "description": { "type": "string", "required": true },
+    "adr": { "type": "string", "required": false },
+    "bytecode_hash": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "source_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "compiler_id": { "type": "string", "required": true },
+    "compiler_semantics_kappa": { "type": "string", "pattern": "^(blake3|sha256):[0-9a-f]{64}$", "required": true },
+    "target": {
+      "type": ["string", "null"],
+      "enum": ["core-wasm@1", "wasm32-wasi", "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", null],
+      "required": true
+    },
+    "method": { "type": "string", "required": true },
+    "chain_verdict": {
+      "type": "enum",
+      "values": ["NOT_EVALUATED", "EVALUATED", "PROOF_DEFERRED"],
+      "required": true
+    },
+    "cone_state": {
+      "type": "enum",
+      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "required": true
+    },
+    "cone": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 0,
+      "required": false
+    },
+    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "description": "signing lifecycle: pending-release = awaiting release signing (signer will produce a signature); unsigned = no signing attempted (no signature will be produced); signed = non-null signature present; invalid = signature verified and failed.", "required": true },
+    "signature": { "type": ["string", "null"], "required": true },
+    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
+    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false }
+  },
+  "conditional_rules": {
+    "signature": {
+      "non_null_if": "signature_status in ['signed', 'invalid']",
+      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    },
+    "cone_closed": {
+      "if": "cone_state == 'closed'",
+      "require_non_null": ["bytecode_hash", "target"]
+    },
+    "bytecode_hash_null": {
+      "if": "bytecode_hash == null",
+      "level": "WARN",
+      "reason": "producer pending"
+    }
+  }
+}

@@ -53,7 +53,7 @@
     "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
     "method": { "type": "string", "required": true },
     "chain_verdict": { "type": "string", "required": true },
-    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": true },
+    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "description": "signing lifecycle: pending-release = awaiting release signing (signer will produce a signature); unsigned = no signing attempted (no signature will be produced); signed = non-null signature present; invalid = signature verified and failed.", "required": true },
     "signature": { "type": ["string", "null"], "required": false },
     "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
     "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
