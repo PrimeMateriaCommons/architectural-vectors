@@ -185,6 +185,8 @@ def main() -> int:
             continue
         data = json.load(open(fpath))
         rec = data["bundle"] if "bundle" in data else data
+        if isinstance(rec, dict) and isinstance(rec.get("bundle"), dict):
+            rec = rec["bundle"]   # unwrap nested bundle: attestation record inside the signed envelope
         
         ok, _ = validate_via_rust(rec)
         if ok:
@@ -211,6 +213,10 @@ def main() -> int:
     if attest_rust < len(attestation_files):
         print(f"AUDIT FAIL: Rust attestation validation passed {attest_rust}/{len(attestation_files)} files", file=sys.stderr)
         return 1
+    if attest_python < len(attestation_files):
+        print(f"AUDIT FAIL: Python attestation validation passed {attest_python}/{len(attestation_files)} files", file=sys.stderr)
+        return 1
+    print(f"VERDICT SCHEMA PASS: {len(valid_cases)} valid + {len(bad_cases)} fail-closed rejections + {len(attestation_files)} attestations verified.")
 
     # Note: Rust parser doesn't implement D8-specific rules (parameter/cone mutual exclusion, gov- prefix, sha256 pattern)
     # These are validated by Python layer. This is expected drift - documented.
