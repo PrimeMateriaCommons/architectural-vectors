@@ -28,8 +28,9 @@ def validate_bytecode(doc, schema):
     if not isinstance(doc["compiler_id"], str) or not doc["compiler_id"]:
         raise ValueError(f"invalid compiler_id: {doc['compiler_id']!r}")
 
-    if not isinstance(doc["compiler_semantics_kappa"], str) or not _SEM_KAPPA_RE.match(doc["compiler_semantics_kappa"]):
-        raise ValueError(f"invalid compiler_semantics_kappa: {doc['compiler_semantics_kappa']!r}")
+    if doc["compiler_semantics_kappa"] is not None:
+        if not isinstance(doc["compiler_semantics_kappa"], str) or not _SEM_KAPPA_RE.match(doc["compiler_semantics_kappa"]):
+            raise ValueError(f"invalid compiler_semantics_kappa: {doc['compiler_semantics_kappa']!r}")
 
     if doc["target"] not in fields["target"]["enum"]:
         raise ValueError(f"unknown target: {doc['target']!r}")
@@ -87,9 +88,15 @@ def main():
 
     v2 = dict(base)
     v2["target"] = "core-wasm@1"
-    v2["method"] = "prismpm"
+    v2["method"] = "bytecode"
     v2["compiler_semantics_kappa"] = "sha256:" + "d" * 64
     validate_bytecode(v2, schema)
+
+    # v3: declared reference, no compiler -> null semantics is valid
+    v3 = dict(base)
+    v3["method"] = "schema-validation"
+    v3["compiler_semantics_kappa"] = None
+    validate_bytecode(v3, schema)
 
     bad_cases = []
 
@@ -124,7 +131,7 @@ def main():
         except ValueError:
             pass
 
-    print(f"BYTECODE SCHEMA PASS: 2 synthetic valid + {len(bad_cases)} fail-closed rejections verified.")
+    print(f"BYTECODE SCHEMA PASS: 3 synthetic valid (incl. null compiler_semantics_kappa) + {len(bad_cases)} fail-closed rejections verified.")
     return 0
 
 

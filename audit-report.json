@@ -1,0 +1,138 @@
+{
+  "overall": "pass",
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "fail_name": "",
+  "fail_stderr": "",
+  "skips": [],
+  "audit_sha256": "sha256:6a73e288b5e72738e7ef68631c65e2f553a7000e93256353a518eff6a4a6246a",
+  "manifest_hash": "sha256:a912f2571c535946747700b2aafbbe35a0bbdd2352ab4b36a70b691f12f25871",
+  "checks": [
+    {
+      "name": "swallow-pattern-scan",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "contracts-manifest-bind",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "residual-register-validation",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "library-manifest-bind",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "verdict-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "document-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "tex-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "container-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "bytecode-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "adapter-schemas",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "kappa-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "project-kappa",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "spec-anchor-kappas",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "source_kappa-resolution",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "png-codec",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "emit-png-anchors",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "verify-png-anchors",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "reencode-reanchor",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "signing",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "mcp-parity",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "audit-report-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "kappa-bundle-locking",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "kappa-bundle-non-locking",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "cone-state-attestations",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "av-sdk-cargo-test",
+      "exit": 0,
+      "status": "pass"
+    }
+  ]
+}

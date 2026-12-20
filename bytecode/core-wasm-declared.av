@@ -1,0 +1,14 @@
+{
+  "spec": "prism/av-bytecode/1",
+  "source_kappa": "sha256:92bda02ddf881c0856120d50e85426ede411fda65871451647f243336512d47f",
+  "bytecode_hash": null,
+  "compiler_id": "rustc 1.85.0",
+  "compiler_semantics_kappa": null,
+  "target": "core-wasm@1",
+  "method": "schema-validation",
+  "chain_verdict": "NOT_EVALUATED",
+  "cone_state": "unattempted",
+  "signature_status": "unsigned",
+  "signature": null,
+  "parameter": "workflow"
+}

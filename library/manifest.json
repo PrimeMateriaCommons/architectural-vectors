@@ -107,6 +107,11 @@
       "name": "tex",
       "path": "library/tex.av",
       "type": "tex-attestation"
+    },
+    {
+      "name": "bytecode",
+      "path": "library/bytecode.av",
+      "type": "av-bytecode-adapter"
     }
   ]
 }

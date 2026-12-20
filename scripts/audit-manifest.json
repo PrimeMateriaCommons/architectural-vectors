@@ -1,0 +1,21 @@
+{
+  "audit_sha256": "def137c91a1c92a815d66d694398d09564ea47e427468a260b2b0a7063db8504",
+  "validators": {
+    "test-verdict-schema.py": "792dd1a9127ee432f57167ce8e7b1fd17027964890d10f4f9388e3e1a0bc47b0",
+    "test-document-schema.py": "8b7299aea108eccb6431788f2ed5bb71c5b7320933f41fae4b590b4b561b4416",
+    "test-tex-schema.py": "c109f456c4e47ddc2d2ce699535149bbf3ce1f7689cd673548093540ae850be1",
+    "test-container-schema.py": "6b8a79554d99e1bf37e6aa3c14ef47556d0c26b196a1c17d52d9c351dd9f0a96",
+    "test-bytecode-schema.py": "12c7028c279eb70cec68c108f5d69bcf5c43749226d6a86f5f1ed9a9ca9404f5",
+    "test-adapter-schemas.py": "2bfff310f4f46985c32d7eb2bbee0e875b9d0e8483e6fff23edc958855ee2d7a",
+    "test-kappa-schema.py": "2cc7d994ea1a41c235d4a4732195d57ed7ba0c32abeae01699626dadac880d05",
+    "test-project-kappa.py": "78e5bc7e56b40bb3c7676dbeb441b24f644c616025b07aa28d4f9d018d612a52",
+    "test-spec-anchor-kappas.py": "8a37075365eb6476639c79c94fb4c08f5b9df4b241fd0d2e7e9c9958dd9d2495",
+    "test-png-codec.py": "50bb1b9f559a7712fbe7b56911392e79fafea3b635e05a92bb5e45be06b4b256",
+    "test-emit-png-anchors.py": "1542983ec91e49d825ba2f6f065b3e10ca7a2e95d568dd0a65f9d7aa377bc290",
+    "test-verify-png-anchors.py": "f2f86841c477bad803ba1455f014c2d695a215baca7530a6c1675e0ffc86d323",
+    "test-reencode-reanchor.py": "50d289ebdcf074371c856bac16dfd6300388f61e15d680ab48bf8fbddc0aeef9",
+    "test-signing.py": "c2ca04648b6e141b687f9386191c43155be01d76274bb992c4df7ad7edc8368a",
+    "test-mcp-parity.py": "48e32bdfc93f5e59d49a3ea53bba4a1127a2493e9ca43217a17b63c8a76e04cc",
+    "test-audit-report-schema.py": "349646fe6cc9af61b8c00502ac177bafdf15bc9556eded18a32ee7756e6c50f7"
+  }
+}

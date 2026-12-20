@@ -259,7 +259,7 @@ def main() -> int:
     print(f"JCS TEST VECTORS: {len(JCS_TEST_VECTORS)} passed (RFC 8785 canonicalization verified, "
           f"incl. 4 hard cases).")
 
-    # 2. Valid kappa cases (synthetic fixture — no real .kappa has been validated yet).
+    # 2. Valid kappa case — the real committed .kappa (no longer synthetic).
     base = {
         "spec": "av/kappa/1",
         "claim": "PLAN_ML_DSA_87",
@@ -273,7 +273,9 @@ def main() -> int:
         "claim_kappa": "sha256:" + "b" * 64,
         "theory_kappa": "sha256:" + "c" * 64,
     }
-    valid_cases = [dict(base)]
+    with open(os.path.join(AV_DIR, "kappa", "ADR-0004-kappa-producer.kappa"), "rb") as f:
+        real_kappa = json.load(f)
+    valid_cases = [real_kappa]
     valid_count = 0
     for i, rec in enumerate(valid_cases):
         errs = validate_kappa(rec, schema)
@@ -313,7 +315,7 @@ def main() -> int:
             return 1
         rejected += 1
 
-    print(f"KAPPA SCHEMA PASS: {valid_count} synthetic valid + {rejected} fail-closed rejections + "
+    print(f"KAPPA SCHEMA PASS: {valid_count} real valid + {rejected} fail-closed rejections + "
           f"{len(JCS_TEST_VECTORS)} JCS test vectors verified.")
     return 0
 

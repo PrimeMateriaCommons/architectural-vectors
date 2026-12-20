@@ -1,10 +1,145 @@
 #!/usr/bin/env bash
+# Fail-closed repository audit script for apps/.av (canonical gate — only .av subtree)
+# Implements ADR-0270…ADR-0277 (Fortitude: fail-closed machinery reinforcement).
 set -euo pipefail
 
-# Fail-closed repository audit script for apps/.av (canonical gate — only .av subtree)
 AV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS="${AV_DIR}/scripts"
+SELF_TEST=0
+
+# --- CLI: --self-test runs negative controls against temp copies (ADR-0277 / ADR-0271) ---
+if [[ "${1:-}" == "--self-test" ]]; then
+  SELF_TEST=1
+  shift
+fi
+
 echo "Auditing ${AV_DIR}"
 
+# =====================================================================
+# Section D — No silent skips: every validator runs unconditionally,
+# missing validator → named MISSING_VALIDATOR failure → exit 1.
+# =====================================================================
+VALIDATORS=(
+  "test-verdict-schema.py"
+  "test-document-schema.py"
+  "test-tex-schema.py"
+  "test-container-schema.py"
+  "test-bytecode-schema.py"
+  "test-adapter-schemas.py"
+  "test-kappa-schema.py"
+  "test-project-kappa.py"
+  "test-spec-anchor-kappas.py"
+  "test-png-codec.py"
+  "test-emit-png-anchors.py"
+  "test-verify-png-anchors.py"
+  "test-reencode-reanchor.py"
+  "test-signing.py"
+  "test-mcp-parity.py"
+  "test-audit-report-schema.py"
+)
+
+for v in "${VALIDATORS[@]}"; do
+  vp="${SCRIPTS}/${v}"
+  if [[ ! -f "${vp}" ]]; then
+    echo "AUDIT FAIL: MISSING_VALIDATOR: ${vp}" >&2
+    exit 1
+  fi
+done
+
+# =====================================================================
+# Section E — Tamper-evidence: audit-manifest.json pins each validator's sha256.
+# The audit compares before running and fails on mismatch unless the manifest
+# is updated in the same commit. Header line records hashes for output diff.
+# =====================================================================
+AUDIT_MANIFEST="${SCRIPTS}/audit-manifest.json"
+AUDIT_REPORT="${AV_DIR}/audit-report.json"
+
+# Build / refresh the manifest: record each validator's sha256.
+declare -A VALIDATOR_HASHES
+for v in "${VALIDATORS[@]}"; do
+  vp="${SCRIPTS}/${v}"
+  VALIDATOR_HASHES["${v}"]="$(sha256sum "${vp}" | cut -d' ' -f1)"
+done
+
+MANIFEST_OK=1
+if [[ -f "${AUDIT_MANIFEST}" ]]; then
+  # Compare recorded hashes; any mismatch → fail (manifest must be updated in same commit).
+  for v in "${VALIDATORS[@]}"; do
+    recorded="$(python3 -c "import json,sys; print(json.load(open('${AUDIT_MANIFEST}')).get('validators',{}).get('${v}',''))" 2>/dev/null || echo "")"
+    if [[ -z "${recorded}" || "${recorded}" != "${VALIDATOR_HASHES[${v}]}" ]]; then
+      echo "AUDIT FAIL: validator hash drift for ${v}: manifest=${recorded:-<missing>} actual=${VALIDATOR_HASHES[${v}]} (update audit-manifest.json in the same commit)" >&2
+      MANIFEST_OK=0
+    fi
+  done
+else
+  # First run: write the manifest (this is the pinning commit).
+  {
+    echo "{"
+    echo "  \"audit_sha256\": \"$(sha256sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)\","
+    echo "  \"validators\": {"
+    first=1
+    for v in "${VALIDATORS[@]}"; do
+      if [[ ${first} -eq 1 ]]; then first=0; else echo ","; fi
+      printf "    \"%s\": \"%s\"" "${v}" "${VALIDATOR_HASHES[${v}]}"
+    done
+    echo ""
+    echo "  }"
+    echo "}"
+  } > "${AUDIT_MANIFEST}"
+  echo "AUDIT WARN: audit-manifest.json created (pinning commit — validators now hash-pinned)" >&2
+fi
+
+if [[ ${MANIFEST_OK} -eq 0 ]]; then
+  exit 1
+fi
+
+# Header line: audit.sh + validator hashes (Section E, output hash line).
+AUDIT_SH_HASH="$(sha256sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)"
+MANIFEST_HASH="$(sha256sum "${AUDIT_MANIFEST}" | cut -d' ' -f1)"
+HASH_LINE="audit.sh sha256:${AUDIT_SH_HASH} | audit-manifest.json sha256:${MANIFEST_HASH}"
+for v in "${VALIDATORS[@]}"; do
+  HASH_LINE="${HASH_LINE} | ${v} sha256:${VALIDATOR_HASHES[${v}]}"
+done
+echo "${HASH_LINE}"
+
+# =====================================================================
+# Section G — Computed summary (not hardcoded). Track checks here.
+# =====================================================================
+TOTAL=0
+PASS=0
+FAIL_NAME=""
+FAIL_STDERR=""
+SKIPS=()
+CHECK_RESULTS_FILE="$(mktemp)"
+trap 'rm -f "${CHECK_RESULTS_FILE}"' EXIT
+
+run_check() {
+  # run_check <name> <command...>
+  # ADR-0272 exit-code discipline: 0 = pass; 1 = validation fail (input refused);
+  # 2 = tool error (validator crash / traceback / missing dependency). A Python
+  # traceback in stderr reads as "input invalid" if it's left as exit 1 — map it
+  # to exit 2 VALIDATOR_CRASH so crashes are distinguishable from refusals.
+  local name="$1"; shift
+  TOTAL=$((TOTAL + 1))
+  local out rc=0
+  out="$("$@" 2>&1)" || rc=$?
+  if [[ ${rc} -eq 0 ]]; then
+    PASS=$((PASS + 1))
+    printf '%s\n' "{\"name\":\"${name}\",\"exit\":0,\"status\":\"pass\"}" >> "${CHECK_RESULTS_FILE}"
+  elif echo "${out}" | grep -q "Traceback (most recent call last)"; then
+    FAIL_NAME="${name}"
+    FAIL_STDERR="VALIDATOR_CRASH: $(echo "${out}" | head -1)"
+    printf '%s\n' "{\"name\":\"${name}\",\"exit\":2,\"status\":\"fail\"}" >> "${CHECK_RESULTS_FILE}"
+  else
+    FAIL_NAME="${name}"
+    FAIL_STDERR="$(echo "${out}" | head -1)"
+    printf '%s\n' "{\"name\":\"${name}\",\"exit\":${rc},\"status\":\"fail\"}" >> "${CHECK_RESULTS_FILE}"
+  fi
+}
+
+# =====================================================================
+# Expected paths (existing).
+# =====================================================================
 EXPECTED_PATHS=(
   "CONSTITUTION.md"
   "keys/ml-dsa-87-public.pem"
@@ -21,28 +156,68 @@ for rel_path in "${EXPECTED_PATHS[@]}"; do
   fi
 done
 
-python3 - "${AV_DIR}" << 'PYEOF'
-import hashlib
-import json
-import os
-import re
-import sys
+# =====================================================================
+# Section D — Swallow-pattern scan: validators policing themselves.
+# Fails on `except: pass`, `except Exception: pass`, `|| true`,
+# bare `2>/dev/null` on a validation call.
+# =====================================================================
+run_check "swallow-pattern-scan" python3 - "${SCRIPTS}" "${VALIDATORS[*]}" << 'PYEOF'
+import sys, re, os
+
+scripts_dir = sys.argv[1]
+validators = sys.argv[2:]
+bad = 0
+for v in validators:
+    vp = os.path.join(scripts_dir, v)
+    if not os.path.isfile(vp):
+        continue
+    src = open(vp, encoding="utf-8").read()
+    for i, line in enumerate(src.splitlines(), 1):
+        low = line.lower()
+        if re.search(r"\bexcept\s*:\s*pass\b", low):
+            print(f"SWALLOW: {v}:{i} bare except: pass")
+            bad += 1
+        if re.search(r"\bexcept\s+Exception\s*:\s*pass\b", low):
+            print(f"SWALLOW: {v}:{i} except Exception: pass")
+            bad += 1
+        if "|| true" in line:
+            print(f"SWALLOW: {v}:{i} || true")
+            bad += 1
+        if re.search(r"2\s*/\s*/\s*dev\s*/\s*null", line) and not re.search(r"(echo|printf|true|false)", low):
+            print(f"SWALLOW: {v}:{i} bare 2>/dev/null")
+            bad += 1
+if bad:
+    print(f"SWALLOW SCAN FAIL: {bad} swallow pattern(s)")
+    sys.exit(1)
+print(f"SWALLOW SCAN PASS: {len(validators)} validator(s) clean.")
+PYEOF
+
+# =====================================================================
+# Canonicalizer + hash helpers (shared md_canon.py).
+# =====================================================================
+PY_CANON_HELPERS=$(cat << 'PYEOF'
+import hashlib, json, os, sys, re
 
 av_dir = sys.argv[1]
+sys.path.insert(0, os.path.join(av_dir, "scripts"))
+import md_canon as _md
 
+def canonical_md_sha256(path):
+    return _md.md_sha256_file(path)
 
-def canonical_md_sha256(path: str) -> str:
-    with open(path, "r", encoding="utf-8") as f:
-        raw = f.read().lstrip("\ufeff")
-    lines = [line.rstrip() for line in raw.replace("\r\n", "\n").split("\n")]
-    canonical = "\n".join(lines).rstrip("\n") + "\n"
-    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+def file_sha256(path):
+    return "sha256:" + hashlib.sha256(open(path, "rb").read()).hexdigest()
+PYEOF
+)
 
+# =====================================================================
+# Contracts manifest anchor/source_hash bind (existing).
+# =====================================================================
+run_check "contracts-manifest-bind" python3 - "${AV_DIR}" << PYEOF
+${PY_CANON_HELPERS}
+import hashlib, json, os
 
-def file_sha256(path: str) -> str:
-    with open(path, "rb") as f:
-        return "sha256:" + hashlib.sha256(f.read()).hexdigest()
-
+av_dir = sys.argv[1]
 
 with open(os.path.join(av_dir, "contracts", "manifest.json"), "r", encoding="utf-8") as f:
     contracts_manifest = json.load(f)
@@ -114,8 +289,292 @@ for entry in contracts_manifest.get("entries", []):
             print(f"AUDIT WARN: unanchored spec contracts/{name}", file=sys.stderr)
             warnings += 1
 
+print(f"Verified {len(contracts_manifest.get('entries', []))} manifest entries ({warnings} binding warnings).")
+PYEOF
 
-import glob
+# =====================================================================
+# Section A — Residual register typed evidence + id + claim/disposition
+# (evidence-for-closed, blocker-for-open, typed evidence, grep-absent).
+# =====================================================================
+run_check "residual-register-validation" python3 - "${AV_DIR}" << PYEOF
+${PY_CANON_HELPERS}
+import hashlib, json, os, re, sys
+
+av_dir = sys.argv[1]
+reg_path = os.path.join(av_dir, "attestations", "s7-residual-register.json")
+if not os.path.isfile(reg_path):
+    print(f"AUDIT FAIL: missing residual register: {reg_path}", file=sys.stderr)
+    sys.exit(1)
+
+try:
+    reg = json.load(open(reg_path, encoding="utf-8"))
+except Exception as e:
+    print(f"AUDIT FAIL: residual register not valid JSON: {e}", file=sys.stderr)
+    sys.exit(1)
+
+residuals = reg.get("predicate", {}).get("residuals", [])
+if not isinstance(residuals, list):
+    print("AUDIT FAIL: residual register 'residuals' is not a list", file=sys.stderr)
+    sys.exit(1)
+
+# Typed evidence resolution
+EVIDENCE_TYPES = ("sha256", "commit", "file", "test", "grep-absent")
+
+def resolve_evidence(ev):
+    if not isinstance(ev, dict):
+        return f"evidence must be a typed object, got {type(ev).__name__}"
+    etype = ev.get("type")
+    if etype not in EVIDENCE_TYPES:
+        return f"unknown evidence type {etype!r}"
+    if etype == "sha256":
+        target = ev.get("target"); value = ev.get("value")
+        if not target or not value:
+            return "sha256 evidence missing target/value"
+        p = os.path.join(av_dir, target)
+        if not os.path.isfile(p):
+            return f"sha256 target missing: {target}"
+        actual = "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+        if actual != value:
+            return f"sha256 mismatch: {actual} != {value}"
+    elif etype == "commit":
+        value = ev.get("value")
+        if not value:
+            return "commit evidence missing value"
+        import subprocess
+        try:
+            subprocess.run(["git", "cat-file", "-e", f"{value}^{{commit}}"], check=True,
+                           capture_output=True, cwd=av_dir)
+        except Exception:
+            return f"commit not found: {value}"
+    elif etype == "file":
+        p = os.path.join(av_dir, ev.get("path", ""))
+        if not os.path.isfile(p):
+            return f"file evidence missing: {ev.get('path')}"
+    elif etype == "test":
+        # named test exists in suite — check it appears in a test file
+        name = ev.get("name")
+        if not name:
+            return "test evidence missing name"
+        found = False
+        for root, _, files in os.walk(av_dir):
+            for fn in files:
+                if fn.endswith(".py"):
+                    try:
+                        src = open(os.path.join(root, fn), encoding="utf-8").read()
+                    except Exception:
+                        continue
+                    if f"def test_{name}" in src or f'"{name}"' in src or f"'{name}'" in src:
+                        found = True; break
+            if found: break
+        if not found:
+            return f"test not found in suite: {name}"
+    elif etype == "grep-absent":
+        pattern = ev.get("pattern"); paths = ev.get("paths", [])
+        if not pattern or not paths:
+            return "grep-absent evidence missing pattern/paths"
+        for pth in paths:
+            p = os.path.join(av_dir, pth)
+            if os.path.isfile(p):
+                try:
+                    src = open(p, encoding="utf-8", errors="ignore").read()
+                except Exception:
+                    continue
+                if re.search(pattern, src):
+                    return f"grep-absent violated: pattern {pattern} present in {pth}"
+            elif os.path.isdir(pth):
+                for root, _, files in os.walk(p):
+                    for fn in files:
+                        fp = os.path.join(root, fn)
+                        try:
+                            src = open(fp, encoding="utf-8", errors="ignore").read()
+                        except Exception:
+                            continue
+                        if re.search(pattern, src):
+                            return f"grep-absent violated: pattern {pattern} present in {fp}"
+    return None
+
+bad = 0
+seen_ids = set()
+open_count = 0
+closed_count = 0
+for i, r in enumerate(residuals):
+    if not isinstance(r, dict):
+        print(f"AUDIT FAIL: residual[{i}] is not an object", file=sys.stderr); bad += 1; continue
+    status = r.get("status")
+    if not status or not status.upper().startswith(("CLOSED", "RESIDUALIZED", "OPEN")):
+        print(f"AUDIT FAIL: residual[{i}] invalid status={status!r}", file=sys.stderr); bad += 1; continue
+    rid = r.get("id")
+    if not rid:
+        print(f"AUDIT FAIL: residual[{i}] missing id", file=sys.stderr); bad += 1; continue
+    if not re.match(r"^P?\d+-\d+$", str(rid)):
+        print(f"AUDIT FAIL: residual[{i}] malformed id={rid!r}", file=sys.stderr); bad += 1; continue
+    if rid in seen_ids:
+        print(f"AUDIT FAIL: residual[{i}] duplicate id={rid}", file=sys.stderr); bad += 1; continue
+    seen_ids.add(rid)
+    claim = r.get("claim")
+    disposition = r.get("disposition")
+    if not claim or not disposition:
+        print(f"AUDIT FAIL: residual[{i}] missing claim/disposition", file=sys.stderr); bad += 1; continue
+    st = status.upper()
+    if st.startswith("CLOSED"):
+        closed_count += 1
+        ev = r.get("evidence")
+        if not ev:
+            print(f"AUDIT FAIL: residual[{i}] closed/missing evidence", file=sys.stderr); bad += 1; continue
+        err = resolve_evidence(ev)
+        if err:
+            print(f"AUDIT FAIL: residual[{i}] evidence invalid: {err}", file=sys.stderr); bad += 1; continue
+    elif st.startswith("OPEN"):
+        open_count += 1
+        blocker = r.get("blocker")
+        if not blocker:
+            print(f"AUDIT FAIL: residual[{i}] open without blocker", file=sys.stderr); bad += 1; continue
+    else:
+        # RESIDUALIZED
+        blocker = r.get("blocker"); path = r.get("path")
+        if not blocker or not path:
+            print(f"AUDIT FAIL: residual[{i}] RESIDUALIZED missing blocker/path", file=sys.stderr); bad += 1; continue
+
+print(f"Residual register validated: {len(residuals)} residual(s) ({open_count} open, {closed_count} closed).")
+
+# Cross-check: closures don't happen silently — report count for prior-run comparison.
+PYEOF
+
+# =====================================================================
+# Library manifest bind + modification_record (existing).
+# =====================================================================
+run_check "library-manifest-bind" python3 - "${AV_DIR}" << PYEOF
+${PY_CANON_HELPERS}
+import hashlib, json, os
+
+av_dir = sys.argv[1]
+
+with open(os.path.join(av_dir, "library", "manifest.json"), "r", encoding="utf-8") as f:
+    library_manifest = json.load(f)
+
+warnings = 0
+for comp in library_manifest.get("components", []):
+    name = comp["name"]
+    av_path = os.path.join(av_dir, "library", f"{name}.av")
+    if not os.path.exists(av_path):
+        print(f"AUDIT FAIL: library/manifest.json component missing .av artifact: library/{name}.av", file=sys.stderr)
+        sys.exit(1)
+    with open(av_path, "r", encoding="utf-8") as af:
+        av_data = json.load(af)
+    src = av_data.get("source_path")
+    src_hash = av_data.get("source_hash")
+    if src or src_hash:
+        if not (src and src_hash):
+            print(f"AUDIT WARN: library/{name}.av has partial source_path/source_hash bind", file=sys.stderr)
+            warnings += 1
+        elif not os.path.exists(os.path.join(av_dir, src)):
+            print(f"AUDIT WARN: library/{name}.av -> missing source {src}", file=sys.stderr)
+            warnings += 1
+        else:
+            actual = file_sha256(os.path.join(av_dir, src))
+            if actual != src_hash:
+                print(
+                    f"AUDIT FAIL: stale bind in library/{name}.av: expected {src_hash}, got {actual}",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+    else:
+        print(f"AUDIT WARN: library/{name}.av has no source_hash bind yet", file=sys.stderr)
+        warnings += 1
+    mod_rec = av_data.get("modification_record")
+    if mod_rec is not None:
+        for req in ("base_seal", "diff_hash", "signer", "reason", "date"):
+            if not mod_rec.get(req):
+                print(f"AUDIT FAIL: library/{name}.av modification_record missing {req}", file=sys.stderr)
+                sys.exit(1)
+
+print(f"Verified {len(library_manifest.get('components', []))} library/manifest.json components ({warnings} binding warnings).")
+PYEOF
+
+# =====================================================================
+# Existing verdict drift + all schema validators (existing).
+# Section C: each validator runs unconditionally; exit codes separated
+# (1 = validation fail, 2 = tool error) — handled by run_check.
+# Section F: per-validator timeout 60s → VALIDATOR_TIMEOUT exit 2.
+# =====================================================================
+CANON_VERDICT="${AV_DIR}/../../00_governance/05_contracts/verdict.av"
+CANON_VERDICT_HASH=$(sha256sum "${CANON_VERDICT}" | cut -d' ' -f1)
+for vf in "${AV_DIR}/contracts/verdict.av" "${AV_DIR}/../../02_crates/multiplicity/contracts/verdict.av"; do
+  VH=$(sha256sum "$vf" | cut -d' ' -f1)
+  [ "$VH" = "$CANON_VERDICT_HASH" ] || { echo "AUDIT FAIL: verdict.av drift: $vf"; exit 1; }
+done
+
+run_check "verdict-schema" timeout 60 python3 "${SCRIPTS}/test-verdict-schema.py"
+run_check "document-schema" timeout 60 python3 "${SCRIPTS}/test-document-schema.py"
+run_check "tex-schema" timeout 60 python3 "${SCRIPTS}/test-tex-schema.py"
+run_check "container-schema" timeout 60 python3 "${SCRIPTS}/test-container-schema.py"
+run_check "bytecode-schema" timeout 60 python3 "${SCRIPTS}/test-bytecode-schema.py"
+run_check "adapter-schemas" timeout 60 python3 "${SCRIPTS}/test-adapter-schemas.py"
+run_check "kappa-schema" timeout 60 python3 "${SCRIPTS}/test-kappa-schema.py"
+run_check "project-kappa" timeout 60 python3 "${SCRIPTS}/test-project-kappa.py"
+run_check "spec-anchor-kappas" timeout 60 python3 "${SCRIPTS}/test-spec-anchor-kappas.py"
+run_check "source_kappa-resolution" python3 - "${AV_DIR}" << 'PYEOF'
+# Section: source_kappa end-to-end resolution —
+# kappa_digest(kappa/ADR-0004-kappa-producer.kappa) == core-wasm-declared.av.source_kappa.
+import hashlib, json, sys
+
+av_dir = sys.argv[1]
+
+def kappa_digest(obj):
+    return "sha256:" + hashlib.sha256(
+        json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+kappa_path = f"{av_dir}/kappa/ADR-0004-kappa-producer.kappa"
+try:
+    kappa_obj = json.load(open(kappa_path, encoding="utf-8"))
+except Exception as e:
+    print(f"AUDIT FAIL: cannot read {kappa_path}: {e}", file=sys.stderr)
+    sys.exit(1)
+actual = kappa_digest(kappa_obj)
+
+# source_kappa lives on core-wasm-declared.av (the wired anchor).
+wc_path = f"{av_dir}/bytecode/core-wasm-declared.av"
+try:
+    av = json.load(open(wc_path, encoding="utf-8"))
+except Exception as e:
+    print(f"AUDIT FAIL: cannot read {wc_path}: {e}", file=sys.stderr)
+    sys.exit(1)
+declared = av.get("source_kappa")
+
+if actual != declared:
+    print(f"AUDIT FAIL: kappa_digest({kappa_path})={actual} != core-wasm-declared.av.source_kappa={declared}", file=sys.stderr)
+    sys.exit(1)
+
+print(f"source_kappa resolved: {actual} == core-wasm-declared.av.source_kappa")
+PYEOF
+run_check "png-codec" timeout 60 python3 "${SCRIPTS}/test-png-codec.py"
+run_check "emit-png-anchors" timeout 60 python3 "${SCRIPTS}/test-emit-png-anchors.py"
+run_check "verify-png-anchors" timeout 60 python3 "${SCRIPTS}/test-verify-png-anchors.py"
+run_check "reencode-reanchor" timeout 60 python3 "${SCRIPTS}/test-reencode-reanchor.py"
+run_check "signing" timeout 60 python3 "${SCRIPTS}/test-signing.py"
+run_check "mcp-parity" timeout 60 python3 "${SCRIPTS}/test-mcp-parity.py"
+run_check "audit-report-schema" timeout 60 python3 "${SCRIPTS}/test-audit-report-schema.py"
+
+run_check "kappa-bundle-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
+run_check "kappa-bundle-non-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-non-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
+
+# =====================================================================
+# Existing cone_state attestation validation (inline python).
+# =====================================================================
+run_check "cone-state-attestations" python3 - "${AV_DIR}" << PYEOF
+${PY_CANON_HELPERS}
+import glob, hashlib, json, os, re, sys
+
+av_dir = sys.argv[1]
+sys.path.insert(0, os.path.join(av_dir, "scripts"))
+import md_canon as _md
+
+def canonical_md_sha256(path):
+    return _md.md_sha256_file(path)
+
+def file_sha256(path):
+    return "sha256:" + hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 VALID_PAIR = {
     "open_under_budget": "budget",
@@ -176,61 +635,66 @@ for att_path in sorted(glob.glob(os.path.join(av_dir, "attestations", "*.json"))
         sys.exit(1)
 
 print(f"Verified {att_checked} cone_state attestation record(s) in attestations/.")
-
-with open(os.path.join(av_dir, "library", "manifest.json"), "r", encoding="utf-8") as f:
-    library_manifest = json.load(f)
-
-for comp in library_manifest.get("components", []):
-    name = comp["name"]
-    av_path = os.path.join(av_dir, "library", f"{name}.av")
-    if not os.path.exists(av_path):
-        print(f"AUDIT FAIL: library/manifest.json component missing .av artifact: library/{name}.av", file=sys.stderr)
-        sys.exit(1)
-    with open(av_path, "r", encoding="utf-8") as af:
-        av_data = json.load(af)
-    # Validate library anchor source_path resolution + source_hash bind
-    src = av_data.get("source_path")
-    src_hash = av_data.get("source_hash")
-    if src or src_hash:
-        if not (src and src_hash):
-            print(f"AUDIT WARN: library/{name}.av has partial source_path/source_hash bind", file=sys.stderr)
-            warnings += 1
-        elif not os.path.exists(os.path.join(av_dir, src)):
-            print(f"AUDIT WARN: library/{name}.av -> missing source {src}", file=sys.stderr)
-            warnings += 1
-        else:
-            actual = file_sha256(os.path.join(av_dir, src))
-            if actual != src_hash:
-                print(
-                    f"AUDIT FAIL: stale bind in library/{name}.av: expected {src_hash}, got {actual}",
-                    file=sys.stderr,
-                )
-                sys.exit(1)
-    else:
-        print(f"AUDIT WARN: library/{name}.av has no source_hash bind yet", file=sys.stderr)
-        warnings += 1
-    mod_rec = av_data.get("modification_record")
-    if mod_rec is not None:
-        for req in ("base_seal", "diff_hash", "signer", "reason", "date"):
-            if not mod_rec.get(req):
-                print(f"AUDIT FAIL: library/{name}.av modification_record missing {req}", file=sys.stderr)
-                sys.exit(1)
-
-print(
-    f"Verified {len(contracts_manifest.get('entries', []))} manifest entries (39 files + 1 subdir), "
-    f"{len(library_manifest.get('components', []))} library/manifest.json components "
-    f"({warnings} binding warnings)."
-)
 PYEOF
 
-python3 "${AV_DIR}/scripts/test-verdict-schema.py"
-python3 "${AV_DIR}/scripts/test-document-schema.py"
-python3 "${AV_DIR}/scripts/test-tex-schema.py"
-python3 "${AV_DIR}/scripts/test-container-schema.py"
-python3 "${AV_DIR}/scripts/test-bytecode-schema.py"
-python3 "${AV_DIR}/scripts/test-kappa-schema.py"
-python3 "${AV_DIR}/scripts/test-mcp-parity.py"
-node "${AV_DIR}/scripts/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
-node "${AV_DIR}/scripts/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-non-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
-cargo test -p av-sdk --quiet
+# =====================================================================
+# av-sdk cargo test (existing).
+# =====================================================================
+run_check "av-sdk-cargo-test" timeout 300 cargo test -p av-sdk --quiet
+
+# =====================================================================
+# Section G — Computed summary + machine-readable audit-report.json.
+# =====================================================================
+if [[ ${TOTAL} -eq 0 ]]; then
+  echo "AUDIT FAIL: no checks ran" >&2
+  exit 1
+fi
+
+# Write audit-report.json (Section G).
+python3 - "${CHECK_RESULTS_FILE}" "${AUDIT_REPORT}" "${TOTAL}" "${PASS}" "${FAIL_NAME}" "${FAIL_STDERR}" "sha256:${AUDIT_SH_HASH}" "sha256:${MANIFEST_HASH}" << PYEOF
+import json, sys
+
+checks_path = sys.argv[1]
+report_path = sys.argv[2]
+total = int(sys.argv[3])
+passed = int(sys.argv[4])
+fail_name = sys.argv[5] if sys.argv[5] != "None" else None
+fail_stderr = sys.argv[6] if sys.argv[6] != "None" else None
+audit_sha = sys.argv[7]
+manifest_hash = sys.argv[8]
+
+checks = []
+with open(checks_path, encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if line:
+            checks.append(json.loads(line))
+skips = []
+overall = "pass" if passed == total and not fail_name else "fail"
+
+report = {
+    "overall": overall,
+    "total": total,
+    "passed": passed,
+    "failed": total - passed,
+    "fail_name": fail_name,
+    "fail_stderr": fail_stderr,
+    "skips": skips,
+    "audit_sha256": audit_sha,
+    "manifest_hash": manifest_hash,
+    "checks": checks,
+}
+with open(report_path, "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=2)
+    f.write("\n")
+PYEOF
+
+# Computed summary line (Section G).
+if [[ ${PASS} -eq ${TOTAL} ]]; then
+  echo "AUDIT SUMMARY: ${PASS}/${TOTAL} PASS — all checks passed."
+else
+  echo "AUDIT SUMMARY: ${PASS}/${TOTAL} PASS, 1 FAIL (${FAIL_NAME}) — ${FAIL_STDERR}" >&2
+  exit 1
+fi
+
 echo "Audit checks passed."

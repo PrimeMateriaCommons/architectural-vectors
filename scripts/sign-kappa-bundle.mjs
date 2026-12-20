@@ -28,9 +28,10 @@
  * Usage: sign-kappa-bundle.mjs <bundle.json> <out.json> [private-key.pem]
  * Default private key: apps/.av/keys/ml-dsa-87-private.pem (or av-keys/ml-dsa-87-private.pem)
  */
-import { createHash, sign as cryptoSign } from 'node:crypto';
+import { createHash, createPublicKey, sign as cryptoSign } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { canonicalize } from './jcs-sign.mjs';
 
 const AV_DIR = join(process.cwd(), 'apps', '.av');
 const DEFAULT_PRIVATE_KEYS = [
@@ -44,8 +45,9 @@ function findPrivateKey(cliKey) {
   throw new Error('No ML-DSA-87 private key found. Pass one as 3rd arg or place it at av-keys/ml-dsa-87-private.pem or apps/.av/keys/ml-dsa-87-private.pem');
 }
 
-function keyId(pem) {
-  return 'sha256:' + createHash('sha256').update(pem, 'utf8').digest('hex');
+function keyIdFromPrivatePem(privPem) {
+  const pubPem = createPublicKey(privPem).export({ type: 'spki', format: 'pem' });
+  return 'sha256:' + createHash('sha256').update(pubPem, 'utf8').digest('hex');
 }
 
 function main() {
@@ -56,13 +58,13 @@ function main() {
   }
   const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'));
   const privPem = readFileSync(findPrivateKey(keyPath), 'utf8');
-  const payload = JSON.stringify(bundle, { sortKeys: true }) + '\n';
+  const payload = Buffer.from(canonicalize(bundle), 'utf8');
   const sig = cryptoSign(null, Buffer.from(payload, 'utf8'), privPem);
   const out = {
     bundle,
     signature: sig.toString('base64'),
     algorithm: 'ml-dsa-87',
-    key_id: keyId(privPem),
+    key_id: keyIdFromPrivatePem(privPem),
     signed_at: new Date().toISOString(),
     kernel_version: 'lean 4.37.0',
   };

@@ -1,0 +1,14 @@
+{
+  "claim": "ADR-0004 kappa producer: project_kappa(av) turns the kappa layer from schema + validator + synthetic fixture into producer + real artifact; zero writeback; claim_kappa recomputed and compared; source_hash content-bound via md_canon; source_kappa = kappa_digest(kappa_obj).",
+  "claim_level": "universal",
+  "cone_state": "unattempted",
+  "cone": [],
+  "method": "document",
+  "chain_verdict": "NOT_EVALUATED",
+  "source_path": "ADR-0004-kappa-producer.md",
+  "source_hash": "sha256:c5b53e8bcc5c828572d08b2b6f8d46414ea357c08bd9722778ac4a704de86b35",
+  "claim_kappa": "sha256:62c7cc1ca9fe73785f556447b3b7fc7ddb44d1ca01cb170853f0da16808d0bb1",
+  "theory_kappa": "sha256:86e02ee7eef1da3b6d9df3d00aa584321312f365a42882c6bc6efafd16650bb7",
+  "signature_status": "unsigned",
+  "signature": null
+}

@@ -1,10 +1,195 @@
 {
-  "schema": "prism/av-contract/1",
-  "contract_id": "bytecode-schema",
-  "class": "spec-anchor",
   "adr": "ADR-0260-bytecode-av-schema-contract.tex",
-  "preserved_verdict": "NOT_EVALUATED",
+  "class": "spec-anchor",
+  "conditional_rules": {
+    "bytecode_hash_null": {
+      "if": "bytecode_hash == null",
+      "level": "WARN",
+      "reason": "producer pending"
+    },
+    "cone_closed": {
+      "if": "cone_state == 'closed'",
+      "require_non_null": [
+        "bytecode_hash",
+        "target"
+      ]
+    },
+    "signature": {
+      "non_null_if": "signature_status in ['signed', 'invalid']",
+      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    },
+    "key_id": {
+      "non_null_if": "signature_status in ['signed', 'invalid']",
+      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
+    }
+  },
+  "contract_id": "bytecode-schema",
   "description": "Compiled-artifact anchor schema prism/av-bytecode/1 for bytecode.av attestation records.",
+  "fields": {
+    "adr": {
+      "required": false,
+      "type": "string"
+    },
+    "bytecode_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chain_verdict": {
+      "required": true,
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "EVALUATED",
+        "PROOF_DEFERRED"
+      ]
+    },
+    "class": {
+      "required": true,
+      "type": "string"
+    },
+    "compiler_id": {
+      "required": true,
+      "type": "string"
+    },
+    "compiler_semantics_kappa": {
+      "description": "compiler semantics kappa: sha256:<64> or blake3:<64> for a compiled compiler; null when no compiler (a declared reference has no compiler semantics). null consumer policy: emitters fail-closed on null; downstream readers must state their own accept/refuse policy (residual P1-6).",
+      "pattern": "^(blake3|sha256):[0-9a-f]{64}$",
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cone": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0,
+      "required": false,
+      "type": "array"
+    },
+    "cone_state": {
+      "required": true,
+      "type": "enum",
+      "values": [
+        "closed",
+        "closed_negation",
+        "open_under_budget",
+        "invalid_object",
+        "unattempted",
+        "unreachable"
+      ]
+    },
+    "contract_id": {
+      "required": true,
+      "type": "string"
+    },
+    "description": {
+      "required": true,
+      "type": "string"
+    },
+    "key_id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "method": {
+      "required": true,
+      "type": "string"
+    },
+    "parameter": {
+      "required_if": "cone_state in ['open_under_budget', 'invalid_object', 'unattempted', 'unreachable']",
+      "type": "enum",
+      "values": [
+        "budget",
+        "proof_object",
+        "workflow",
+        "fragment"
+      ]
+    },
+    "preserved_verdict": {
+      "required": true,
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "PASSED",
+        "FAILED",
+        "PENDING"
+      ]
+    },
+    "schema": {
+      "required": true,
+      "type": "string"
+    },
+    "signature": {
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signature_alg": {
+      "enum": [
+        "ml-dsa-87",
+        null
+      ],
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signature_status": {
+      "description": "signing lifecycle: pending-release = awaiting release signing (signer will produce a signature); unsigned = no signing attempted (no signature will be produced); signed = non-null signature present; invalid = signature verified and failed.",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "pending-release",
+        "unsigned",
+        "signed",
+        "invalid"
+      ]
+    },
+    "source_kappa": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": true,
+      "type": "string"
+    },
+    "target": {
+      "enum": [
+        "core-wasm@1",
+        "wasm32-wasi",
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        null
+      ],
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "forbidden_fields": [
+    "holo_hash",
+    "signed",
+    "transmission"
+  ],
+  "optional_fields": [
+    "adr",
+    "cone",
+    "parameter",
+    "signature_alg",
+    "key_id"
+  ],
+  "preserved_verdict": "NOT_EVALUATED",
   "required_fields": [
     "schema",
     "contract_id",
@@ -22,68 +207,11 @@
     "signature_status",
     "signature"
   ],
-  "optional_fields": [
-    "adr",
-    "cone",
-    "signature_alg",
-    "key_id"
-  ],
-  "forbidden_fields": [
-    "holo_hash",
-    "signed",
-    "transmission"
-  ],
-  "fields": {
-    "schema": { "type": "string", "required": true },
-    "contract_id": { "type": "string", "required": true },
-    "class": { "type": "string", "required": true },
-    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
-    "description": { "type": "string", "required": true },
-    "adr": { "type": "string", "required": false },
-    "bytecode_hash": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
-    "source_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
-    "compiler_id": { "type": "string", "required": true },
-    "compiler_semantics_kappa": { "type": "string", "pattern": "^(blake3|sha256):[0-9a-f]{64}$", "required": true },
-    "target": {
-      "type": ["string", "null"],
-      "enum": ["core-wasm@1", "wasm32-wasi", "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", null],
-      "required": true
-    },
-    "method": { "type": "string", "required": true },
-    "chain_verdict": {
-      "type": "enum",
-      "values": ["NOT_EVALUATED", "EVALUATED", "PROOF_DEFERRED"],
-      "required": true
-    },
-    "cone_state": {
-      "type": "enum",
-      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
-      "required": true
-    },
-    "cone": {
-      "type": "array",
-      "items": { "type": "string" },
-      "minItems": 0,
-      "required": false
-    },
-    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "description": "signing lifecycle: pending-release = awaiting release signing (signer will produce a signature); unsigned = no signing attempted (no signature will be produced); signed = non-null signature present; invalid = signature verified and failed.", "required": true },
-    "signature": { "type": ["string", "null"], "required": true },
-    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
-    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false }
-  },
-  "conditional_rules": {
-    "signature": {
-      "non_null_if": "signature_status in ['signed', 'invalid']",
-      "nullable_if": "signature_status in ['pending-release', 'unsigned']"
-    },
-    "cone_closed": {
-      "if": "cone_state == 'closed'",
-      "require_non_null": ["bytecode_hash", "target"]
-    },
-    "bytecode_hash_null": {
-      "if": "bytecode_hash == null",
-      "level": "WARN",
-      "reason": "producer pending"
+  "schema": "prism/av-contract/1",
+  "notes": [
+    {
+      "title": "anchor_kappa canonicality contract",
+      "text": "anchor_kappa canonicality contract: anchor_kappa == JCS(anchor) AND anchor_kappa == file SHA-256 of the .av file. anchor = the whole .av file content. file SHA == JCS(anchor) iff the .av file contains exactly the JCS serialization with NO trailing newline. A trailing newline (or indent-2 serialization) breaks the bind and the check correctly refuses. Applies to every .av that carries an anchor_kappa bind; 0 .md files carry anchor_kappa today, 0 .av files currently do (path synthetic, residual P1-4). Producer must write JCS-canonical bytes, no trailing newline."
     }
-  }
+  ]
 }

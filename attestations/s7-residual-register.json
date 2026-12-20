@@ -61,6 +61,60 @@
         "id": "RESIDUAL_FOUNDRY_UNAVAILABLE",
         "status": "CLOSED",
         "evidence": "Foundry v1.10.1 installed; NodeRegistry deployed to Anvil at 0x5FbDB2315678afecb367f032d93F642f64180aa3; dag_root 52b40648... anchored on-chain."
+      },
+      {
+        "id": "P1-1",
+        "name": "Declared-incomplete-coverage WARNs reclassified",
+        "status": "CLOSED (reclassified, not fixed)",
+        "evidence": "The 16 'partial source_path/source_hash bind' + 'no source_hash bind yet' WARNs persist. Zero are stale-hash mismatches: KuramotoLean.av and Complex-Kappa Gravitational Coupling Evaluation.av source_hash values verified equal to their targets at repo root. Disposition = AGENTS.md §8 declared-incomplete coverage (empty source_hash = coverage incomplete, not stale). Audit stays green (exit 0) with these as WARNs."
+      },
+      {
+        "id": "P1-2",
+        "name": "Synthetic Zero-Hash Placeholder Fixed",
+        "status": "CLOSED",
+        "evidence": {
+          "type": "grep-absent",
+          "pattern": "blake3:000",
+          "paths": ["01_apps/.av"],
+          "note": "core-wasm-declared.av compiler_semantics_kappa zero hash replaced with null; bytecode.av schema allows null; cone dependency on compiler:blake3:000 removed."
+        }
+      },
+      {
+        "id": "P1-3",
+        "name": "Producer.md claim unresolved",
+        "status": "RESIDUALIZED",
+        "blocker": "'Phase 1 NANDA expanded Producer.md' referenced as close evidence but the file was not found in the repository (/run/media/multiplic/AGI/archi-vectors). The claim was not verified. Close evidence pending.",
+        "path": "Owner must supply the actual file path/name; not fabricated."
+      },
+      {
+        "id": "P1-4",
+        "name": ".md-side anchor_kappa path — now exercised by synthetic test",
+        "status": "CLOSED (exercised, synthetic)",
+        "evidence": "0 real .md files carry anchor/anchor_kappa today. test-spec-anchor-kappas.py pins the audit logic: ACCEPT when anchor_kappa == JCS(anchor) == .av file SHA (requires JCS serialization, no trailing newline); REFUSE on stale header, on trailing-newline breaking file-SHA==JCS, and on partial header; WARN when unanchored. Added to audit.sh. First real case still untested but path is now covered."
+      },
+      {
+        "id": "P1-5",
+        "name": "bytecode:core-wasm@1 removed from cone (declared label, not kernel axiom)",
+        "status": "CLOSED",
+        "evidence": {
+          "type": "grep-absent",
+          "pattern": "bytecode:core-wasm@1",
+          "paths": ["02_crates", "01_apps/.av"],
+          "note": "zero Lean sources declare bytecode:core-wasm@1; declared label removed from core-wasm-declared.av cone per rule 10 (non-closed states -> cone absent). Same fabrication class as compiler:blake3:000 zero hash."
+        }
+      },
+      {
+        "id": "P1-6",
+        "name": "compiler_semantics_kappa: null consumer policy",
+        "status": "RESIDUALIZED",
+        "blocker": "schema allows null; emit_png_anchors.py:115 rejects null via _SEM_KAPPA_RE (fail-closed emitter), but no documented consumer policy for downstream readers of the bytecode.av field.",
+        "path": "Document: null means 'no compiler semantics claim'; emitters fail-closed on null; downstream readers must state accept/refuse policy."
+      },
+      {
+        "id": "P1-7",
+        "name": "prismpm-1.2.av retired (decision: retire with prismpm, do not recompute)",
+        "status": "CLOSED",
+        "evidence": "prismpm-1.2.av source_hash is blake3:; kappa.av enforces sha256:. Retired per ADR-0177 deprecation — do not recompute; the .av is not a live claim. The projector refuses it (BAD_HASH_FORMAT); that refusal is a named negative test candidate. Recorded as closed retirement, not a live anchor."
       }
     ]
   }

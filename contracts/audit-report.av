@@ -1,0 +1,37 @@
+{
+  "schema": "prism/av-contract/1",
+  "contract_id": "audit-report",
+  "class": "spec-anchor",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Schema for audit-report.json — the computed summary of one audit.sh run.",
+  "required_fields": [
+    "overall",
+    "total",
+    "passed",
+    "failed",
+    "audit_sha256",
+    "manifest_hash",
+    "checks"
+  ],
+  "optional_fields": [
+    "fail_name",
+    "fail_stderr",
+    "skips"
+  ],
+  "fields": {
+    "overall": { "type": "enum", "values": ["pass", "fail"], "required": true },
+    "total": { "type": "integer", "required": true },
+    "passed": { "type": "integer", "required": true },
+    "failed": { "type": "integer", "required": true },
+    "audit_sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "manifest_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "fail_name": { "type": ["string", "null"], "required": false },
+    "fail_stderr": { "type": ["string", "null"], "required": false },
+    "skips": { "type": "array", "items": { "type": "string" }, "required": false },
+    "checks": { "type": "array", "items": { "type": "object" }, "required": true }
+  },
+  "conditional_rules": {
+    "failed": { "equals": "total - passed" },
+    "overall": { "pass_if": "passed == total", "fail_if": "any check status != pass" }
+  }
+}

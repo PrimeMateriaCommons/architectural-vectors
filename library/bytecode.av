@@ -1,0 +1,26 @@
+{
+  "schema": "av/component/v1",
+  "name": "bytecode",
+  "type": "av-bytecode-adapter",
+  "source_path": "contracts/bytecode.av",
+  "digest": "sha256:placeholder",
+  "verdict": "NOT_EVALUATED",
+  "adapter": {
+    "host_runtime": "prime-server runWasmBounded (core-wasm@1); native exec (native targets)",
+    "host_runtime_version": "rustc 1.85.0",
+    "bot_budget": 0,
+    "executable": false,
+    "boundary": "bytecode artifact is executable by definition but NOT executed by the gate; declared source only",
+    "sandbox": {
+      "execution": "disabled",
+      "host_fallback": false
+    },
+    "fail_closed": {
+      "missing_runtime_error": "MISSING_BYTECODE_RUNTIME",
+      "host_fallback": false
+    }
+  },
+  "contract": "contracts/bytecode.av",
+  "contract_spec": "prism/av-bytecode/1",
+  "bind": "one-way anchor -> bytecode_hash (sha256 over artifact bytes); no .md backlink"
+}

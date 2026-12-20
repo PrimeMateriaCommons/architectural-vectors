@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { canonicalize } from './jcs-sign.mjs';
 
 const [, , bundlePath, pubKeyPath] = process.argv;
 if (!bundlePath || !pubKeyPath) {
@@ -15,7 +16,7 @@ if (!signed || typeof signed !== 'object' || typeof signed.signature !== 'string
   process.exit(1);
 }
 
-const payload = Buffer.from(JSON.stringify(signed.bundle) + '\n', 'utf8');
+const payload = Buffer.from(canonicalize(signed.bundle), 'utf8');
 const ok = verify(null, payload, pubPem, Buffer.from(signed.signature, 'base64'));
 if (!ok) {
   console.error(`VERIFY FAIL: ${bundlePath} ML-DSA-87 signature invalid`);
