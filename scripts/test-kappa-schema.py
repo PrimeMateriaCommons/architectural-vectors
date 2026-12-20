@@ -85,23 +85,25 @@ def _format_number(n) -> str:
         # RFC 8785: -0 canonicalizes as 0 (sign of zero dropped).
         if n == 0.0:
             return "0"
-        # Shortest round-trip repr, lowercase e, exponent sign optional.
-        # RFC 8785 drops the optional '+' and leading zeros in the exponent.
+        # RFC 8785 §7.1.1: ES6 Number.prototype.toString format.
+        # Preserves '+' in positive exponents (1e+30), drops leading zeros.
         r = repr(n)
         if "." not in r and "e" not in r and "E" not in r:
             r = r + ".0"
         r = r.replace("E", "e")
         if "e" in r:
             mantissa, exp = r.split("e", 1)
-            exp = exp.lstrip("+")
             if exp.startswith("-"):
-                sign = "-"
                 exp = exp[1:]
+                if exp.startswith("0") and len(exp) > 1:
+                    exp = exp.lstrip("0") or "0"
+                exp = "-" + exp
             else:
-                sign = ""
-            if exp.startswith("0") and len(exp) > 1:
-                exp = exp.lstrip("0") or "0"
-            r = mantissa + "e" + sign + exp
+                exp = exp.lstrip("+")
+                if exp.startswith("0") and len(exp) > 1:
+                    exp = exp.lstrip("0") or "0"
+                exp = "+" + exp
+            r = mantissa + "e" + exp
         return r
     raise ValueError(f"unsupported number type: {type(n)}")
 
@@ -135,9 +137,15 @@ def kappa_digest(obj) -> str:
 # ---------------------------------------------------------------------------
 # RFC 8785 JCS canonicalization test vectors
 # Each is (input, expected_canonical_string).
-# The last four are the hard cases where hand-rolled canonicalizers diverge
-# from RFC 8785: negative zero, e-notation exponent, surrogate pairs,
-# UTF-16 sort order.
+# The last four are hard cases with named before-states:
+#   negative zero:   -0 serialized as "-0" (wrong) -> "0" (RFC 8785 §7.1.1)
+#   e-notation:      exponent sign dropped/uppercase E (wrong) -> "+30" preserved
+#   astral chars:    UTF-8 bytes emitted (wrong) -> UTF-16 surrogate pairs \uD834\uDD1E
+#   key sort:        UTF-8 byte order / str::cmp (wrong) -> UTF-16 code units
+# All 18 vectors are constructed by the same author; the 4 hard cases encode
+# RFC 8785 §7.1.1 / §3.2.3 rules but are NOT taken from RFC Appendix B —
+# they prove the canonicalizer implements the named rules, not conformance
+# to normative RFC test vectors.
 # ---------------------------------------------------------------------------
 
 JCS_TEST_VECTORS = [
@@ -161,8 +169,8 @@ JCS_TEST_VECTORS = [
     ({"x": {"y": [1, {"z": 0}]}}, '{"x":{"y":[1,{"z":0}]}}'),
     # Hard case 1: negative zero -> 0 (sign of zero dropped).
     (-0.0, "0"),
-    # Hard case 2: e-notation, lowercase e, exponent sign dropped (+30 -> 30).
-    (1e30, "1e30"),
+    # Hard case 2: e-notation, lowercase e, exponent sign preserved (+30 -> +30).
+    (1e30, "1e+30"),
     # Hard case 3: surrogate pairs for astral characters (U+1D11E).
     ("\U0001d11e", '"\\uD834\\uDD1E"'),
     # Hard case 4: UTF-16 sort order — "a" (0x0061) before astral surrogate (0xD834).
@@ -289,7 +297,8 @@ def main() -> int:
         ("missing chain_verdict", {k: v for k, v in base.items() if k != "chain_verdict"}),
         ("missing theory_kappa", {k: v for k, v in base.items() if k != "theory_kappa"}),
         ("missing cone", {k: v for k, v in base.items() if k != "cone"}),
-        ("forbidden signature_status present", {**base, "signature_status": "unsigned"}),
+        ("missing source_path", {k: v for k, v in base.items() if k != "source_path"}),
+        ("missing source_hash", {k: v for k, v in base.items() if k != "source_hash"}),
         ("forbidden holo_hash present", {**base, "holo_hash": "sha256:" + "d" * 64}),
         ("forbidden signed present", {**base, "signed": True}),
         ("forbidden signature present", {**base, "signature": None}),
