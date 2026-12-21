@@ -29,7 +29,7 @@ EXPOSE 8443 5354
 
 # distroless/nodejs ships the node binary; run as nonroot (uid 65532).
 # --experimental-strip-types is required because sources carry .ts specifiers.
-ENTRYPOINT ["/usr/local/bin/node", "--experimental-strip-types", "src/main.ts"]
+ENTRYPOINT ["/usr/bin/node", "--experimental-strip-types", "src/main.ts"]
 CMD []
 
 # Health check without curl (shell-less distroless): a Node one-liner hits /health.
