@@ -20,25 +20,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     cmake \
     && rm -rf /var/lib/apt/lists/*
 
-# Install cargo-chef for dependency caching
-RUN cargo install cargo-chef --locked
-
 # prime-server is its own Cargo workspace (01_apps/prime-server/), excluded
 # from the root workspace. Build it here.
 WORKDIR /app/prime-server
 
-# Copy prime-server manifests for dependency caching
+# Copy prime-server manifests and source
 COPY 01_apps/prime-server/Cargo.toml 01_apps/prime-server/Cargo.lock ./
 COPY 01_apps/prime-server/src ./src
-
-# Prepare build plan
-RUN cargo chef prepare --recipe-path recipe.json
-
-# Build dependencies (cached layer)
-RUN cargo chef cook --release --recipe-path recipe.json
-
-# Copy full prime-server source and build the gateway binary
 COPY 01_apps/prime-server/ ./
+
+# Build the gateway binary with plain cargo build (cargo-chef requires rustc
+# >= 1.86 and is incompatible with rust:1.85-bookworm; not needed for closure)
 RUN cargo build --release --locked --bin prime-server
 
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────
