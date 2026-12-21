@@ -1,0 +1,1059 @@
+import { createHash } from 'node:crypto';
+import { runToolchainAv, type SandboxConfig } from './runtime/binaryExtractor.ts';
+import { ChainTrustAnchor } from './trust/chainAnchor.ts';
+import { execFileSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer as createHttpServer, request as httpRequest, IncomingMessage, Server, ServerResponse } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
+import * as net from 'node:net';
+import * as tls from 'node:tls';
+import * as path from 'node:path';
+import { join } from 'node:path';
+import { MerkleDag } from './pweh/witness.ts';
+import { AvResolver, HOST_BOT_BUDGET_MANIFEST, type HoloArtifact, PirtmRuntime } from './runtime/av_resolver.ts';
+import { LocalAnchor } from './trust/anchor.ts';
+import { GatewayTrust } from './trust/gateway.ts';
+import { failClosedKappaCheck, verifyKappaBundle, isObject, isString } from './trust/mlDsaVerifier.ts';
+import { MailboxHost } from './mail/mailbox.ts';
+import { verifyAuthChallenge, extractToken } from './mail/auth.ts';
+import { validateMailEnvelope, validateMailReceipt } from './mail/schemas.ts';
+import { verifyMailboxContract, keygen } from './mail/identity.ts';
+import { verifyMailEnvelope, messageId } from './mail/message.ts';
+import { signDeliveryReceipt, signRecipientReceipt, verifyRecipientReceipt } from './mail/receipt.ts';
+import { getPolicy, decidePolicy } from './mail/policy.ts';
+import { TokenBucketLimiter } from './mail/ratelimit.ts';
+import { appendAuditLog } from './mail/audit.ts';
+import { createMailMetrics, getMailDiskUsageBytes, runRetentionGc } from './mail/retention.ts';
+import { deriveAlias } from './alias.ts';
+import {
+  registry,
+  httpRequestsTotal,
+  httpRequestDuration,
+  mailDeliveryTotal,
+  mailRateLimitedTotal,
+  diskUsageBytes,
+  dagSize,
+  dagIntegrityValid,
+  healthStatus,
+} from './observability/metrics.ts';
+import { traceIdFromReq, generateSpanId, generateTraceId } from './observability/tracing.ts';
+export interface PrimeServerConfig {
+  host?: string;
+  port?: number;
+  dataDir: string;
+  tls?: boolean;
+  defaultDomain?: string;
+  upstreamUrl?: string;
+}
+
+export interface PrimeServerInstance {
+  server: Server;
+  dag: MerkleDag;
+  resolver: AvResolver;
+  runtime: PirtmRuntime;
+  anchor: LocalAnchor;
+  close: () => Promise<void>;
+}
+
+async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  if (!raw) return {};
+  return JSON.parse(raw) as Record<string, unknown>;
+}
+
+/**
+ * mTLS enforcement: returns true when the request presents a valid client
+ * certificate that the server can verify against its CA. Returns false when
+ * no certificate was presented or verification failed. Sensitive routes must
+ * refuse (403) when this returns false.
+ */
+function verifyClientCert(req: IncomingMessage): boolean {
+  const socket = req.socket as tls.TLSSocket;
+  // Plaintext HTTP (no TLS): mTLS is not applicable; allow (no cert channel).
+  if (!socket || typeof socket.getPeerCertificate !== 'function') {
+    return true;
+  }
+  const cert = socket.getPeerCertificate(false);
+  if (!cert || !cert.subject || Object.keys(cert.subject).length === 0) {
+    return false;
+  }
+  // When requestCert is set but not rejectUnauthorized, Node completes the
+  // handshake even for an unverified cert; authorized=false means the cert
+  // was not signed by our CA. Reject it (defense in depth).
+  if (socket.authorized === false) {
+    return false;
+  }
+  // No certificate presented: authorized is undefined, cert subject is empty.
+  return Boolean(cert.issuer && Object.keys(cert.issuer).length > 0);
+}
+
+/** Routes that require a valid mTLS client certificate. */
+const MTLS_ROUTES = [
+  '/av/execute',
+  '/api/federation/anchor',
+  '/api/federation/verify/',
+  '/api/mail/deliver',
+  '/avmail/auth/session',
+  '/avmail/mailbox/',
+  '/avmail/relay',
+  '/avmail/message/',
+  '/avmail/receipt',
+];// ADR-PS-006: deprecated API routes — Sunset >= 90 days after announcement.
+const DEPRECATED_ROUTES: Record<string, { reason: string; sunset: string }> = {
+  '/api/federation/anchor': { reason: 'use /api/v1/api/federation/anchor', sunset: '2027-03-20' },
+  '/api/federation/verify/': { reason: 'use /api/v1/api/federation/verify/<root>', sunset: '2027-03-20' },
+  '/api/sqd/generate': { reason: 'use /api/v1/api/sqd/generate', sunset: '2027-03-20' },
+  '/api/library': { reason: 'use /api/v1/api/library', sunset: '2027-03-20' },
+  '/api/library/execute': { reason: 'use /api/v1/api/library/execute', sunset: '2027-03-20' },
+  '/api/attestations': { reason: 'use /api/v1/api/attestations', sunset: '2027-03-20' },
+  '/api/mail/deliver': { reason: 'use /api/v1/api/mail/deliver', sunset: '2027-03-20' },
+  '/api/domains': { reason: 'use /api/v1/api/domains', sunset: '2027-03-20' },
+  '/api/domains/retract': { reason: 'use /api/v1/api/domains/retract', sunset: '2027-03-20' },
+  '/api/domains/publish': { reason: 'use /api/v1/api/domains/publish', sunset: '2027-03-20' },
+  '/av/register': { reason: 'use /api/v1/av/register', sunset: '2027-03-20' },
+  '/av/execute': { reason: 'use /api/v1/av/execute', sunset: '2027-03-20' },
+  '/av/manifest': { reason: 'use /api/v1/av/manifest', sunset: '2027-03-20' },
+  '/avmail/auth/nonce': { reason: 'use /api/v1/avmail/auth/nonce', sunset: '2027-03-20' },
+  '/avmail/auth/session': { reason: 'use /api/v1/avmail/auth/session', sunset: '2027-03-20' },
+  '/avmail/mailbox/': { reason: 'use /api/v1/avmail/mailbox/<address>', sunset: '2027-03-20' },
+  '/avmail/relay': { reason: 'use /api/v1/avmail/relay', sunset: '2027-03-20' },
+  '/avmail/message/': { reason: 'use /api/v1/avmail/message/<id>', sunset: '2027-03-20' },
+  '/avmail/receipt': { reason: 'use /api/v1/avmail/receipt', sunset: '2027-03-20' },
+};
+
+
+
+export async function createPrimeServer(config: PrimeServerConfig): Promise<PrimeServerInstance> {
+  const dag = new MerkleDag(join(config.dataDir, 'witness-dag.jsonl'));
+  const resolver = new AvResolver();
+  const runtime = new PirtmRuntime(resolver, dag);
+  const anchor = new LocalAnchor(config.dataDir);
+  const gatewayTrust = new GatewayTrust(join(config.dataDir, 'gateway-trust'));
+  const mailboxHost = new MailboxHost({ dataDir: config.dataDir });
+  const mailMetrics = createMailMetrics();
+  const mailIpLimiter = new TokenBucketLimiter({ capacity: 60, refillPerSec: 5 });
+  let cachedDiskUsageBytes = 0;
+  let cachedDiskUsageAt = 0;
+  const DISK_CACHE_TTL_MS = 30_000;
+
+  // Run retention GC on startup and every 15 minutes
+  runRetentionGc(config.dataDir);
+  setInterval(() => runRetentionGc(config.dataDir), 900_000).unref();
+  let nodeKey: string;
+  let nodePrivateKey: string;
+  if (process.env.AV_NODE_KEY) {
+    nodeKey = process.env.AV_NODE_KEY;
+    nodePrivateKey = process.env.AV_NODE_KEY_PRIVATE ?? '';
+  } else {
+    const nodeKeyPair = keygen();
+    nodeKey = nodeKeyPair.publicKey;
+    nodePrivateKey = nodeKeyPair.privateKey;
+  }
+
+  // Register default sovereign .av artifact
+  const defaultDomain = config.defaultDomain ?? 'prime.av';
+  await resolver.register({
+    id: 'holo-prime-materia-v1',
+    domain: defaultDomain,
+    lipschitzBound: 0.5,
+    coneVerified: true,
+    entrypoint: 'pirtm_main',
+    payload: { name: 'Prime Materia Sovereign Node', version: '0.1.0' },
+  });
+
+  // Structured JSON logger (O2) — every log line parseable JSON with traceId.
+  const log = (level: string, msg: string, fields: Record<string, unknown> = {}): void => {
+    const entry: Record<string, unknown> = {
+      ts: new Date().toISOString(),
+      level,
+      msg,
+      component: 'node-runtime',
+      traceId: fields.traceId ?? '-',
+      spanId: fields.spanId ?? '-',
+      route: fields.route ?? '-',
+      status: fields.status ?? 0,
+      duration_ms: fields.duration_ms ?? 0,
+    };
+    for (const [k, v] of Object.entries(fields)) {
+      if (!Object.prototype.hasOwnProperty.call(entry, k)) {
+        entry[k] = v;
+      }
+    }
+    console.log(JSON.stringify(entry));
+  };
+
+  const START_HR = Symbol('startHr');
+  const TRACE_ID = Symbol('traceId');
+  type StartHrReq = IncomingMessage & { [START_HR]?: bigint; [TRACE_ID]?: string };
+
+  // Send JSON + record HTTP metrics (O1).
+  const sendJson = (
+    req: StartHrReq | undefined,
+    res: ServerResponse,
+    status: number,
+    body: unknown,
+  ): void => {
+    // ADR-PS-006: deprecation headers on deprecated endpoints.
+    if (req) {
+      const pathname = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`).pathname;
+      const dep = DEPRECATED_ROUTES[pathname];
+      if (dep) {
+        res.setHeader('Warning', `299 - "Prime Server deprecated; ${dep.reason}"`);
+        res.setHeader('Sunset', dep.sunset);
+        res.setHeader('Deprecation', 'true');
+      }
+    }
+    const payload = JSON.stringify(body, null, 2);
+    res.writeHead(status, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': Buffer.byteLength(payload),
+    });
+    res.end(payload);
+
+    if (req && req[START_HR] !== undefined) {
+      const endHr = process.hrtime.bigint();
+      const durationSec = Number(endHr - req[START_HR]!) / 1e9;
+      const pathname = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`).pathname;
+      httpRequestsTotal.inc(
+        { method: req.method ?? '-', route: pathname, status: String(status) },
+        1,
+      );
+      httpRequestDuration.observe({ route: pathname }, durationSec);
+      healthStatus.set({}, dagIntegrityValid.get() === 1 ? 1 : 0);
+      log('info', `${req.method} ${pathname}`, {
+        route: pathname,
+        status,
+        duration_ms: Math.round(durationSec * 1000),
+      });
+    }
+  };
+
+  const requestHandler = async (req: StartHrReq, res: ServerResponse) => {
+    try {
+      const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+      const pathname = url.pathname;
+      (req as StartHrReq)[START_HR] = process.hrtime.bigint();
+      const traceId = traceIdFromReq(req);
+      (req as StartHrReq)[TRACE_ID] = traceId;
+      log('info', `http.request.start`, { traceId, spanId: '-', route: pathname, status: 0 });
+
+      // Prometheus metrics exposition endpoint.
+      if (req.method === 'GET' && pathname === '/metrics') {
+        const text = registry.render();
+        res.writeHead(200, {
+          'Content-Type': 'text/plain; version=0.0.4; charset=utf-8',
+          'Content-Length': Buffer.byteLength(text),
+        });
+        httpRequestsTotal.inc({ method: req.method ?? '-', route: pathname, status: '200' }, 1);
+        httpRequestDuration.observe({ route: pathname }, 0);
+        healthStatus.set({}, dagIntegrityValid.get() === 1 ? 1 : 0);
+        return res.end(text);
+      }
+
+      // mTLS enforcement: sensitive routes require a valid client certificate.
+      if (MTLS_ROUTES.some((r) => pathname === r || pathname.startsWith(r))) {
+        if (!verifyClientCert(req)) {
+          return sendJson(req, res, 403, { error: 'MTLS_REQUIRED', message: 'valid client certificate required' });
+        }
+      }
+
+      if (req.method === 'GET' && (url.pathname === '/ui' || url.pathname.startsWith('/ui/'))) {
+        const rel = url.pathname === '/ui' || url.pathname === '/ui/' ? 'index.html' : url.pathname.slice('/ui/'.length);
+        const safeRel = path.basename(rel);
+        const uiFile = path.join(process.cwd(), 'dist', 'ui', safeRel);
+        if (!existsSync(uiFile)) {
+          return sendJson(req, res, 404, { error: 'UI asset not found' });
+        }
+        const mime = safeRel.endsWith('.wasm')
+          ? 'application/wasm'
+          : safeRel.endsWith('.html')
+            ? 'text/html; charset=utf-8'
+            : safeRel.endsWith('.js')
+              ? 'application/javascript; charset=utf-8'
+              : safeRel.endsWith('.json')
+                ? 'application/manifest+json; charset=utf-8'
+                : 'application/octet-stream';
+        res.writeHead(200, {
+          'Content-Type': mime,
+          'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'",
+        });
+        res.end(readFileSync(uiFile));
+        return;
+      }
+
+      if (req.method === 'GET' && url.pathname === '/health') {
+        // Dependency health (O5): DAG integrity, anchor availability, mail disk usage.
+        const dagValid = dag.verifyIntegrity();
+        let anchorOk = true;
+        try {
+          anchor.getRootCaPath();
+        } catch {
+          anchorOk = false;
+        }
+        const now = Date.now();
+        if (now - cachedDiskUsageAt > DISK_CACHE_TTL_MS) {
+          cachedDiskUsageBytes = getMailDiskUsageBytes(config.dataDir);
+          cachedDiskUsageAt = now;
+        }
+        const diskUsageBytesVal = cachedDiskUsageBytes;
+        const diskQuota = 1024 * 1024 * 1024; // 1 GB default quota
+        const diskOk = diskUsageBytesVal < diskQuota;
+        const healthy = dagValid && anchorOk && diskOk;
+
+        dagSize.set({}, dag.size);
+        dagIntegrityValid.set({}, dagValid ? 1 : 0);
+        diskUsageBytes.set({}, diskUsageBytesVal);
+        healthStatus.set({}, healthy ? 1 : 0);
+
+        const statusCode = healthy ? 200 : 503;
+        log('info', 'health.check', {
+          traceId: (req as StartHrReq)[TRACE_ID] ?? '-',
+          spanId: '-',
+          route: '/health',
+          status: statusCode,
+          dagValid,
+          anchorOk,
+          diskOk,
+          diskUsageBytes: diskUsageBytesVal,
+        });
+        return sendJson(req, res, statusCode, {
+          status: healthy ? 'ok' : 'unhealthy',
+          mode: 'sovereign',
+          botBudgetManifest: HOST_BOT_BUDGET_MANIFEST,
+          merkleRoot: dag.root,
+          witnessCount: dag.size,
+          domains: resolver.listDomains(),
+          dependencies: {
+            dagIntegrity: dagValid ? 'ok' : 'corrupt',
+            anchor: anchorOk ? 'ok' : 'unavailable',
+            diskUsage: diskOk ? 'ok' : 'over_quota',
+            diskUsageBytes: diskUsageBytesVal,
+            diskQuota,
+          },
+        });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/avmail/health') {
+        const expectedSession = process.env.PRIME_VAULT_SESSION ?? 'sovereign-vault-dev';
+        if (req.headers['x-av-session'] !== expectedSession) {
+          return sendJson(req, res, 401, { error: 'Unauthorized: valid X-AV-Session required' });
+        }
+        const now = Date.now();
+        if (now - cachedDiskUsageAt > DISK_CACHE_TTL_MS) {
+          cachedDiskUsageBytes = getMailDiskUsageBytes(config.dataDir);
+          cachedDiskUsageAt = now;
+        }
+        return sendJson(req, res, 200, {
+          status: 'ok',
+          metrics: mailMetrics,
+          diskUsageBytes: cachedDiskUsageBytes,
+        });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/dag') {
+        return sendJson(req, res, 200, {
+          merkleRoot: dag.root,
+          integrityValid: dag.verifyIntegrity(),
+          size: dag.size,
+          nodes: dag.getAll(),
+        });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/federation/anchor') {
+        const anchorSpan = generateSpanId();
+        const traceId = (req as StartHrReq)[TRACE_ID] ?? generateTraceId();
+        log('info', 'federation.anchor.start', { traceId, spanId: anchorSpan, route: '/api/federation/anchor', status: 0 });
+        try {
+          const avRoot = path.resolve(process.cwd(), '../.av');
+          const catalog = JSON.parse(readFileSync(path.join(avRoot, 'artifacts.av'), 'utf8'));
+          const dagRoot = String(catalog.dag_ref?.dag_root ?? catalog.dag_root ?? '');
+          const anchor = new ChainTrustAnchor(process.env.NODE_REGISTRY_ADDRESS ?? '0x0000000000000000000000000000000000000000');
+          const txHash = await anchor.anchorDagRoot(process.env.NODE_ADDRESS ?? '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266', dagRoot);
+          return sendJson(req, res, 200, { status: 'ANCHORED', txHash, dagRoot });
+        } catch {
+          return sendJson(req, res, 503, { error: 'CHAIN_UNAVAILABLE', message: 'Could not reach local Anvil node at 127.0.0.1:8545.' });
+        }
+      }
+
+      if (req.method === 'GET' && url.pathname.startsWith('/api/federation/verify/')) {
+        try {
+          const peerAddr = url.pathname.slice('/api/federation/verify/'.length);
+          const avRoot = path.resolve(process.cwd(), '../.av');
+          const catalog = JSON.parse(readFileSync(path.join(avRoot, 'artifacts.av'), 'utf8'));
+          const localRoot = String(catalog.dag_ref?.dag_root ?? catalog.dag_root ?? '');
+          const anchor = new ChainTrustAnchor(process.env.NODE_REGISTRY_ADDRESS ?? '0x0000000000000000000000000000000000000000');
+          const verified = await anchor.verifyRoot(peerAddr, localRoot);
+          return sendJson(req, res, 200, { verified, localRoot });
+        } catch {
+          return sendJson(req, res, 503, { error: 'CHAIN_UNAVAILABLE' });
+        }
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/sqd/generate') {
+        try {
+          const scriptPath = path.resolve(process.cwd(), 'scripts', 'generate_q_sqd.py');
+          const output = execFileSync('python3', [scriptPath], { encoding: 'utf8' });
+          const q_sqd = JSON.parse(output);
+          return sendJson(req, res, 200, { status: 'GENERATED', q_sqd });
+        } catch (err) {
+          return sendJson(req, res, 500, { error: 'QISKIT_FAILED', message: String(err) });
+        }
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/library') {
+        try {
+          const avRoot = path.resolve(process.cwd(), '../.av');
+          const scanDirs = [process.cwd(), avRoot].filter((d) => existsSync(d));
+          const library: Array<{ id: string; name: string; size: number; operator: string; license: string; status: string }> = [];
+          for (const dir of scanDirs) {
+            for (const file of readdirSync(dir).filter((f) => f.endsWith('.av'))) {
+              const filePath = path.join(dir, file);
+              const content = readFileSync(filePath, 'utf8');
+              const op = content.match(/operator:\s*"([^"]+)"/)?.[1] ?? 'xi_cursor_standard_v1';
+              const lic = content.match(/license:\s*"([^"]+)"/)?.[1] ?? 'Ξ-License';
+              let status = 'LAWFUL';
+              try {
+                execFileSync('av', ['check', '--file', filePath, '--quantum'], { stdio: 'pipe' });
+              } catch (err: unknown) {
+                const stderr = (err as { stderr?: Buffer | string })?.stderr?.toString() ?? '';
+                status = stderr.includes('SILENCE_QUANTUM_NOISE')
+                  ? 'QUANTUM_NOISE'
+                  : content.includes('k1netic_c0ntrol')
+                    ? 'CSL_VIOLATION'
+                    : 'LAWFUL';
+              }
+              library.push({
+                id: file,
+                name: file.replace(/\.av$/, ''),
+                size: Buffer.byteLength(content, 'utf8'),
+                operator: op,
+                license: lic,
+                status,
+              });
+            }
+          }
+          return sendJson(req, res, 200, { library });
+        } catch (err) {
+          return sendJson(req, res, 500, { error: 'LIBRARY_READ_FAILED', message: String(err) });
+        }
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/library/execute') {
+        try {
+          const body = await readJsonBody(req);
+          const channelId = path.basename(String(body.channelId ?? ''));
+          const args = Array.isArray(body.args) ? body.args.map(String) : ['--help'];
+          const filePath = path.join(process.cwd(), channelId);
+          const content = readFileSync(filePath, 'utf8');
+          const b64 = content.match(/binary_base64:\s*"([^"]+)"/)?.[1] ?? '';
+          const pkg = content.match(/package:\s*"([^"]+)"/)?.[1] ?? 'av-tool';
+          const typ = content.match(/type:\s*"([^"]+)"/)?.[1] ?? '';
+          const sandboxConfig: SandboxConfig = {
+            dataDir: config.dataDir,
+            timeoutMs: 5000,
+            maxWriteBytes: 1024 * 1024,
+            egressAllowlist: [],
+          };
+          const stdout = await runToolchainAv(
+            { tensors: { binary_base64: b64, type: typ }, meta: { package: pkg } },
+            args,
+            sandboxConfig,
+          );
+          return sendJson(req, res, 200, { status: 'EXECUTED', stdout });
+        } catch (err) {
+          return sendJson(req, res, 500, { error: 'EXECUTION_FAILED', message: String(err) });
+        }
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/attestations') {
+        const body = await readJsonBody(req);
+        const result = failClosedKappaCheck(body);
+        if (!result.allowed) {
+          return sendJson(req, res, result.status ?? 403, result.body ?? { error: 'UNSIGNED_KAPPA_CHECK' });
+        }
+        const v = verifyKappaBundle(body);
+        const b = isObject(body) && isObject(body.bundle) ? body.bundle : undefined;
+        const nc = b && isObject(b.nada_contract) ? b.nada_contract : undefined;
+        return sendJson(req, res, 200, {
+          verified: v.verified,
+          key_id: v.key_id,
+          reason: v.reason,
+          claim_kappa: isString(b?.claim_kappa) ? b.claim_kappa : undefined,
+          theory_kappa: isString(b?.theory_kappa) ? b.theory_kappa : undefined,
+          nada_contract: nc ? {
+            contract: nc.contract ?? undefined,
+            canon: nc.canon ?? undefined,
+          } : undefined,
+        });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/attestations') {
+        const avRoot = path.resolve(process.cwd(), '../.av');
+        const catalogPath = path.join(avRoot, 'artifacts.av');
+        const sigPath = path.join(avRoot, 'artifacts.av.sig');
+        const pubPath = path.join(avRoot, 'keys', 'ml-dsa-87-public.pem');
+        if (!fs.existsSync(catalogPath)) {
+          return sendJson(req, res, 404, { error: 'artifacts.av not found' });
+        }
+        const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+        let verified = false;
+        try {
+          const { execFileSync } = await import('node:child_process');
+          execFileSync('openssl', ['pkeyutl', '-verify', '-pubin', '-inkey', pubPath, '-in', catalogPath, '-sigfile', sigPath], { stdio: 'pipe' });
+          verified = true;
+        } catch {
+          verified = false;
+        }
+        return sendJson(req, res, verified ? 200 : 403, {
+          verified,
+          verdict: catalog.verdict ?? 'NOT_EVALUATED',
+          dag_ref: catalog.dag_ref ?? null,
+          catalog,
+        });
+      }
+
+      // CSL-gated Sovereign Email dropbox (POST /api/mail/deliver)
+      if (req.method === 'POST' && url.pathname === '/api/mail/deliver') {
+        const body = await readJsonBody(req);
+        const gatewayId = String(body.gateway_id ?? '');
+        const signature = String(body.signature ?? '');
+        const avContent = String(body.av ?? '');
+        if (!avContent.trim()) {
+          return sendJson(req, res, 400, { error: 'Missing email.av payload' });
+        }
+        // Gateway trust: pinned key + revocation (fail-closed)
+        if (!gatewayId || !gatewayTrust.verifyInbound(gatewayId, signature, avContent)) {
+          return sendJson(req, res, 403, { error: 'UNTRUSTED_GATEWAY' });
+        }
+        if (gatewayTrust.isRevoked(gatewayId)) {
+          return sendJson(req, res, 403, { error: 'GATEWAY_REVOKED' });
+        }
+        // Metadata checks (via / bot_budget)
+        let meta: Record<string, unknown> = {};
+        try {
+          const parsed = JSON.parse(avContent) as Record<string, unknown>;
+          meta = (parsed.meta && typeof parsed.meta === 'object') ? parsed.meta as Record<string, unknown> : {};
+        } catch { /* treat as raw .av; skip json meta */ }
+        const via = String(meta.via ?? '');
+        const botBudget = Number(meta.bot_budget ?? 0);
+        if (via && via !== gatewayId) {
+          return sendJson(req, res, 400, { error: 'METADATA_MISMATCH' });
+        }
+        if (botBudget > 10) {
+          return sendJson(req, res, 403, { error: 'BOT_BUDGET_EXCEEDED' });
+        }
+        // Replay protection
+        const inboxDir = join(config.dataDir, 'mail', 'inbox');
+        mkdirSync(inboxDir, { recursive: true });
+        const digest = createHash('sha256').update(avContent, 'utf8').digest('hex');
+        if (existsSync(join(inboxDir, `${digest}.av`))) {
+          return sendJson(req, res, 409, { error: 'REPLAY_DETECTED' });
+        }
+        const tmpPath = join(inboxDir, `.staging-${digest}.av`);
+        writeFileSync(tmpPath, avContent, 'utf8');
+        const validatorBin = process.env.AV_SCHEMA_VALIDATE
+          ?? join(process.cwd(), '../archi-vectors/crates/target/debug/av-schema-validate');
+        try {
+          execFileSync(validatorBin, ['--csl', '--quantum', tmpPath], { stdio: 'pipe' });
+        } catch (err: unknown) {
+          const msg = err && typeof err === 'object' && 'stderr' in err
+            ? String((err as { stderr: Buffer }).stderr)
+            : 'CSL gate rejected email.av';
+          return sendJson(req, res, 403, { error: 'CSL gate rejected email.av', detail: msg });
+        }
+        const finalPath = join(inboxDir, `${digest}.av`);
+        writeFileSync(finalPath, avContent, 'utf8');
+        return sendJson(req, res, 200, { status: 'delivered', digest: `sha256:${digest}` });
+      }
+
+      // Vault-gated Local Lineage API (/api/domains*)
+      if (url.pathname.startsWith('/api/domains')) {
+        const expectedSession = process.env.PRIME_VAULT_SESSION ?? 'sovereign-vault-dev';
+        const provided = req.headers['x-av-session'];
+        if (provided !== expectedSession) {
+          return sendJson(req, res, 401, { error: 'Unauthorized: valid X-AV-Session required' });
+        }
+        const domainsDir = join(config.dataDir, 'domains');
+        mkdirSync(domainsDir, { recursive: true });
+
+        if (req.method === 'GET' && url.pathname === '/api/domains') {
+          const domains = readdirSync(domainsDir)
+            .filter((f) => f.endsWith('.json'))
+            .map((f) => JSON.parse(readFileSync(join(domainsDir, f), 'utf8')));
+          return sendJson(req, res, 200, { domains });
+        }
+
+        if (req.method === 'POST' && url.pathname === '/api/domains/retract') {
+          const body = await readJsonBody(req);
+          const domain = String(body.domain ?? '');
+          if (!domain.endsWith('.av')) {
+            return sendJson(req, res, 400, { error: 'Invalid .av domain' });
+          }
+          const manifest = {
+            domain,
+            mode: 'tombstone',
+            tombstone: {
+              reason: String(body.reason ?? 'Local retraction'),
+              timestamp: new Date().toISOString(),
+            },
+          };
+          writeFileSync(join(domainsDir, `${domain}.json`), JSON.stringify(manifest, null, 2));
+          return sendJson(req, res, 200, manifest);
+        }
+
+        if (req.method === 'POST' && url.pathname === '/api/domains/publish') {
+          const body = await readJsonBody(req);
+          const domain = String(body.domain ?? '');
+          if (!domain.endsWith('.av')) {
+            return sendJson(req, res, 400, { error: 'Invalid .av domain' });
+          }
+          const targetAv = String(body.target_av ?? domain);
+          const avPath = join(process.cwd(), targetAv);
+          if (!existsSync(avPath)) {
+            return sendJson(req, res, 404, { error: `Target artifact not found: ${targetAv}` });
+          }
+          const validatorBin = process.env.AV_SCHEMA_VALIDATE
+            ?? join(process.cwd(), '../archi-vectors/crates/target/debug/av-schema-validate');
+          try {
+            execFileSync(validatorBin, ['--csl', '--quantum', avPath], { stdio: 'pipe' });
+          } catch (err: unknown) {
+            const msg = err && typeof err === 'object' && 'stderr' in err
+              ? String((err as { stderr: Buffer }).stderr)
+              : 'CSL gate rejected artifact';
+            return sendJson(req, res, 403, { error: 'CSL gate rejected artifact', detail: msg });
+          }
+          const keyId = String(body.key_id ?? '');
+          const manifest = {
+            domain,
+            mode: String(body.mode ?? 'head-pointer'),
+            target_av: targetAv,
+            tombstone: null,
+            ...(keyId ? { key_id: keyId, alias: deriveAlias(domain, keyId, 10) } : {}),
+          };
+          writeFileSync(join(domainsDir, `${domain}.json`), JSON.stringify(manifest, null, 2));
+          return sendJson(req, res, 200, manifest);
+        }
+      }
+
+      // ADR-0403: local kappa-derived alias resolution (no external dependency)
+      if (req.method === 'GET' && url.pathname === '/api/alias/resolve') {
+        const aliasQuery = (url as URL & { searchParams?: { get?: (k: string) => string | null } }).searchParams?.get?.('alias') ?? '';
+        if (!/^[a-z2-7]{10,12}$/.test(aliasQuery.toLowerCase())) {
+          return sendJson(req, res, 400, { error: 'invalid_alias_format' });
+        }
+        const aliasLc = aliasQuery.toLowerCase();
+        const domainsDir = join(config.dataDir, 'domains');
+        const files = readdirSync(domainsDir).filter((f) => f.endsWith('.json'));
+        for (const file of files) {
+          const record = JSON.parse(readFileSync(join(domainsDir, file), 'utf8')) as {
+            domain?: string; key_id?: string; alias?: string; retracted?: boolean;
+          };
+          if (record.retracted || !record.key_id || !record.domain) continue;
+          const base10 = deriveAlias(record.domain, record.key_id, 10);
+          if (aliasLc === base10) {
+            const stored = record.alias ?? base10;
+            if (stored !== base10 && stored.length === 12) {
+              return sendJson(req, res, 409, {
+                error: 'alias_requires_extension',
+                expected: stored,
+                base10,
+              });
+            }
+            return sendJson(req, res, 200, {
+              domain: record.domain,
+              key_id: record.key_id,
+              alias: base10,
+              alias_verified: true,
+            });
+          }
+          if (aliasLc === record.alias && record.alias?.length === 12 && record.alias.slice(0, 10) !== base10) {
+            return sendJson(req, res, 409, {
+              error: 'alias_mismatch',
+              expected: base10,
+              got: record.alias,
+            });
+          }
+        }
+        return sendJson(req, res, 404, { error: 'unknown_alias' });
+      }
+
+      // Serve embedded .av file payloads as HTML when Host is <name>.av
+      const reqHost = (req.headers.host ?? '').split(':')[0];
+      if (req.method === 'GET' && reqHost.endsWith('.av')) {
+        const domainJsonPath = join(config.dataDir, 'domains', `${reqHost}.json`);
+        let avPath = join(process.cwd(), reqHost);
+        let contractMode = 'immutable';
+
+        if (existsSync(domainJsonPath)) {
+          const domainCfg = JSON.parse(readFileSync(domainJsonPath, 'utf8')) as {
+            domain?: string;
+            mode?: string;
+            target_av?: string;
+            tombstone?: unknown;
+          };
+          contractMode = domainCfg.mode ?? 'head-pointer';
+          if (contractMode === 'tombstone') {
+            return sendJson(req, res, 410, {
+              error: 'Retracted',
+              domain: reqHost,
+              tombstone: domainCfg.tombstone ?? { reason: 'Local retraction' },
+            });
+          }
+          if (domainCfg.target_av) {
+            avPath = join(process.cwd(), domainCfg.target_av);
+          }
+        }
+
+        if (existsSync(avPath)) {
+          const validatorBin = process.env.AV_SCHEMA_VALIDATE
+            ?? join(process.cwd(), '../archi-vectors/crates/target/debug/av-schema-validate');
+          try {
+            execFileSync(validatorBin, ['--csl', '--quantum', avPath], { stdio: 'pipe' });
+          } catch (err: unknown) {
+            const msg = err && typeof err === 'object' && 'stderr' in err
+              ? String((err as { stderr: Buffer }).stderr)
+              : 'CSL gate rejected artifact';
+            res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+            return res.end(`403 Forbidden (Ξ-Constitution CSL Gate)\n${msg}`);
+          }
+          const raw = readFileSync(avPath, 'utf8').replace(/\r\n/g, '\n');
+          const lines = raw.split('\n');
+          const tStart = lines.indexOf('tensors:');
+          const mStart = lines.indexOf('meta:');
+          if (tStart !== -1 && mStart > tStart) {
+            const entries: Array<[string, Buffer]> = [];
+            for (const line of lines.slice(tStart + 1, mStart)) {
+              const m = line.match(/^\s+file_([^:]+):\s+"([^"]+)"$/);
+              if (m) entries.push([m[1], Buffer.from(m[2], 'base64')]);
+            }
+            const reqPath = url.pathname.replace(/^\/+/, '');
+            if (reqPath) {
+              const found = entries.find(([k]) => k === reqPath);
+              if (found) {
+                const ct = reqPath.endsWith('_json') ? 'application/json; charset=utf-8'
+                  : reqPath.endsWith('_js') ? 'application/javascript; charset=utf-8'
+                  : reqPath.endsWith('_css') ? 'text/css; charset=utf-8'
+                  : reqPath.endsWith('_html') ? 'text/html; charset=utf-8'
+                  : 'text/plain; charset=utf-8';
+                res.writeHead(200, { 'Content-Type': ct, 'Content-Length': found[1].length });
+                return res.end(found[1]);
+              }
+              res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+              return res.end('File not found in .av payload');
+            }
+            const badge = '<span style="display:inline-block;padding:2px 8px;border-radius:12px;background:#0f5132;color:#d1e7dd;font-size:12px;font-family:sans-serif;margin-left:8px;">&#x1F512; IMMUTABLE</span>';
+            const html = `<!doctype html><html><head><meta charset="utf-8"><title>${reqHost}</title></head><body><h1>${reqHost}${badge}</h1><p>${entries.length} embedded files</p><ul>${entries.map(([k]) => `<li><a href="/${k}"><code>${k}</code></a></li>`).join('')}</ul></body></html>`;
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(html) });
+            return res.end(html);
+          }
+        }
+      }
+
+      if (req.method === 'POST' && url.pathname === '/av/register') {
+        const body = (await readJsonBody(req)) as unknown as HoloArtifact;
+        const decision = await resolver.register(body);
+        return sendJson(req, res, decision.allowed ? 201 : 400, decision);
+      }
+
+      if (req.method === 'POST' && url.pathname === '/av/execute') {
+        const body = await readJsonBody(req);
+        const domain = typeof body.domain === 'string' ? body.domain : defaultDomain;
+        const input = (typeof body.input === 'object' && body.input !== null ? body.input : {}) as Record<string, unknown>;
+        const result = await runtime.execute(domain, input);
+        return sendJson(req, res, 200, result);
+      }
+
+      if (req.method === 'GET' && (url.pathname === '/av/manifest' || (url.pathname === '/' && !config.upstreamUrl))) {
+        const hostHeader = req.headers.host?.split(':')[0];
+        const queryDomain = url.searchParams.get('domain');
+        const targetDomain = queryDomain ?? (hostHeader?.endsWith('.av') ? hostHeader : defaultDomain);
+        const artifact = resolver.resolve(targetDomain);
+        if (!artifact) {
+          return sendJson(req, res, 404, { error: `Unknown .av domain: ${targetDomain}` });
+        }
+        if (url.pathname === '/' && artifact.payload && typeof (artifact.payload as Record<string, unknown>).html === 'string') {
+          if (!artifact.coneVerified) {
+            res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('Cone verification failed.');
+            return;
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end((artifact.payload as Record<string, unknown>).html as string);
+          return;
+        }
+        return sendJson(req, res, 200, {
+          domain: artifact.domain,
+          artifactId: artifact.id,
+          lipschitzBound: artifact.lipschitzBound,
+          coneVerified: artifact.coneVerified,
+          payload: artifact.payload,
+        });
+      }
+
+      // ---- Sovereign mailbox host routes (/avmail/*) ----
+
+      // POST /avmail/auth/nonce?address=<addr> — challenge nonce issuance
+      if (req.method === 'POST' && url.pathname === '/avmail/auth/nonce') {
+        const address = url.searchParams.get('address');
+        if (!address || !address.startsWith('avmail:')) {
+          return sendJson(req, res, 400, { error: 'INVALID_ADDRESS' });
+        }
+        const nonce = mailboxHost.issueNonce(address);
+        return sendJson(req, res, 200, { nonce, address, ttl_ms: 300000 });
+      }
+
+      // POST /avmail/auth/session — session creation after signed challenge
+      if (req.method === 'POST' && url.pathname === '/avmail/auth/session') {
+        const body = await readJsonBody(req);
+        const address = String(body.address ?? '');
+        const signature = String(body.signature ?? '');
+        const nonce = String(body.nonce ?? '');
+        const timestamp = String(body.timestamp ?? '');
+        const publicKey = String(body.publicKey ?? '');
+        const generation = Number(body.generation ?? 1);
+        const valid = verifyAuthChallenge(
+          { nonce, address, timestamp },
+          signature,
+          publicKey,
+          generation,
+        );
+        if (!valid) {
+          return sendJson(req, res, 401, { error: 'INVALID_CHALLENGE' });
+        }
+        const token = mailboxHost.createSession(address);
+        return sendJson(req, res, 200, { token, address, ttl_ms: 86400000 });
+      }
+
+      // GET /avmail/mailbox/{address} — public fetch of signed mailbox contract
+      if (req.method === 'GET' && url.pathname.startsWith('/avmail/mailbox/')) {
+        const address = url.pathname.slice('/avmail/mailbox/'.length);
+        const result = mailboxHost.getContract(address);
+        if (!result.found) {
+          return sendJson(req, res, 404, { error: result.error ?? 'MAILBOX_NOT_FOUND' });
+        }
+        return sendJson(req, res, 200, result.contract);
+      }
+
+      // PUT /avmail/mailbox/{address} — publish/update signed mailbox contract
+      if (req.method === 'PUT' && url.pathname.startsWith('/avmail/mailbox/')) {
+        const address = url.pathname.slice('/avmail/mailbox/'.length);
+        const token = extractToken(req.headers);
+        const body = await readJsonBody(req);
+        const result = mailboxHost.putContract(address, body, token ?? undefined);
+        return sendJson(req, res, result.status, result.body ?? { error: result.error });
+      }
+
+      // ---- Sovereign message & receipt routes (/avmail/relay, /avmail/message/{id}, /avmail/receipt) ----
+
+      // POST /avmail/relay — sender submits signed envelope; server verifies + stores + issues delivery receipt
+      if (req.method === 'POST' && url.pathname === '/avmail/relay') {
+        const traceId = traceIdFromReq(req);
+        const relaySpan = generateSpanId();
+        log('info', 'mail.relay.start', { traceId, spanId: relaySpan, route: '/avmail/relay', status: 0 });
+        const forwarded = process.env.TRUSTED_PROXY === '1'
+          ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim()
+          : '';
+        const clientIp = forwarded || (req.socket.remoteAddress ?? 'unknown');
+        const limit = mailIpLimiter.consume(clientIp);
+        if (!limit.allowed) {
+          mailMetrics.rateLimited += 1;
+          mailRateLimitedTotal.inc({ ip: clientIp }, 1);
+          appendAuditLog(config.dataDir, { action: 'rate_limit_block', ip: clientIp, status: 429, reason: 'rate_limited' });
+          res.setHeader('Retry-After', String(Math.ceil(limit.retryAfterMs / 1000)));
+          log('warn', 'mail.relay.rate_limited', { traceId, spanId: relaySpan, route: '/avmail/relay', status: 429 });
+          return sendJson(req, res, 429, { error: 'rate_limited', retryAfterMs: limit.retryAfterMs });
+        }
+        const body = await readJsonBody(req);
+        const envelope = validateMailEnvelope(body);
+
+        // Recipient mailbox contract must exist and verify.
+        const recipient = envelope.to[0];
+        const contractResult = mailboxHost.getContract(recipient);
+        if (!contractResult.found || !contractResult.contract) {
+          return sendJson(req, res, 404, { error: 'RECIPIENT_NOT_FOUND' });
+        }
+        if (!verifyMailboxContract(contractResult.contract)) {
+          return sendJson(req, res, 403, { error: 'RECIPIENT_CONTRACT_INVALID' });
+        }
+
+        // Sender signature must verify against envelope.from key.
+        if (!verifyMailEnvelope(envelope, envelope.from)) {
+          return sendJson(req, res, 403, { error: 'SENDER_SIGNATURE_INVALID' });
+        }
+
+        // Local mailbox policy check at relay time (E5).
+        // The recipient decides who can reach them — no global reputation, no backscatter.
+        const policy = getPolicy(contractResult.contract);
+        const decision = decidePolicy(
+          policy,
+          envelope.from,
+          false,   // allowlist: no allowlist field on contract yet; sender not listed
+          false,   // stamp: no stamp carried in E3 envelope
+          false,   // request: no approved introduction yet
+        );
+        if (!decision.allowed) {
+          return sendJson(req, res, 403, { error: 'POLICY_REJECTED', detail: `accept=${policy.accept}` });
+        }
+
+        // Content-addressed message id = sha256(canonical unsigned envelope).
+        const id = messageId(envelope as unknown as Record<string, unknown>);
+        const messagesDir = join(config.dataDir, 'mail', 'messages');
+        mkdirSync(messagesDir, { recursive: true });
+        const messagePath = join(messagesDir, `${id}.av`);
+
+        // Idempotent dedup: duplicate id → return existing delivery receipt, do not re-store.
+        const deliveryReceiptPath = join(config.dataDir, 'mail', 'receipts', id, 'delivery.av');
+        if (existsSync(messagePath)) {
+          const existing = readFileSync(deliveryReceiptPath, 'utf8');
+          mailDeliveryTotal.inc({ outcome: 'duplicate' }, 1);
+          log('info', 'mail.relay.duplicate', { traceId, spanId: relaySpan, route: '/avmail/relay', status: 200, message_id: id });
+          return sendJson(req, res, 200, { status: 'duplicate', message: id, receipt: JSON.parse(existing) });
+        }
+
+        // Store ciphertext (encrypted body handled client-side E4; we store verbatim).
+        try {
+          writeFileSync(messagePath, JSON.stringify(envelope, null, 2), 'utf8');
+        } catch (err) {
+          return sendJson(req, res, 500, { error: 'STORAGE_FAILED', detail: err instanceof Error ? err.message : String(err) });
+        }
+
+        // Issue server delivery receipt signed by node key.
+        const deliveryReceipt = signDeliveryReceipt(
+          {
+            av: 'av/mail-delivery-receipt/v1',
+            message: id,
+            recipient,
+            received_at: new Date().toISOString(),
+            sig: { alg: 'ed25519', key: nodeKey, value: '' },
+          },
+          nodePrivateKey,
+        );
+        mkdirSync(join(config.dataDir, 'mail', 'receipts', id), { recursive: true });
+        writeFileSync(deliveryReceiptPath, JSON.stringify(deliveryReceipt, null, 2), 'utf8');
+
+        mailDeliveryTotal.inc({ outcome: 'delivered' }, 1);
+        log('info', 'mail.relay.delivered', {
+          traceId,
+          spanId: relaySpan,
+          route: '/avmail/relay',
+          status: 200,
+          message_id: id,
+          recipient,
+        });
+
+        return sendJson(req, res, 200, { status: 'delivered', message: id, receipt: deliveryReceipt });
+      }
+
+      // GET /avmail/message/{id} — public fetch of stored envelope (ciphertext) by content id
+      if (req.method === 'GET' && url.pathname.startsWith('/avmail/message/')) {
+        const id = url.pathname.slice('/avmail/message/'.length);
+        const messagePath = join(config.dataDir, 'mail', 'messages', `${id}.av`);
+        if (!existsSync(messagePath)) {
+          return sendJson(req, res, 404, { error: 'MESSAGE_NOT_FOUND' });
+        }
+        const envelope = JSON.parse(readFileSync(messagePath, 'utf8'));
+        return sendJson(req, res, 200, envelope);
+      }
+
+      // POST /avmail/receipt — recipient submits signed recipient receipt
+      if (req.method === 'POST' && url.pathname === '/avmail/receipt') {
+        const body = await readJsonBody(req);
+        const receipt = validateMailReceipt(body);
+
+        // Recipient receipt must be signed by a valid key (recipient's owner key).
+        if (!verifyRecipientReceipt(receipt)) {
+          return sendJson(req, res, 403, { error: 'RECIPIENT_RECEIPT_SIGNATURE_INVALID' });
+        }
+
+        // Message must exist.
+        const messagePath = join(config.dataDir, 'mail', 'messages', `${receipt.message}.av`);
+        if (!existsSync(messagePath)) {
+          return sendJson(req, res, 404, { error: 'MESSAGE_NOT_FOUND' });
+        }
+
+        const recipientReceiptPath = join(
+          config.dataDir,
+          'mail',
+          'receipts',
+          receipt.message,
+          'recipient.av',
+        );
+        try {
+          mkdirSync(join(config.dataDir, 'mail', 'receipts', receipt.message), { recursive: true });
+          writeFileSync(recipientReceiptPath, JSON.stringify(receipt, null, 2), 'utf8');
+        } catch (err) {
+          return sendJson(req, res, 500, { error: 'STORAGE_FAILED', detail: err instanceof Error ? err.message : String(err) });
+        }
+
+        return sendJson(req, res, 200, { status: 'received', message: receipt.message, receipt });
+      }
+
+      if (config.upstreamUrl) {
+        const upstream = new URL(config.upstreamUrl);
+        const proxyReq = httpRequest(
+          {
+            hostname: upstream.hostname,
+            port: upstream.port || 80,
+            path: req.url ?? '/',
+            method: req.method,
+            headers: {
+              ...req.headers,
+              host: upstream.host,
+              'x-forwarded-host': req.headers.host ?? defaultDomain,
+              'x-sovereign-domain': defaultDomain,
+            },
+          },
+          (proxyRes) => {
+            res.writeHead(proxyRes.statusCode ?? 502, proxyRes.headers);
+            proxyRes.pipe(res);
+          },
+        );
+        proxyReq.on('error', (err) => {
+          sendJson(req, res, 502, { error: `Upstream unreachable (${config.upstreamUrl}): ${err.message}` });
+        });
+        req.pipe(proxyReq);
+        return;
+      }
+
+      return sendJson(req, res, 404, { error: 'Not Found' });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return sendJson(req, res, 500, { error: message });
+    }
+  };
+
+  let server: Server;
+  if (config.tls) {
+    const creds = await anchor.issueCert(defaultDomain);
+    // requestCert: true without rejectUnauthorized lets clients connect without
+    // a cert (public routes stay reachable); sensitive routes enforce presence
+    // and validity via verifyClientCert() below (defense in depth); public
+    // routes (/health, /ui, /attestations) remain reachable without a cert.
+    server = createHttpsServer({
+      key: creds.key,
+      cert: creds.cert,
+      ca: creds.ca,
+      requestCert: true,
+      rejectUnauthorized: false,
+    }, requestHandler);
+  } else {
+    server = createHttpServer(requestHandler);
+  }
+
+  return {
+    server,
+    dag,
+    resolver,
+    runtime,
+    anchor,
+    close: () =>
+      new Promise((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      }),
+  };
+}
