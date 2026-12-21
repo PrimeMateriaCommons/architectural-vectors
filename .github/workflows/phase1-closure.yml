@@ -1,0 +1,149 @@
+# .github/workflows/phase1-closure.yml
+# Closes ADR-DOCKER-0001 Phase 1: the five daemon-dependent checks.
+# Fork of release.yml (per-arch matrix -> imagetools -> docker run) targeting
+# docker-bake.hcl rust-av/node-av instead of the lexlean image.
+#
+# Runs only on workflow_dispatch: tag is phase1-check-<sha>, nothing is
+# published as a release. Delete the images via package settings after.
+#
+# Two open caveats (recorded, not worked around):
+#   * x86-64-v3 SIGILL floor: a modern GH runner has AVX-512, so a native
+#     "boots without SIGILL" passes trivially. Check 4a (static: no zmm/k-mask
+#     mnemonics) + Check 4b (qemu Haswell CPU model) together falsify the
+#     AVX-512 requirement; static alone rests on compile flags.
+#   * distroless glibc under qemu: if qemu-x86_64 can't resolve the dynamic
+#     loader, re-run Check 4b with -L <distroless-glibc-rootfs> or
+#     QEMU_CPU=Haswell docker run --platform linux/amd64.
+
+name: phase1-closure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  REPO: ${{ github.repository }}
+  TAG: phase1-check-${{ github.sha }}
+
+jobs:
+  build-per-arch:
+    # Runs at repo root: docker-bake.hcl and the build contexts resolve here.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push rust-av + node-av (${{ matrix.arch }})
+        run: |
+          docker buildx bake --push \
+            --set=rust-av.platform=linux/${{ matrix.arch }} \
+            --set=rust-av.tags=${REGISTRY}/${REPO}/prime-server:${TAG}-${{ matrix.arch }} \
+            --set=node-av.platform=linux/${{ matrix.arch }} \
+            --set=node-av.tags=${REGISTRY}/${REPO}/prime-server-node:${TAG}-${{ matrix.arch }}
+
+      - name: Smoke — Rust gateway (${{ matrix.arch }}, native)
+        run: |
+          docker run --rm -d --name gw -e PRIME_GATEWAY_ONLY=1 -p 8080:8080 \
+            ${REGISTRY}/${REPO}/prime-server:${TAG}-${{ matrix.arch }}
+          sleep 3
+          curl -fsS http://localhost:8080/health
+          curl -fsS http://localhost:8080/metrics > /dev/null
+          docker logs gw | grep -q "Gateway-only mode"
+          docker rm -f gw
+
+      - name: Smoke — Node mail image (${{ matrix.arch }}, native)
+        run: |
+          docker run --rm -d --name mail -e PRIME_TLS=false -p 8443:8443 \
+            ${REGISTRY}/${REPO}/prime-server-node:${TAG}-${{ matrix.arch }}
+          sleep 5
+          docker logs mail 2>&1 | tee /tmp/node.log
+          grep -qiE "listening|boot|ready|regist" /tmp/node.log
+          docker rm -f mail
+
+  join-and-verify:
+    needs: build-per-arch
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Join per-arch manifests (rust-av + node-av)
+        run: |
+          for img in prime-server prime-server-node; do
+            docker buildx imagetools create -t ${REGISTRY}/${REPO}/${img}:${TAG} \
+              ${REGISTRY}/${REPO}/${img}:${TAG}-amd64 ${REGISTRY}/${REPO}/${img}:${TAG}-arm64
+          done
+
+      - name: Check 2 — multi-arch index present on both images
+        run: |
+          for img in prime-server prime-server-node; do
+            echo "=== $img platforms ==="
+            docker buildx imagetools inspect ${REGISTRY}/${REPO}/${img}:${TAG} \
+              --format '{{json .Manifest}}' | jq -e '
+                [.manifests[].platform | "\(.os)/\(.architecture)"] | sort
+                | (index("linux/amd64") != null) and (index("linux/arm64") != null)'
+          done
+
+      - name: Check 3 — SBOM + provenance attached
+        run: |
+          for img in prime-server prime-server-node; do
+            docker buildx imagetools inspect ${REGISTRY}/${REPO}/${img}:${TAG} \
+              --format '{{json .SBOM}}' | jq -e '. != null' > /dev/null
+            docker buildx imagetools inspect ${REGISTRY}/${REPO}/${img}:${TAG} \
+              --format '{{json .Provenance}}' | jq -e '. != null' > /dev/null
+            echo "$img: SBOM + provenance present"
+          done
+
+      - name: Check 4a — static no-AVX-512 check (binary must not contain zmm/k-mask)
+        run: |
+          # Binary path inside image: ENTRYPOINT is /usr/local/bin/prime-server
+          # (set in Dockerfile). Confirm with `docker image inspect ... --format
+          # '{{.Config.Entrypoint}}'` if this ever changes.
+          docker create --name ext ${REGISTRY}/${REPO}/prime-server:${TAG}-amd64
+          docker cp ext:/usr/local/bin/prime-server ./prime-server-bin
+          docker rm ext && chmod +x ./prime-server-bin
+          if objdump -d ./prime-server-bin | grep -qE '\bzmm[0-9]+\b|%k[0-7]\b'; then
+            echo "AVX-512 mnemonics present — binary not v3-clean" >&2
+            exit 1
+          fi
+          echo "no AVX-512 mnemonics — static v3 check passed"
+
+      - name: Check 4b — qemu Haswell runtime (x86-64-v3 CPU model)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-user-static
+          # distroless glibc (bookworm 2.36): if qemu can't resolve the dynamic
+          # loader, re-run with -L <distroless-glibc-rootfs>, e.g.
+          #   qemu-x86_64 -cpu Haswell -L /rootfs ./prime-server-bin --gateway-only
+          qemu-x86_64 -cpu Haswell ./prime-server-bin --gateway-only &
+          QEMU_PID=$!
+          sleep 5
+          curl -fsS --max-time 10 http://localhost:8080/health || {
+            echo "qemu Haswell boot failed — add -L distroless-glibc-rootfs or use QEMU_CPU=Haswell docker run" >&2
+            kill $QEMU_PID 2>/dev/null || true
+            exit 1
+          }
+          kill $QEMU_PID 2>/dev/null || true
+          echo "qemu Haswell boot ok — v3 floor verified"

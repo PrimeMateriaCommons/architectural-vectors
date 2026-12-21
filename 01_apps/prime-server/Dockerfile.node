@@ -1,0 +1,44 @@
+# Dockerfile for prime-server Node mail server (Phase 1 — two-image split)
+# Build context: 01_apps/prime-server
+# Base: gcr.io/distroless/nodejs24-debian12:nonroot (Node + glibc, shell-less)
+# Runs: node --experimental-strip-types src/main.ts (the committed TypeScript sources;
+# dist/*.js still carry .ts import specifiers, so plain "node dist/main.js" fails)
+# dist/ui/ is required: src/main.ts reads dist/ui/index.html at runtime
+# ADR-DOCKER-0001 §1: two-image split — cc for Rust, nodejs24 for Node services.
+# Shell-less distroless: audit.sh and startup scripts run outside the container.
+
+FROM gcr.io/distroless/nodejs24-debian12:nonroot
+
+WORKDIR /app
+
+# src/ holds the .ts entrypoints (main.ts, server.ts, mail/, trust/, runtime/, dns/).
+# dist/ui/ holds the static UI asset read by src/main.ts at runtime.
+COPY src/ src/
+COPY dist/ dist/
+COPY package.json ./
+
+ENV PRIME_HOST=0.0.0.0 \
+    PRIME_PORT=8443 \
+    PRIME_DNS_PORT=5354 \
+    PRIME_TLS=true \
+    PRIME_DOMAIN=prime-materia.av \
+    PRIME_DATA_DIR=/app/data \
+    NODE_ENV=production
+
+EXPOSE 8443 5354
+
+# distroless/nodejs ships the node binary; run as nonroot (uid 65532).
+# --experimental-strip-types is required because sources carry .ts specifiers.
+ENTRYPOINT ["node", "--experimental-strip-types", "src/main.ts"]
+CMD []
+
+# Health check without curl (shell-less distroless): a Node one-liner hits /health.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD node -e "const http=require('node:http');http.get({host:'127.0.0.1',port:process.env.PRIME_PORT||8443,path:'/health',timeout:5000},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+
+# Metadata
+LABEL org.opencontainers.image.title="Architectural Vectors — prime-server (Node mail)" \
+      org.opencontainers.image.description="Sovereign .av mail/DNS/gateway Node server" \
+      org.opencontainers.image.vendor="Architectural Vectors Contributors" \
+      org.opencontainers.image.licenses="Apache-2.0 OR MIT" \
+      org.opencontainers.image.source="https://github.com/architectural-vectors/archi-vectors"
