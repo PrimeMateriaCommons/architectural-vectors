@@ -50,7 +50,10 @@ ENV RUST_LOG=info \
     # Gateway-only mode: cc image boots the Rust axum gateway without spawning
     # the Node mail server (which lives in the separate node image; two-image
     # production topology per ADR-DOCKER-0001).
-    PRIME_GATEWAY_ONLY=1
+    PRIME_GATEWAY_ONLY=1 \
+    # ADR-DOCKER-0002 rollback: set to 1 to disable vector dispatch and fall
+    # back to the scalar reference path at startup.
+    PRIME_VECTOR_FORCE_SCALAR=0
 
 EXPOSE 8080 9090
 
