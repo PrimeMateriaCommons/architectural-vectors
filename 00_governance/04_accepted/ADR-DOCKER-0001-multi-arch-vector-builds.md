@@ -1,3 +1,20 @@
+# ADR-DOCKER-0001: Multi-Arch & Vector-Tiered Docker Build Pipeline
+
+- **Status:** Proposed
+- **Series:** DOCKER-0001 (Phase 1 — Multi-Stage Multi-Arch Build Pipeline)
+- **Source:** [Architectural Vectors and Docker.txt](file:///run/media/multiplic/AGI/archi-vectors/00_governance/02_proposals/Architectural%20Vectors%20and%20Docker.txt)
+
+## Decision
+
+Remove any `-march=native` flags from production Dockerfiles and use Docker BuildKit (`BUILDPLATFORM` / `TARGETPLATFORM`) with `docker buildx bake` to emit OCI multi-arch manifests (`linux/amd64`, `linux/arm64`) on `gcr.io/distroless/cc-debian12:nonroot` (Rust, glibc) and `gcr.io/distroless/nodejs24-debian12:nonroot` (Node). Shell-less distroless means `audit.sh` and startup scripts run outside the container.
+
+## Completion Criteria
+
+- Zero `-march=native` flags in production `Dockerfile`s; `x86-64-v3` and `aarch64` images boot without `SIGILL`.
+- `docker buildx bake` attaches `--attest type=sbom` (SPDX) and `--attest type=provenance` to every pushed manifest.
+- Non-root runtime user (`nonroot`) enforced.
+- **Rollback:** Revert to previous tagged image.
+
 ## Implementation notes (closure items for Phase 1)
 
 - **Binary naming:** The cc image runs the `prime-server` binary (`01_apps/prime-server`, its own Cargo workspace, `[[bin]] name = "prime-server"`). This is distinct from `av` (av-cli, `02_crates/av-cli`), which is a contract-lifecycle CLI and is **not** the gateway. The Dockerfile entrypoint is `/usr/local/bin/prime-server`; docker-compose `command: ["prime-server"]` matches.
