@@ -63,11 +63,18 @@ jobs:
           set -euo pipefail
           PRIME_GATEWAY_ONLY=1 ./target/release/prime-server > /tmp/prime.log 2>&1 &
           SERVER_PID=$!
-          sleep 2
+          # Give the gateway up to 10s to bind :8080 and answer /health.
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 2 http://localhost:8080/health > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
           # Health endpoint should answer (gateway booted, probe did not crash).
           curl -fsS --max-time 5 http://localhost:8080/health > /dev/null || {
             echo "prime-server did not answer /health — probe crashed" >&2
+            echo "--- /tmp/prime.log ---" >&2
+            cat /tmp/prime.log >&2 || true
             kill $SERVER_PID 2>/dev/null || true
+            wait $SERVER_PID 2>/dev/null || true
             exit 1
           }
           kill $SERVER_PID 2>/dev/null || true
@@ -91,10 +98,16 @@ jobs:
           set -euo pipefail
           PRIME_GATEWAY_ONLY=1 PRIME_VECTOR_FORCE_SCALAR=1 ./target/release/prime-server > /tmp/prime-scalar.log 2>&1 &
           SERVER_PID=$!
-          sleep 2
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 2 http://localhost:8080/health > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
           curl -fsS --max-time 5 http://localhost:8080/health > /dev/null || {
             echo "prime-server did not answer /health with scalar flag" >&2
+            echo "--- /tmp/prime-scalar.log ---" >&2
+            cat /tmp/prime-scalar.log >&2 || true
             kill $SERVER_PID 2>/dev/null || true
+            wait $SERVER_PID 2>/dev/null || true
             exit 1
           }
           kill $SERVER_PID 2>/dev/null || true
