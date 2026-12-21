@@ -46,8 +46,7 @@ RUN cargo build --release --locked --bin prime-server
 # __builtin_cpu_supports / getauxval ISA detection (AVX2/AVX-512/SVE).
 # Shell-less distroless: no bash, no curl — audit.sh and startup scripts
 # run outside the container (ADR-DOCKER-0000 §7, ADR-DOCKER-0001).
-ARG BASE_IMAGE=gcr.io/distroless/cc-debian12:nonroot
-FROM ${BASE_IMAGE}
+FROM gcr.io/distroless/cc-debian12:nonroot
 
 # Copy the prime-server gateway binary from the builder
 COPY --from=builder /app/prime-server/target/release/prime-server /usr/local/bin/prime-server
