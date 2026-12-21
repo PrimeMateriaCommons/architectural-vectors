@@ -1,0 +1,36 @@
+[package]
+name = "prime-server"
+version = "0.1.0"
+edition = "2021"
+description = "Prime Server - HTTP/gRPC gateway for Architectural Vectors"
+license = "Ξ-License"
+repository = "https://github.com/architectural-vectors/archi-vectors"
+authors = ["Architectural Vectors Contributors <contributors@architectural-vectors.org>"]
+categories = ["web-programming", "network-programming"]
+keywords = ["server", "grpc", "http", "verification"]
+
+[[bin]]
+name = "prime-server"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.7", features = ["ws", "json", "multipart"] }
+tokio = { version = "1.42", features = ["full"] }
+tower = { version = "0.4", features = ["timeout", "limit", "buffer", "retry"] }
+hyper = { version = "1.2", features = ["full"] }
+serde = { version = "1.0.214", features = ["derive"] }
+serde_json = { version = "1.0" }
+tracing = { version = "0.1.41" }
+tracing-subscriber = { version = "0.3.18", features = ["env-filter", "fmt", "json"] }
+anyhow = { version = "1.0.86" }
+thiserror = { version = "1.0.61" }
+clap = { version = "4.5", features = ["derive", "env"] }
+
+[dev-dependencies]
+reqwest = { version = "0.12.12", features = ["json", "rustls-tls"] }
+
+[features]
+default = []
+tls = []
+
+[workspace]
