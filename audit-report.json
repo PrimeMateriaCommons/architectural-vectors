@@ -1,10 +1,10 @@
 {
   "overall": "fail",
   "total": 28,
-  "passed": 26,
-  "failed": 2,
-  "fail_name": "signing",
-  "fail_stderr": "VALIDATOR_CRASH: Traceback (most recent call last):",
+  "passed": 25,
+  "failed": 3,
+  "fail_name": "av-sdk-cargo-test",
+  "fail_stderr": "error: failed to load manifest for workspace member `/run/media/multiplic/AGI/archi-vectors/02_crates/prime-server`",
   "skips": [],
   "audit_sha256": "sha256:915c3aa94b526cc9792c0fab18458715052846aaeb88527151bd0d6cd49e6afb",
   "manifest_hash": "sha256:30970393543f8dea5d448fe91e882a6e6e85b6885393fd5971e11e48b100aa58",
@@ -146,8 +146,8 @@
     },
     {
       "name": "av-sdk-cargo-test",
-      "exit": 0,
-      "status": "pass"
+      "exit": 101,
+      "status": "fail"
     }
   ]
 }

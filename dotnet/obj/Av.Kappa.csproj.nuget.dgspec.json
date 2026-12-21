@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "restore": {
+    "/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/Av.Kappa.csproj": {}
+  },
+  "projects": {
+    "/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/Av.Kappa.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/Av.Kappa.csproj",
+        "projectName": "Av.Kappa",
+        "projectPath": "/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/Av.Kappa.csproj",
+        "packagesPath": "/home/multiplic/.nuget/packages/",
+        "outputPath": "/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/multiplic/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Microsoft.DotNet.ILCompiler": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.23, )",
+              "autoReferenced": true
+            },
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.23, )",
+              "autoReferenced": true
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "runtime.linux-x64.Microsoft.DotNet.ILCompiler",
+              "version": "[9.0.23, 9.0.23]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/home/multiplic/.dotnet/sdk/9.0.321/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

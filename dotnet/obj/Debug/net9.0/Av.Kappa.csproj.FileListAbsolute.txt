@@ -1,0 +1,15 @@
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/bin/Debug/net9.0/Av.Kappa.deps.json
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/bin/Debug/net9.0/Av.Kappa.dll
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/bin/Debug/net9.0/Av.Kappa.pdb
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.GeneratedMSBuildEditorConfig.editorconfig
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.AssemblyInfoInputs.cache
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.AssemblyInfo.cs
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.csproj.CoreCompileInputs.cache
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.sourcelink.json
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.dll
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/refint/Av.Kappa.dll
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.pdb
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/ref/Av.Kappa.dll
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/bin/Debug/net9.0/Av.Kappa
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/bin/Debug/net9.0/Av.Kappa.runtimeconfig.json
+/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/obj/Debug/net9.0/Av.Kappa.genruntimeconfig.cache

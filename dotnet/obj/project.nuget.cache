@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "xART6++vN00=",
+  "success": true,
+  "projectFilePath": "/run/media/multiplic/AGI/archi-vectors/01_apps/.av/dotnet/Av.Kappa.csproj",
+  "expectedPackageFiles": [
+    "/home/multiplic/.nuget/packages/microsoft.dotnet.ilcompiler/9.0.23/microsoft.dotnet.ilcompiler.9.0.23.nupkg.sha512",
+    "/home/multiplic/.nuget/packages/microsoft.net.illink.tasks/9.0.23/microsoft.net.illink.tasks.9.0.23.nupkg.sha512",
+    "/home/multiplic/.nuget/packages/runtime.linux-x64.microsoft.dotnet.ilcompiler/9.0.23/runtime.linux-x64.microsoft.dotnet.ilcompiler.9.0.23.nupkg.sha512"
+  ],
+  "logs": []
+}
