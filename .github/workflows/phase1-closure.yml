@@ -141,7 +141,7 @@ jobs:
           # distroless glibc (bookworm 2.36): if qemu can't resolve the dynamic
           # loader, re-run with -L <distroless-glibc-rootfs>, e.g.
           #   qemu-x86_64 -cpu Haswell -L /rootfs ./prime-server-bin --gateway-only
-          PRIME_GATEWAY_ONLY=true qemu-x86_64 -cpu Haswell ./prime-server-bin &
+          PRIME_GATEWAY_ONLY=true qemu-x86_64-static -cpu Haswell ./prime-server-bin &
           QEMU_PID=$!
           sleep 5
           curl -fsS --max-time 10 http://localhost:8080/health || {
