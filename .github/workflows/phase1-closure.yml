@@ -70,11 +70,15 @@ jobs:
 
       - name: Smoke — Node mail image (${{ matrix.arch }}, native)
         run: |
-          docker run --rm -d --name mail -e PRIME_TLS=false -p 8443:8443 \
-            ${REGISTRY}/${REPO}/prime-server-node:${TAG}-${{ matrix.arch }}
+          docker run -d --name mail -e PRIME_TLS=false -p 8443:8443 \
+            ${REGISTRY}/${REPO}/prime-server-node:${TAG}-${{ matrix.arch }} || {
+            echo "container failed to start" >&2; exit 1
+          }
           sleep 5
-          docker logs mail 2>&1 | tee /tmp/node.log
-          grep -qiE "listening|boot|ready|regist" /tmp/node.log
+          docker logs mail 2>&1 | tee /tmp/node.log || true
+          grep -qiE "listening|boot|ready|regist" /tmp/node.log || {
+            echo "Node mail log:" >&2; cat /tmp/node.log >&2; exit 1
+          }
           docker rm -f mail
 
   join-and-verify:
