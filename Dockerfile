@@ -4,7 +4,7 @@
 # Run (node-av, mail server):  docker run --rm architectural-vectors-node
 
 # ── Stage 1: Builder ──────────────────────────────────────────────────────
-FROM rust:1.88-bookworm AS builder
+FROM rust:1.89-bookworm AS builder
 
 ARG TARGETPLATFORM
 ARG BUILDPLATFORM
