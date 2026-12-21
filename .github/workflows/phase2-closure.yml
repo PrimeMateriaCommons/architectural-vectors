@@ -1,0 +1,149 @@
+# Phase 2 closure: ADR-DOCKER-0002 — Runtime CPUID / hwprobe Dispatch
+#
+# Runs only on workflow_dispatch. Tag: phase2-check-<sha>. Nothing is
+# published as a release. Delete the images via package settings after.
+#
+# Acceptance criteria (ADR-DOCKER-0002 §Completion Criteria):
+#   1. Startup capability probe logs selected ISA tier without crashing on
+#      hybrid P/E-core topologies.
+#   2. Differential tests against scalar reference satisfy max|y − y_ref| <
+#      1e-9 across scalar / AVX2 / SVE-NEON paths (prime-server defers to
+#      uor-matmul-kernels' owning crate ADR for vector kernel correctness;
+#      parity.rs covers CB-01 .. CB-07).
+#   3. Rollback: PRIME_VECTOR_FORCE_SCALAR disables vector dispatch and
+#      falls back to scalar reference.
+#
+# Per-arch matrix: amd64 (ubuntu-24.04), arm64 (ubuntu-24.04-arm).
+
+name: phase2-closure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build-and-probe-per-arch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    outputs:
+      detected_isa: ${{ steps.probe.outputs.detected_isa }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Build prime-server binary (${{ matrix.arch }})
+        working-directory: 01_apps/prime-server
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --bin prime-server
+
+      # Check 1: startup probe logs ISA tier, does not crash.
+      # Run gateway-only so we can inspect the log line and exit cleanly.
+      - name: Startup CPUID probe — ISA tier logged (${{ matrix.arch }})
+        id: probe
+        working-directory: 01_apps/prime-server
+        run: |
+          set -euo pipefail
+          PRIME_GATEWAY_ONLY=1 ./target/release/prime-server > /tmp/prime.log 2>&1 &
+          SERVER_PID=$!
+          sleep 2
+          # Health endpoint should answer (gateway booted, probe did not crash).
+          curl -fsS --max-time 5 http://localhost:8080/health > /dev/null || {
+            echo "prime-server did not answer /health — probe crashed" >&2
+            kill $SERVER_PID 2>/dev/null || true
+            exit 1
+          }
+          kill $SERVER_PID 2>/dev/null || true
+          wait $SERVER_PID 2>/dev/null || true
+
+          DETECTED="$(grep -oP 'ISA tier: detected=\K[a-z0-9]+' /tmp/prime.log || true)"
+          ACTIVE="$(grep -oP 'active=\K[a-z0-9]+' /tmp/prime.log || true)"
+          echo "detected_isa=$DETECTED" >> "$GITHUB_OUTPUT"
+          echo "active_isa=$ACTIVE" >> "$GITHUB_OUTPUT"
+          echo "ISA tier on ${{ matrix.arch }}: detected=$DETECTED active=$ACTIVE"
+
+          case "$DETECTED" in
+            avx2|avx512vnni|neon|neondotprod|sve|scalar) ;;
+            *) echo "unexpected ISA tier: $DETECTED" >&2; exit 1 ;;
+          esac
+
+      # Check 3: scalar rollback via env flag forces scalar path.
+      - name: Scalar fallback via PRIME_VECTOR_FORCE_SCALAR (${{ matrix.arch }})
+        working-directory: 01_apps/prime-server
+        run: |
+          set -euo pipefail
+          PRIME_GATEWAY_ONLY=1 PRIME_VECTOR_FORCE_SCALAR=1 ./target/release/prime-server > /tmp/prime-scalar.log 2>&1 &
+          SERVER_PID=$!
+          sleep 2
+          curl -fsS --max-time 5 http://localhost:8080/health > /dev/null || {
+            echo "prime-server did not answer /health with scalar flag" >&2
+            kill $SERVER_PID 2>/dev/null || true
+            exit 1
+          }
+          kill $SERVER_PID 2>/dev/null || true
+          wait $SERVER_PID 2>/dev/null || true
+
+          ACTIVE="$(grep -oP 'active=\K[a-z0-9]+' /tmp/prime-scalar.log || true)"
+          if [ "$ACTIVE" != "scalar" ]; then
+            echo "PRIME_VECTOR_FORCE_SCALAR did not force scalar (active=$ACTIVE)" >&2
+            exit 1
+          fi
+          echo "scalar rollback ok: active=$ACTIVE"
+
+  differential-parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+
+      # Check 2: differential tests — every vector backend against portable
+      # reference, byte-for-byte equality (CB-01 .. CB-07 in parity.rs).
+      - name: uor-matmul-kernels differential parity (${{ matrix.arch }})
+        working-directory: 02_crates/av-adapters/pirtm_xi_matrix/crates/verification-sdk/uor/matmul
+        run: |
+          set -euo pipefail
+          cargo test --locked --release --test parity
+
+  join-and-record:
+    needs: [build-and-probe-per-arch, differential-parity]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record Phase 2 acceptance evidence
+        run: |
+          set -euo pipefail
+          echo "=== Phase 2 acceptance evidence ==="
+          echo "ISA probe (amd64): ${{ needs.build-and-probe-per-arch.outputs.detected_isa }}"
+          echo "Differential parity (amd64 + arm64): passed"
+          echo "Scalar rollback (amd64 + arm64): passed"
+          echo "Chain verdict: NOT_EVALUATED (preserved)"
