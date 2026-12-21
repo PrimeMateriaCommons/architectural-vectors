@@ -1,1 +1,56 @@
-{"schema": "av/typewriter/v1", "contract_id": "prime-attribution", "phase": "S5", "status": "contract-only", "date": "2026-12-12", "preserved_verdict": "NOT_EVALUATED", "description": "Prime attribution and cone check: tensor headers, telemetry, folder aggregate, cone-check CI.", "fields": {"tensor_header": {"type": "string", "definition": "tensor_header"}, "telemetry_hook": {"type": "string", "definition": "telemetry_hook"}, "aggregate_script": {"type": "string", "definition": "aggregate_script"}, "cone_check": {"type": "string", "definition": "cone_check"}}, "acceptance_criteria": ["tensor_header rendered and verified", "telemetry_hook rendered and verified", "aggregate_script rendered and verified", "cone_check rendered and verified"], "outputs": {"tensor_header": {"path": "docs/ci-audit/prime-attribution-tensor_header.md", "template": "README.md.tpl"}, "telemetry_hook": {"path": "docs/ci-audit/prime-attribution-telemetry_hook.md", "template": "README.md.tpl"}, "aggregate_script": {"path": "docs/ci-audit/prime-attribution-aggregate_script.md", "template": "README.md.tpl"}, "cone_check": {"path": "docs/ci-audit/prime-attribution-cone_check.md", "template": "README.md.tpl"}, "docs": {"path": "docs/ci-audit/prime-attribution-docs.md", "template": "README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "prime-attribution",
+  "phase": "S5",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Prime attribution and cone check: tensor headers, telemetry, folder aggregate, cone-check CI.",
+  "fields": {
+    "tensor_header": {
+      "type": "string",
+      "definition": "tensor_header"
+    },
+    "telemetry_hook": {
+      "type": "string",
+      "definition": "telemetry_hook"
+    },
+    "aggregate_script": {
+      "type": "string",
+      "definition": "aggregate_script"
+    },
+    "cone_check": {
+      "type": "string",
+      "definition": "cone_check"
+    }
+  },
+  "acceptance_criteria": [
+    "tensor_header rendered and verified",
+    "telemetry_hook rendered and verified",
+    "aggregate_script rendered and verified",
+    "cone_check rendered and verified"
+  ],
+  "outputs": {
+    "tensor_header": {
+      "path": "docs/ci-audit/prime-attribution-tensor_header.md",
+      "template": "README.md.tpl"
+    },
+    "telemetry_hook": {
+      "path": "docs/ci-audit/prime-attribution-telemetry_hook.md",
+      "template": "README.md.tpl"
+    },
+    "aggregate_script": {
+      "path": "docs/ci-audit/prime-attribution-aggregate_script.md",
+      "template": "README.md.tpl"
+    },
+    "cone_check": {
+      "path": "docs/ci-audit/prime-attribution-cone_check.md",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/prime-attribution-docs.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

@@ -36,25 +36,83 @@
     "transmission"
   ],
   "fields": {
-    "schema": { "type": "string", "required": true },
-    "contract_id": { "type": "string", "required": true },
-    "class": { "type": "string", "required": true },
-    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
-    "description": { "type": "string", "required": true },
-    "adr": { "type": "string", "required": false },
-    "container_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
-    "container_format": { "type": "enum", "values": ["png"], "required": true },
+    "schema": {
+      "type": "string",
+      "required": true
+    },
+    "contract_id": {
+      "type": "string",
+      "required": true
+    },
+    "class": {
+      "type": "string",
+      "required": true
+    },
+    "preserved_verdict": {
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "PASSED",
+        "FAILED",
+        "PENDING"
+      ],
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "adr": {
+      "type": "string",
+      "required": false
+    },
+    "container_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": true
+    },
+    "container_format": {
+      "type": "enum",
+      "values": [
+        "png"
+      ],
+      "required": true
+    },
     "text_chunks": {
       "type": "array",
       "items": {
         "type": "object",
-        "required_fields": ["chunk_type", "keyword", "text_hash"],
-        "optional_fields": ["language_tag"],
+        "required_fields": [
+          "chunk_type",
+          "keyword",
+          "text_hash"
+        ],
+        "optional_fields": [
+          "language_tag"
+        ],
         "fields": {
-          "chunk_type": { "type": "enum", "values": ["tEXt", "zTXt", "iTXt"], "required": true },
-          "keyword": { "type": "string", "required": true },
-          "text_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
-          "language_tag": { "type": "string", "required": false }
+          "chunk_type": {
+            "type": "enum",
+            "values": [
+              "tEXt",
+              "zTXt",
+              "iTXt"
+            ],
+            "required": true
+          },
+          "keyword": {
+            "type": "string",
+            "required": true
+          },
+          "text_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "required": true
+          },
+          "language_tag": {
+            "type": "string",
+            "required": false
+          }
         }
       },
       "minItems": 0,
@@ -64,45 +122,134 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required_fields": ["chunk_type", "payload_hash", "payload_size", "chunk_index"],
+        "required_fields": [
+          "chunk_type",
+          "payload_hash",
+          "payload_size",
+          "chunk_index"
+        ],
         "fields": {
-          "chunk_type": { "type": "enum", "values": ["avEC", "pwSM"], "required": true },
-          "payload_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
-          "payload_size": { "type": "integer", "minimum": 0, "required": true },
-          "chunk_index": { "type": "integer", "minimum": 0, "required": true }
+          "chunk_type": {
+            "type": "enum",
+            "values": [
+              "avEC",
+              "pwSM"
+            ],
+            "required": true
+          },
+          "payload_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "required": true
+          },
+          "payload_size": {
+            "type": "integer",
+            "minimum": 0,
+            "required": true
+          },
+          "chunk_index": {
+            "type": "integer",
+            "minimum": 0,
+            "required": true
+          }
         }
       },
       "minItems": 0,
       "required": true
     },
-    "source_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "source_kappa": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": true
+    },
     "chain_verdict": {
       "type": "enum",
-      "values": ["NOT_EVALUATED", "EVALUATED", "PROOF_DEFERRED"],
+      "values": [
+        "NOT_EVALUATED",
+        "EVALUATED",
+        "PROOF_DEFERRED"
+      ],
       "required": true
     },
     "cone_state": {
       "type": "enum",
-      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "values": [
+        "closed",
+        "closed_negation",
+        "open_under_budget",
+        "invalid_object",
+        "unattempted",
+        "unreachable"
+      ],
       "required": true
     },
     "parameter": {
       "type": "enum",
-      "values": ["budget", "proof_object", "workflow", "fragment"],
+      "values": [
+        "budget",
+        "proof_object",
+        "workflow",
+        "fragment"
+      ],
       "required_if": "cone_state in ['open_under_budget', 'invalid_object', 'unattempted', 'unreachable']"
     },
-    "predecessor_container_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
-    "relation": { "type": "enum", "values": ["re-encoded", "replacement"], "required": false },
+    "predecessor_container_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": false
+    },
+    "relation": {
+      "type": "enum",
+      "values": [
+        "re-encoded",
+        "replacement"
+      ],
+      "required": false
+    },
     "cone": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "minItems": 0,
       "required": false
     },
-    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": true },
-    "signature": { "type": ["string", "null"], "required": true },
-    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
-    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false }
+    "signature_status": {
+      "type": "enum",
+      "values": [
+        "pending-release",
+        "unsigned",
+        "signed",
+        "invalid"
+      ],
+      "required": true
+    },
+    "signature": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "required": true
+    },
+    "signature_alg": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ml-dsa-87",
+        null
+      ],
+      "required": false
+    },
+    "key_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": false
+    }
   },
   "conditional_rules": {
     "signature": {

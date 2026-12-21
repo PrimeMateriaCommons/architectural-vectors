@@ -1,5 +1,6 @@
 {
   "schema": "av/app/v1",
+  "schema_ref": "av/app/v1",
   "contract_id": "av-app-v1-schema",
   "class": "spec-anchor",
   "preserved_verdict": "NOT_EVALUATED",
@@ -9,12 +10,36 @@
   ],
   "optional_fields": [],
   "fields": {
-    "name": { "type": "string", "required": true },
-    "version": { "type": "string", "required": true },
-    "schema": { "type": "string", "required": true },
-    "verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
-    "signing_mode": { "type": "string", "required": true },
-    "subjects": { "type": "object", "required": true }
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "version": {
+      "type": "string",
+      "required": true
+    },
+    "schema": {
+      "type": "string",
+      "required": true
+    },
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "PASSED",
+        "FAILED",
+        "PENDING"
+      ],
+      "required": true
+    },
+    "signing_mode": {
+      "type": "string",
+      "required": true
+    },
+    "subjects": {
+      "type": "object",
+      "required": true
+    }
   },
   "conditional_rules": {}
 }

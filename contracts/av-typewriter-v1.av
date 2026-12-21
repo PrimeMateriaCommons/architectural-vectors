@@ -1,5 +1,6 @@
 {
   "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
   "contract_id": "av-typewriter-v1-schema",
   "class": "spec-anchor",
   "preserved_verdict": "NOT_EVALUATED",
@@ -18,16 +19,55 @@
   ],
   "optional_fields": [],
   "fields": {
-    "schema": { "type": "string", "required": true },
-    "contract_id": { "type": "string", "required": true },
-    "phase": { "type": "string", "required": true },
-    "status": { "type": "string", "required": true },
-    "date": { "type": "string", "required": true },
-    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
-    "description": { "type": "string", "required": true },
-    "fields": { "type": "object", "required": true },
-    "acceptance_criteria": { "type": "array", "items": { "type": "string" }, "required": true },
-    "outputs": { "type": "object", "required": true }
+    "schema": {
+      "type": "string",
+      "required": true
+    },
+    "contract_id": {
+      "type": "string",
+      "required": true
+    },
+    "phase": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "string",
+      "required": true
+    },
+    "date": {
+      "type": "string",
+      "required": true
+    },
+    "preserved_verdict": {
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "PASSED",
+        "FAILED",
+        "PENDING"
+      ],
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "fields": {
+      "type": "object",
+      "required": true
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "required": true
+    },
+    "outputs": {
+      "type": "object",
+      "required": true
+    }
   },
   "conditional_rules": {}
 }

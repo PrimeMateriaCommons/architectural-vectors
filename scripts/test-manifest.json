@@ -1,0 +1,79 @@
+{
+  "schema": "av/test-manifest/1",
+  "description": "Maps every contract conditional_rules entry to the named test that exercises it. Walked by test-audit-coverage.py.",
+  "version": 1,
+  "mappings": [
+    {
+      "contract": "audit-report",
+      "conditional_rule": "failed",
+      "test": "test-audit-report-schema.py::validate_report",
+      "evidence": "validate_report asserts failed == total - passed"
+    },
+    {
+      "contract": "audit-report",
+      "conditional_rule": "overall",
+      "test": "test-audit-report-schema.py::validate_report",
+      "evidence": "validate_report asserts overall pass iff passed == total and failed == 0"
+    },
+    {
+      "contract": "bytecode-schema",
+      "conditional_rule": "bytecode_hash_null",
+      "test": "test-bytecode-schema.py::validate_bytecode",
+      "evidence": "null compiler_semantics_kappa valid case (v3) exercises declared-label-not-kernel-axiom path"
+    },
+    {
+      "contract": "bytecode-schema",
+      "conditional_rule": "cone_closed",
+      "test": "test-bytecode-schema.py::validate_bytecode",
+      "evidence": "cone_state closed requires non-null bytecode_hash and target (bad case b8)"
+    },
+    {
+      "contract": "bytecode-schema",
+      "conditional_rule": "signature",
+      "test": "test-bytecode-schema.py::validate_bytecode",
+      "evidence": "signed with null signature bad case"
+    },
+    {
+      "contract": "bytecode-schema",
+      "conditional_rule": "key_id",
+      "test": "test-bytecode-schema.py::validate_bytecode",
+      "evidence": "key_id null on signed anchor is a rejection"
+    },
+    {
+      "contract": "container-schema",
+      "conditional_rule": "signature",
+      "test": "test-container-schema.py::validate_container",
+      "evidence": "signature must be non-null when signature_status is signed or invalid"
+    },
+    {
+      "contract": "container-schema",
+      "conditional_rule": "key_id",
+      "test": "test-container-schema.py::validate_container",
+      "evidence": "key_id non-null on signed anchor"
+    },
+    {
+      "contract": "document-schema",
+      "conditional_rule": "signature",
+      "test": "test-document-schema.py::validate_document",
+      "evidence": "signature must be non-null when signature_status is signed or invalid"
+    },
+    {
+      "contract": "tex-schema",
+      "conditional_rule": "signature",
+      "test": "test-tex-schema.py::validate_tex",
+      "evidence": "signature must be non-null when signature_status is signed or invalid"
+    },
+    {
+      "contract": "tex-schema",
+      "conditional_rule": "contract_fields",
+      "test": "test-tex-schema.py::validate_tex",
+      "evidence": "strong_bond/weak_bond conditional fields checked"
+    },
+    {
+      "contract": "verdict-schema",
+      "conditional_rule": "signature",
+      "test": "test-verdict-schema.py::validate_verdict_python",
+      "evidence": "signature non-null rule via Python validator"
+    }
+  ]
+}

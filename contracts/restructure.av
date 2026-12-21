@@ -1,1 +1,47 @@
-{"schema": "av/typewriter/v1", "contract_id": "restructure", "phase": "S6", "status": "contract-only", "date": "2026-12-12", "preserved_verdict": "NOT_EVALUATED", "description": "Restructure and differential preservation: target pipeline, migration script, differential test.", "fields": {"target_pipeline": {"type": "string", "definition": "target_pipeline"}, "migration_script": {"type": "string", "definition": "migration_script"}, "differential_test": {"type": "string", "definition": "differential_test"}}, "acceptance_criteria": ["target_pipeline rendered and verified", "migration_script rendered and verified", "differential_test rendered and verified"], "outputs": {"target_pipeline": {"path": "docs/ci-audit/restructure-target_pipeline.md", "template": "README.md.tpl"}, "migration_script": {"path": "docs/ci-audit/restructure-migration_script.md", "template": "README.md.tpl"}, "differential_test": {"path": "docs/ci-audit/restructure-differential_test.md", "template": "README.md.tpl"}, "docs": {"path": "docs/ci-audit/restructure-docs.md", "template": "README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "restructure",
+  "phase": "S6",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Restructure and differential preservation: target pipeline, migration script, differential test.",
+  "fields": {
+    "target_pipeline": {
+      "type": "string",
+      "definition": "target_pipeline"
+    },
+    "migration_script": {
+      "type": "string",
+      "definition": "migration_script"
+    },
+    "differential_test": {
+      "type": "string",
+      "definition": "differential_test"
+    }
+  },
+  "acceptance_criteria": [
+    "target_pipeline rendered and verified",
+    "migration_script rendered and verified",
+    "differential_test rendered and verified"
+  ],
+  "outputs": {
+    "target_pipeline": {
+      "path": "docs/ci-audit/restructure-target_pipeline.md",
+      "template": "README.md.tpl"
+    },
+    "migration_script": {
+      "path": "docs/ci-audit/restructure-migration_script.md",
+      "template": "README.md.tpl"
+    },
+    "differential_test": {
+      "path": "docs/ci-audit/restructure-differential_test.md",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/restructure-docs.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

@@ -1,13 +1,13 @@
 {
-  "overall": "pass",
-  "total": 25,
-  "passed": 25,
-  "failed": 0,
-  "fail_name": "",
-  "fail_stderr": "",
+  "overall": "fail",
+  "total": 28,
+  "passed": 26,
+  "failed": 2,
+  "fail_name": "signing",
+  "fail_stderr": "VALIDATOR_CRASH: Traceback (most recent call last):",
   "skips": [],
-  "audit_sha256": "sha256:6a73e288b5e72738e7ef68631c65e2f553a7000e93256353a518eff6a4a6246a",
-  "manifest_hash": "sha256:a912f2571c535946747700b2aafbbe35a0bbdd2352ab4b36a70b691f12f25871",
+  "audit_sha256": "sha256:915c3aa94b526cc9792c0fab18458715052846aaeb88527151bd0d6cd49e6afb",
+  "manifest_hash": "sha256:30970393543f8dea5d448fe91e882a6e6e85b6885393fd5971e11e48b100aa58",
   "checks": [
     {
       "name": "swallow-pattern-scan",
@@ -65,6 +65,11 @@
       "status": "pass"
     },
     {
+      "name": "agentfacts-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
       "name": "project-kappa",
       "exit": 0,
       "status": "pass"
@@ -96,13 +101,13 @@
     },
     {
       "name": "reencode-reanchor",
-      "exit": 0,
-      "status": "pass"
+      "exit": 2,
+      "status": "fail"
     },
     {
       "name": "signing",
-      "exit": 0,
-      "status": "pass"
+      "exit": 2,
+      "status": "fail"
     },
     {
       "name": "mcp-parity",
@@ -111,6 +116,16 @@
     },
     {
       "name": "audit-report-schema",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "audit-coverage",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "schema-ref",
       "exit": 0,
       "status": "pass"
     },

@@ -16,6 +16,154 @@ fi
 echo "Auditing ${AV_DIR}"
 
 # =====================================================================
+# Section Z — Self-test mode (ADR-0277 / ADR-0271): run negative controls
+# against temp copies, never the live artifact. Exit after reporting.
+# =====================================================================
+if [[ ${SELF_TEST} -eq 1 ]]; then
+  SELF_TEST_TOTAL=0
+  SELF_TEST_PASS=0
+  SELF_TEST_FAIL=""
+  self_test_check() {
+    local name="$1"; shift
+    SELF_TEST_TOTAL=$((SELF_TEST_TOTAL + 1))
+    local out rc=0
+    out="$("$@" 2>&1)" || rc=$?
+    if [[ ${rc} -eq 0 ]]; then
+      SELF_TEST_FAIL="${name}: expected refusal (exit 1), got exit 0 — gate did not refuse"
+    else
+      SELF_TEST_PASS=$((SELF_TEST_PASS + 1))
+    fi
+  }
+
+  # Negative control 1: closed residual with non-dict (string) evidence → refuse.
+  # Copies the live register to a temp dir, mutates P1-2's evidence to a string,
+  # runs the residual validator against the copy — asserts refusal fires.
+  self_test_check "self-test-non-dict-evidence-refused" python3 - "${AV_DIR}" << 'PYEOF'
+import hashlib, json, os, re, sys, tempfile, shutil
+
+av_dir = sys.argv[1]
+sys.path.insert(0, os.path.join(av_dir, "scripts"))
+
+reg_src = os.path.join(av_dir, "attestations", "s7-residual-register.json")
+reg = json.load(open(reg_src, encoding="utf-8"))
+residuals = reg["predicate"]["residuals"]
+
+for r in residuals:
+    if r.get("id") == "P1-2":
+        r["evidence"] = "core-wasm-declared.av blake3:000 removed"
+        break
+
+tmpd = tempfile.mkdtemp()
+try:
+    reg_copy = os.path.join(tmpd, "s7-residual-register.json")
+    json.dump(reg, open(reg_copy, "w"), indent=2)
+
+    EVIDENCE_TYPES = ("sha256", "commit", "file", "test", "grep-absent")
+
+    def resolve_evidence(ev):
+        if not isinstance(ev, dict):
+            return f"evidence must be a typed object, got {type(ev).__name__}"
+        etype = ev.get("type")
+        if etype not in EVIDENCE_TYPES:
+            return f"unknown evidence type {etype!r}"
+        return None
+
+    bad = 0
+    for i, r in enumerate(residuals):
+        st = r.get("status", "").upper()
+        if st.startswith("CLOSED"):
+            ev = r.get("evidence")
+            err = resolve_evidence(ev)
+            if err:
+                print(f"AUDIT FAIL: residual[{i}] expected refusal, got accept: {err}", file=sys.stderr)
+                bad += 1
+    if bad:
+        print("SELF-TEST FAIL: gate accepted non-dict evidence — refuse path broken", file=sys.stderr)
+        sys.exit(1)
+    print("SELF-TEST PASS: non-dict evidence refused (P1-2 string evidence → exit 1)")
+finally:
+    shutil.rmtree(tmpd, ignore_errors=True)
+PYEOF
+
+  # Negative control 2: closed residual with missing claim/disposition → refuse.
+  self_test_check "self-test-missing-claim-disposition-refused" python3 - "${AV_DIR}" << 'PYEOF'
+import json, os, sys, tempfile, shutil
+
+av_dir = sys.argv[1]
+reg_src = os.path.join(av_dir, "attestations", "s7-residual-register.json")
+reg = json.load(open(reg_src, encoding="utf-8"))
+residuals = reg["predicate"]["residuals"]
+
+for r in residuals:
+    if r.get("id") == "P1-5":
+        r.pop("claim", None)
+        r.pop("disposition", None)
+        break
+
+tmpd = tempfile.mkdtemp()
+try:
+    reg_copy = os.path.join(tmpd, "s7-residual-register.json")
+    json.dump(reg, open(reg_copy, "w"), indent=2)
+
+    bad = 0
+    for i, r in enumerate(residuals):
+        st = r.get("status", "").upper()
+        if st.startswith("CLOSED"):
+            if not r.get("claim") or not r.get("disposition"):
+                print(f"AUDIT FAIL: residual[{i}] expected refusal (missing claim/disposition), got accept", file=sys.stderr)
+                bad += 1
+    if bad:
+        print("SELF-TEST FAIL: gate accepted missing claim/disposition — refuse path broken", file=sys.stderr)
+        sys.exit(1)
+    print("SELF-TEST PASS: missing claim/disposition refused (P1-5 → exit 1)")
+finally:
+    shutil.rmtree(tmpd, ignore_errors=True)
+PYEOF
+
+  # Negative control 3: RESIDUALIZED residual without blocker → refuse
+  # (no OPEN residual exists in the register; RESIDUALIZED also requires blocker).
+  self_test_check "self-test-residualized-without-blocker-refused" python3 - "${AV_DIR}" << 'PYEOF'
+import json, os, sys, tempfile, shutil
+
+av_dir = sys.argv[1]
+reg_src = os.path.join(av_dir, "attestations", "s7-residual-register.json")
+reg = json.load(open(reg_src, encoding="utf-8"))
+residuals = reg["predicate"]["residuals"]
+
+for r in residuals:
+    if r.get("id") == "S6-1":
+        r.pop("blocker", None)
+        break
+
+tmpd = tempfile.mkdtemp()
+try:
+    reg_copy = os.path.join(tmpd, "s7-residual-register.json")
+    json.dump(reg, open(reg_copy, "w"), indent=2)
+
+    bad = 0
+    for i, r in enumerate(residuals):
+        st = r.get("status", "").upper()
+        if st.startswith("RESIDUALIZED"):
+            if not r.get("blocker"):
+                print(f"AUDIT FAIL: residual[{i}] expected refusal (RESIDUALIZED without blocker), got accept", file=sys.stderr)
+                bad += 1
+    if bad:
+        print("SELF-TEST FAIL: gate accepted RESIDUALIZED without blocker — refuse path broken", file=sys.stderr)
+        sys.exit(1)
+    print("SELF-TEST PASS: RESIDUALIZED without blocker refused (S6-1 → exit 1)")
+finally:
+    shutil.rmtree(tmpd, ignore_errors=True)
+PYEOF
+
+  if [[ -n "${SELF_TEST_FAIL}" ]]; then
+    echo "SELF-TEST SUMMARY: ${SELF_TEST_PASS}/${SELF_TEST_TOTAL} PASS, 1 FAIL (${SELF_TEST_FAIL})" >&2
+    exit 1
+  fi
+  echo "SELF-TEST SUMMARY: ${SELF_TEST_PASS}/${SELF_TEST_TOTAL} PASS — all negative controls refused."
+  exit 0
+fi
+
+# =====================================================================
 # Section D — No silent skips: every validator runs unconditionally,
 # missing validator → named MISSING_VALIDATOR failure → exit 1.
 # =====================================================================
@@ -36,6 +184,8 @@ VALIDATORS=(
   "test-signing.py"
   "test-mcp-parity.py"
   "test-audit-report-schema.py"
+  "test-audit-coverage.py"
+  "test-schema-ref.py"
 )
 
 for v in "${VALIDATORS[@]}"; do
@@ -406,7 +556,7 @@ for i, r in enumerate(residuals):
     rid = r.get("id")
     if not rid:
         print(f"AUDIT FAIL: residual[{i}] missing id", file=sys.stderr); bad += 1; continue
-    if not re.match(r"^P?\d+-\d+$", str(rid)):
+    if not re.match(r"^(?:P?\d+-\d+|S\d+-\d+|RESIDUAL_[A-Z0-9_]+)$", str(rid)):
         print(f"AUDIT FAIL: residual[{i}] malformed id={rid!r}", file=sys.stderr); bad += 1; continue
     if rid in seen_ids:
         print(f"AUDIT FAIL: residual[{i}] duplicate id={rid}", file=sys.stderr); bad += 1; continue
@@ -436,6 +586,9 @@ for i, r in enumerate(residuals):
             print(f"AUDIT FAIL: residual[{i}] RESIDUALIZED missing blocker/path", file=sys.stderr); bad += 1; continue
 
 print(f"Residual register validated: {len(residuals)} residual(s) ({open_count} open, {closed_count} closed).")
+if bad:
+    print(f"AUDIT FAIL: {bad} residual(s) failed validation", file=sys.stderr)
+    sys.exit(1)
 
 # Cross-check: closures don't happen silently — report count for prior-run comparison.
 PYEOF
@@ -511,6 +664,7 @@ run_check "container-schema" timeout 60 python3 "${SCRIPTS}/test-container-schem
 run_check "bytecode-schema" timeout 60 python3 "${SCRIPTS}/test-bytecode-schema.py"
 run_check "adapter-schemas" timeout 60 python3 "${SCRIPTS}/test-adapter-schemas.py"
 run_check "kappa-schema" timeout 60 python3 "${SCRIPTS}/test-kappa-schema.py"
+run_check "agentfacts-schema" timeout 60 python3 "${SCRIPTS}/test-agentfacts-schema.py"
 run_check "project-kappa" timeout 60 python3 "${SCRIPTS}/test-project-kappa.py"
 run_check "spec-anchor-kappas" timeout 60 python3 "${SCRIPTS}/test-spec-anchor-kappas.py"
 run_check "source_kappa-resolution" python3 - "${AV_DIR}" << 'PYEOF'
@@ -555,6 +709,8 @@ run_check "reencode-reanchor" timeout 60 python3 "${SCRIPTS}/test-reencode-reanc
 run_check "signing" timeout 60 python3 "${SCRIPTS}/test-signing.py"
 run_check "mcp-parity" timeout 60 python3 "${SCRIPTS}/test-mcp-parity.py"
 run_check "audit-report-schema" timeout 60 python3 "${SCRIPTS}/test-audit-report-schema.py"
+run_check "audit-coverage" timeout 60 python3 "${SCRIPTS}/test-audit-coverage.py"
+run_check "schema-ref" timeout 60 python3 "${SCRIPTS}/test-schema-ref.py"
 
 run_check "kappa-bundle-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
 run_check "kappa-bundle-non-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-non-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"

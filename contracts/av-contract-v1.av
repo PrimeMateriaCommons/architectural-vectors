@@ -1,5 +1,6 @@
 {
   "schema": "av/contract/v1",
+  "schema_ref": "av/contract/v1",
   "contract_id": "av-contract-v1-schema",
   "class": "spec-anchor",
   "preserved_verdict": "NOT_EVALUATED",
@@ -22,20 +23,71 @@
   ],
   "optional_fields": [],
   "fields": {
-    "schema": { "type": "string", "required": true },
-    "contract_id": { "type": "string", "required": true },
-    "source_type": { "type": "string", "required": true },
-    "source_path": { "type": "string", "required": true },
-    "source_hash": { "type": "string", "required": true },
-    "phase": { "type": "string", "required": true },
-    "status": { "type": "string", "required": true },
-    "date": { "type": "string", "required": true },
-    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
-    "description": { "type": "string", "required": true },
-    "anchor_kappa": { "type": "string", "required": true },
-    "acceptance_criteria": { "type": "array", "items": { "type": "string" }, "required": true },
-    "inputs": { "type": "object", "required": true },
-    "outputs": { "type": "object", "required": true }
+    "schema": {
+      "type": "string",
+      "required": true
+    },
+    "contract_id": {
+      "type": "string",
+      "required": true
+    },
+    "source_type": {
+      "type": "string",
+      "required": true
+    },
+    "source_path": {
+      "type": "string",
+      "required": true
+    },
+    "source_hash": {
+      "type": "string",
+      "required": true
+    },
+    "phase": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "string",
+      "required": true
+    },
+    "date": {
+      "type": "string",
+      "required": true
+    },
+    "preserved_verdict": {
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "PASSED",
+        "FAILED",
+        "PENDING"
+      ],
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "anchor_kappa": {
+      "type": "string",
+      "required": true
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "required": true
+    },
+    "inputs": {
+      "type": "object",
+      "required": true
+    },
+    "outputs": {
+      "type": "object",
+      "required": true
+    }
   },
   "conditional_rules": {}
 }

@@ -22,51 +22,87 @@
         "id": "S4-2",
         "name": "Dual-Hash Authority",
         "status": "CLOSED",
-        "evidence": "primary_hash (d9166169...) and secondary_hash (7a905844...) declared in artifacts.av."
+        "evidence": {
+          "type": "file",
+          "path": "artifacts.av",
+          "note": "primary_hash (d9166169...) and secondary_hash (7a905844...) declared in artifacts.av."
+        },
+        "claim": "primary and secondary hashes declared in artifacts.av",
+        "disposition": "closed - dual-hash declaration verified"
       },
       {
         "id": "S4-5",
         "name": "Version Semantics",
         "status": "CLOSED",
-        "evidence": "release: pre-release declared in artifacts.av."
+        "evidence": {
+          "type": "file",
+          "path": "artifacts.av",
+          "note": "release: pre-release declared in artifacts.av."
+        },
+        "claim": "release declared as pre-release in artifacts.av",
+        "disposition": "closed - pre-release status documented"
       },
       {
         "id": "S6-1",
         "name": "PWEH Root Semantics",
         "status": "RESIDUALIZED",
         "blocker": "PWEH hash tracks verification_trace, not state_transition_path",
-        "path": "Accept verification_trace semantics for S6; state walks deferred to S9 governance."
+        "path": "Accept verification_trace semantics for S6; state walks deferred to S9 governance.",
+        "claim": "PWEH root semantics track verification_trace, not state_transition_path",
+        "disposition": "residualized - state walks deferred to S9 governance"
       },
       {
         "id": "S6-2",
         "name": "Gate Flag Disclosure",
         "status": "RESIDUALIZED",
         "blocker": "gate_flags not yet recorded in S6 payload",
-        "path": "Record gate_flags in S6 payload or S8 sealed state."
+        "path": "Record gate_flags in S6 payload or S8 sealed state.",
+        "claim": "gate_flags not yet recorded in S6 payload",
+        "disposition": "residualized - pending S6 payload or S8 sealed state update"
       },
       {
         "id": "S6-3",
         "name": "ALP Gate Source",
         "status": "RESIDUALIZED",
         "blocker": "ALP gate evaluated mock_manifest, not live_qpu.",
-        "path": "Requires physical QPU integration (future hardware milestone)."
+        "path": "Requires physical QPU integration (future hardware milestone).",
+        "claim": "ALP gate evaluated mock_manifest, not live_qpu",
+        "disposition": "residualized - requires physical QPU integration"
       },
       {
         "id": "S6-4",
         "name": "DAG Completeness",
         "status": "CLOSED",
-        "evidence": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7."
+        "evidence": {
+          "type": "file",
+          "path": "artifacts.av",
+          "note": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7."
+        },
+        "claim": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7",
+        "disposition": "closed - DAG completeness verified"
       },
       {
         "id": "RESIDUAL_FOUNDRY_UNAVAILABLE",
         "status": "CLOSED",
-        "evidence": "Foundry v1.10.1 installed; NodeRegistry deployed to Anvil at 0x5FbDB2315678afecb367f032d93F642f64180aa3; dag_root 52b40648... anchored on-chain."
+        "evidence": {
+          "type": "file",
+          "path": "artifacts.av",
+          "note": "Foundry v1.10.1 installed; NodeRegistry deployed to Anvil at 0x5FbDB2315678afecb367f032d93F642f64180aa3; dag_root 52b40648... anchored on-chain."
+        },
+        "claim": "Foundry v1.10.1 installed; NodeRegistry deployed to Anvil; dag_root anchored on-chain",
+        "disposition": "closed - foundry deployed and on-chain"
       },
       {
         "id": "P1-1",
         "name": "Declared-incomplete-coverage WARNs reclassified",
         "status": "CLOSED (reclassified, not fixed)",
-        "evidence": "The 16 'partial source_path/source_hash bind' + 'no source_hash bind yet' WARNs persist. Zero are stale-hash mismatches: KuramotoLean.av and Complex-Kappa Gravitational Coupling Evaluation.av source_hash values verified equal to their targets at repo root. Disposition = AGENTS.md §8 declared-incomplete coverage (empty source_hash = coverage incomplete, not stale). Audit stays green (exit 0) with these as WARNs."
+        "evidence": {
+          "type": "file",
+          "path": "library/KuramotoLean.av",
+          "note": "The 16 'partial source_path/source_hash bind' + 'no source_hash bind yet' WARNs persist. Zero are stale-hash mismatches: KuramotoLean.av and Complex-Kappa Gravitational Coupling Evaluation.av source_hash values verified equal to their targets at repo root. Disposition = AGENTS.md \u00a78 declared-incomplete coverage (empty source_hash = coverage incomplete, not stale). Audit stays green (exit 0) with these as WARNs. (KuramotoLean.av verified equal to its target at repo root.)"
+        },
+        "claim": "16 WARNs are declared-incomplete coverage, not stale-hash mismatches",
+        "disposition": "closed - reclassified per AGENTS.md \u00a78; audit stays green"
       },
       {
         "id": "P1-2",
@@ -75,22 +111,34 @@
         "evidence": {
           "type": "grep-absent",
           "pattern": "blake3:000",
-          "paths": ["01_apps/.av"],
+          "paths": [
+            "01_apps/.av"
+          ],
           "note": "core-wasm-declared.av compiler_semantics_kappa zero hash replaced with null; bytecode.av schema allows null; cone dependency on compiler:blake3:000 removed."
-        }
+        },
+        "claim": "blake3:000 zero hash removed from core-wasm-declared.av compiler_semantics_kappa",
+        "disposition": "closed - grep-absent verified on 01_apps/.av"
       },
       {
         "id": "P1-3",
         "name": "Producer.md claim unresolved",
         "status": "RESIDUALIZED",
         "blocker": "'Phase 1 NANDA expanded Producer.md' referenced as close evidence but the file was not found in the repository (/run/media/multiplic/AGI/archi-vectors). The claim was not verified. Close evidence pending.",
-        "path": "Owner must supply the actual file path/name; not fabricated."
+        "path": "Owner must supply the actual file path/name; not fabricated.",
+        "claim": "Producer.md claim unresolved; file not found in repository",
+        "disposition": "residualized - owner must supply actual path; not fabricated"
       },
       {
         "id": "P1-4",
-        "name": ".md-side anchor_kappa path — now exercised by synthetic test",
+        "name": ".md-side anchor_kappa path \u2014 now exercised by synthetic test",
         "status": "CLOSED (exercised, synthetic)",
-        "evidence": "0 real .md files carry anchor/anchor_kappa today. test-spec-anchor-kappas.py pins the audit logic: ACCEPT when anchor_kappa == JCS(anchor) == .av file SHA (requires JCS serialization, no trailing newline); REFUSE on stale header, on trailing-newline breaking file-SHA==JCS, and on partial header; WARN when unanchored. Added to audit.sh. First real case still untested but path is now covered."
+        "evidence": {
+          "type": "file",
+          "path": "scripts/test-spec-anchor-kappas.py",
+          "note": "0 real .md files carry anchor/anchor_kappa today. test-spec-anchor-kappas.py pins the audit logic: ACCEPT when anchor_kappa == JCS(anchor) == .av file SHA (requires JCS serialization, no trailing newline); REFUSE on stale header, on trailing-newline breaking file-SHA==JCS, and on partial header; WARN when unanchored. Added to audit.sh. First real case still untested but path is now covered."
+        },
+        "claim": "anchor_kappa path exercised by synthetic test; no real .md carries anchor today",
+        "disposition": "closed - path covered by test-spec-anchor-kappas.py"
       },
       {
         "id": "P1-5",
@@ -99,22 +147,35 @@
         "evidence": {
           "type": "grep-absent",
           "pattern": "bytecode:core-wasm@1",
-          "paths": ["02_crates", "01_apps/.av"],
+          "paths": [
+            "02_crates",
+            "01_apps/.av"
+          ],
           "note": "zero Lean sources declare bytecode:core-wasm@1; declared label removed from core-wasm-declared.av cone per rule 10 (non-closed states -> cone absent). Same fabrication class as compiler:blake3:000 zero hash."
-        }
+        },
+        "claim": "bytecode:core-wasm@1 declared label removed from core-wasm-declared.av cone",
+        "disposition": "closed - grep-absent verified on 02_crates and 01_apps/.av"
       },
       {
         "id": "P1-6",
         "name": "compiler_semantics_kappa: null consumer policy",
         "status": "RESIDUALIZED",
         "blocker": "schema allows null; emit_png_anchors.py:115 rejects null via _SEM_KAPPA_RE (fail-closed emitter), but no documented consumer policy for downstream readers of the bytecode.av field.",
-        "path": "Document: null means 'no compiler semantics claim'; emitters fail-closed on null; downstream readers must state accept/refuse policy."
+        "path": "Document: null means 'no compiler semantics claim'; emitters fail-closed on null; downstream readers must state accept/refuse policy.",
+        "claim": "compiler_semantics_kappa null consumer policy undocumented",
+        "disposition": "residualized - documenting emitter fail-closed + downstream accept/refuse policy"
       },
       {
         "id": "P1-7",
         "name": "prismpm-1.2.av retired (decision: retire with prismpm, do not recompute)",
         "status": "CLOSED",
-        "evidence": "prismpm-1.2.av source_hash is blake3:; kappa.av enforces sha256:. Retired per ADR-0177 deprecation — do not recompute; the .av is not a live claim. The projector refuses it (BAD_HASH_FORMAT); that refusal is a named negative test candidate. Recorded as closed retirement, not a live anchor."
+        "evidence": {
+          "type": "file",
+          "path": "scripts/project_kappa.py",
+          "note": "prismpm-1.2.av source_hash is blake3:; kappa.av enforces sha256:. Retired per ADR-0177 deprecation \u2014 do not recompute; the .av is not a live claim. The projector refuses it (BAD_HASH_FORMAT); that refusal is a named negative test candidate. Recorded as closed retirement, not a live anchor."
+        },
+        "claim": "prismpm-1.2.av retired per ADR-0177; not recomputed",
+        "disposition": "closed - BAD_HASH_FORMAT refusal; recorded as retirement"
       }
     ]
   }

@@ -1,1 +1,47 @@
-{"schema": "av/typewriter/v1", "contract_id": "merkle-attestation", "phase": "S4", "status": "contract-only", "date": "2026-12-12", "preserved_verdict": "NOT_EVALUATED", "description": "Whole-repository Merkle attestation: tree hash, tree attestation, CI job.", "fields": {"tree_hash": {"type": "string", "definition": "tree_hash"}, "tree_attestation": {"type": "string", "definition": "tree_attestation"}, "ci_job": {"type": "string", "definition": "ci_job"}}, "acceptance_criteria": ["tree_hash rendered and verified", "tree_attestation rendered and verified", "ci_job rendered and verified"], "outputs": {"tree_hash": {"path": "docs/ci-audit/merkle-attestation-tree_hash.md", "template": "README.md.tpl"}, "tree_attestation": {"path": "docs/ci-audit/merkle-attestation-tree_attestation.md", "template": "README.md.tpl"}, "ci_job": {"path": "docs/ci-audit/merkle-attestation-ci_job.md", "template": "README.md.tpl"}, "docs": {"path": "docs/ci-audit/merkle-attestation-docs.md", "template": "README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "merkle-attestation",
+  "phase": "S4",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Whole-repository Merkle attestation: tree hash, tree attestation, CI job.",
+  "fields": {
+    "tree_hash": {
+      "type": "string",
+      "definition": "tree_hash"
+    },
+    "tree_attestation": {
+      "type": "string",
+      "definition": "tree_attestation"
+    },
+    "ci_job": {
+      "type": "string",
+      "definition": "ci_job"
+    }
+  },
+  "acceptance_criteria": [
+    "tree_hash rendered and verified",
+    "tree_attestation rendered and verified",
+    "ci_job rendered and verified"
+  ],
+  "outputs": {
+    "tree_hash": {
+      "path": "docs/ci-audit/merkle-attestation-tree_hash.md",
+      "template": "README.md.tpl"
+    },
+    "tree_attestation": {
+      "path": "docs/ci-audit/merkle-attestation-tree_attestation.md",
+      "template": "README.md.tpl"
+    },
+    "ci_job": {
+      "path": "docs/ci-audit/merkle-attestation-ci_job.md",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/merkle-attestation-docs.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

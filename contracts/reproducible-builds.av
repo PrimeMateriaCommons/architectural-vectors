@@ -1,1 +1,47 @@
-{"schema": "av/typewriter/v1", "contract_id": "reproducible-builds", "phase": "S3", "status": "contract-only", "date": "2026-12-12", "preserved_verdict": "NOT_EVALUATED", "description": "Reproducible builds: deterministic output, rebuild verification, non-reproducibility register.", "fields": {"build_determinism": {"type": "string", "definition": "build_determinism"}, "rebuild_script": {"type": "string", "definition": "rebuild_script"}, "register": {"type": "string", "definition": "register"}}, "acceptance_criteria": ["build_determinism rendered and verified", "rebuild_script rendered and verified", "register rendered and verified"], "outputs": {"build_determinism": {"path": "docs/ci-audit/reproducible-builds-build_determinism.md", "template": "README.md.tpl"}, "rebuild_script": {"path": "docs/ci-audit/reproducible-builds-rebuild_script.md", "template": "README.md.tpl"}, "register": {"path": "docs/ci-audit/reproducible-builds-register.md", "template": "README.md.tpl"}, "docs": {"path": "docs/ci-audit/reproducible-builds-docs.md", "template": "README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "reproducible-builds",
+  "phase": "S3",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Reproducible builds: deterministic output, rebuild verification, non-reproducibility register.",
+  "fields": {
+    "build_determinism": {
+      "type": "string",
+      "definition": "build_determinism"
+    },
+    "rebuild_script": {
+      "type": "string",
+      "definition": "rebuild_script"
+    },
+    "register": {
+      "type": "string",
+      "definition": "register"
+    }
+  },
+  "acceptance_criteria": [
+    "build_determinism rendered and verified",
+    "rebuild_script rendered and verified",
+    "register rendered and verified"
+  ],
+  "outputs": {
+    "build_determinism": {
+      "path": "docs/ci-audit/reproducible-builds-build_determinism.md",
+      "template": "README.md.tpl"
+    },
+    "rebuild_script": {
+      "path": "docs/ci-audit/reproducible-builds-rebuild_script.md",
+      "template": "README.md.tpl"
+    },
+    "register": {
+      "path": "docs/ci-audit/reproducible-builds-register.md",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/reproducible-builds-docs.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

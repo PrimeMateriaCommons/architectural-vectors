@@ -1,0 +1,33 @@
+{
+  "spec": "av/agentfacts/1",
+  "schema": "av/agentfacts/1",
+  "title": "NANDA AgentFacts x_av_attestation Extension Schema",
+  "chain_verdict": "NOT_EVALUATED",
+  "cone_state": "unattempted",
+  "parameter": "proof_object",
+  "method": "jsonschema",
+  "extension_key": "metadata.x_av_attestation",
+  "required_fields": [
+    "kappa",
+    "anchor_path",
+    "anchor_hash",
+    "chain_verdict",
+    "cone_state",
+    "signature_alg",
+    "signature_status",
+    "status_list_index",
+    "issued_at",
+    "expires_at"
+  ],
+  "allowed_chain_verdicts": ["NOT_EVALUATED", "EVALUATED", "PROOF_DEFERRED"],
+  "allowed_cone_states": [
+    "closed",
+    "closed_negation",
+    "invalid_object",
+    "open_under_budget",
+    "unattempted",
+    "unreachable"
+  ],
+  "allowed_signature_algs": ["ML-DSA-87"],
+  "allowed_signature_statuses": ["unsigned", "signed", "revoked"]
+}

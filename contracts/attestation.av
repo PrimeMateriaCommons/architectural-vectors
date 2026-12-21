@@ -1,5 +1,6 @@
 {
   "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
   "contract_id": "attestation",
   "phase": "S2",
   "status": "contract-only",

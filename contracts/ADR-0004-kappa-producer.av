@@ -1,4 +1,5 @@
 {
+  "schema": "prism/av-kappa/1",
   "claim": "ADR-0004 kappa producer: project_kappa(av) turns the kappa layer from schema + validator + synthetic fixture into producer + real artifact; zero writeback; claim_kappa recomputed and compared; source_hash content-bound via md_canon; source_kappa = kappa_digest(kappa_obj).",
   "claim_level": "universal",
   "cone_state": "unattempted",

@@ -31,41 +31,147 @@
     "negation_proof"
   ],
   "fields": {
-    "contract_id": { "type": "string", "required": true },
-    "class": { "type": "string", "required": true },
-    "preserved_verdict": { "type": "enum", "values": ["NOT_EVALUATED", "PASSED", "FAILED", "PENDING"], "required": true },
-    "description": { "type": "string", "required": true },
-    "adr": { "type": "string", "required": false },
-    "claim_id": { "type": "string", "required": true },
-    "signature_status": { "type": "enum", "values": ["pending-release", "unsigned", "signed", "invalid"], "required": false },
-    "signature": { "type": ["string", "null"], "required": false },
-    "signature_alg": { "type": ["string", "null"], "enum": ["ml-dsa-87", null], "required": false },
-    "key_id": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "required": false },
-    "cone_evidence": { "type": ["string", "null"], "required": false },
-    "theory_id": { "type": "string", "required": false },
-    "claim_level": { "type": "enum", "values": ["universal", "instance"], "required": true },
-    "claim_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
-    "theory_kappa": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "required": true },
+    "contract_id": {
+      "type": "string",
+      "required": true
+    },
+    "class": {
+      "type": "string",
+      "required": true
+    },
+    "preserved_verdict": {
+      "type": "enum",
+      "values": [
+        "NOT_EVALUATED",
+        "PASSED",
+        "FAILED",
+        "PENDING"
+      ],
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "adr": {
+      "type": "string",
+      "required": false
+    },
+    "claim_id": {
+      "type": "string",
+      "required": true
+    },
+    "signature_status": {
+      "type": "enum",
+      "values": [
+        "pending-release",
+        "unsigned",
+        "signed",
+        "invalid"
+      ],
+      "required": false
+    },
+    "signature": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "required": false
+    },
+    "signature_alg": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ml-dsa-87",
+        null
+      ],
+      "required": false
+    },
+    "key_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": false
+    },
+    "cone_evidence": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "required": false
+    },
+    "theory_id": {
+      "type": "string",
+      "required": false
+    },
+    "claim_level": {
+      "type": "enum",
+      "values": [
+        "universal",
+        "instance"
+      ],
+      "required": true
+    },
+    "claim_kappa": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": true
+    },
+    "theory_kappa": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "required": true
+    },
     "cone_state": {
       "type": "enum",
-      "values": ["closed", "closed_negation", "open_under_budget", "invalid_object", "unattempted", "unreachable"],
+      "values": [
+        "closed",
+        "closed_negation",
+        "open_under_budget",
+        "invalid_object",
+        "unattempted",
+        "unreachable"
+      ],
       "required": true
     },
     "parameter": {
       "type": "enum",
-      "values": ["budget", "proof_object", "workflow", "fragment"],
+      "values": [
+        "budget",
+        "proof_object",
+        "workflow",
+        "fragment"
+      ],
       "required": false
     },
     "cone": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "minItems": 0,
       "required": false
     },
-    "method": { "type": "string", "required": true },
-    "witness": { "type": "object", "required": false },
-    "negation_proof": { "type": "string", "required": false },
-    "chain_verdict": { "type": "string", "required": true }
+    "method": {
+      "type": "string",
+      "required": true
+    },
+    "witness": {
+      "type": "object",
+      "required": false
+    },
+    "negation_proof": {
+      "type": "string",
+      "required": false
+    },
+    "chain_verdict": {
+      "type": "string",
+      "required": true
+    }
   },
   "conditional_rules": {
     "signature": {
@@ -74,7 +180,10 @@
     }
   },
   "d8_constraints": {
-    "closed_states": ["closed", "closed_negation"],
+    "closed_states": [
+      "closed",
+      "closed_negation"
+    ],
     "parameter_map": {
       "open_under_budget": "budget",
       "invalid_object": "proof_object",

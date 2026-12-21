@@ -1,1 +1,34 @@
-{"schema":"av/typewriter/v1","contract_id":"commit-signing","phase":"S1","status":"contract-only","date":"2026-12-12","preserved_verdict":"NOT_EVALUATED","description":"Signed commits required on main: GPG/SSH signing, verification in CI.","fields":{"branch":{"type":"string","definition":"Branch requiring signed commits"},"require_signed":{"type":"boolean","definition":"Whether commits must be signed"}},"acceptance_criteria":["commits on main are signed","verification runs in CI"],"outputs":{"gitconfig":{"path":".gitconfig","template":"README.md.tpl"},"docs":{"path":"docs/ci-audit/commit-signing.md","template":"README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "commit-signing",
+  "phase": "S1",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Signed commits required on main: GPG/SSH signing, verification in CI.",
+  "fields": {
+    "branch": {
+      "type": "string",
+      "definition": "Branch requiring signed commits"
+    },
+    "require_signed": {
+      "type": "boolean",
+      "definition": "Whether commits must be signed"
+    }
+  },
+  "acceptance_criteria": [
+    "commits on main are signed",
+    "verification runs in CI"
+  ],
+  "outputs": {
+    "gitconfig": {
+      "path": ".gitconfig",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/commit-signing.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

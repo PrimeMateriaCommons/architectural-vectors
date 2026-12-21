@@ -1,0 +1,45 @@
+{
+  "spec": "av/agent/1",
+  "schema": "av/agent/1",
+  "agent_id": "did:web:agentfacts.org:agents:av:kappa-producer",
+  "handle": "@av:kappa/producer",
+  "agent_name": "av-kappa-producer",
+  "label": "AV Kappa Producer Agent",
+  "description": "Projects .av contracts into canonical .kappa claims and emits NANDA AgentFacts.",
+  "version": "1.0.0",
+  "provider": {
+    "name": "Architectural Vectors",
+    "url": "https://agentfacts.org"
+  },
+  "endpoints": {
+    "static": ["https://agentfacts.org/nanda/resolve?agent=did:web:agentfacts.org:agents:av:kappa-producer"],
+    "adaptive_resolver": {
+      "url": "https://agentfacts.org/nanda/resolve"
+    }
+  },
+  "capabilities": {
+    "modalities": ["text", "json"],
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "project-kappa",
+      "name": "Project Kappa",
+      "description": "Deterministically project .av into av/kappa/1"
+    }
+  ],
+  "agentfacts_hash": "sha256:e9e08a0df8b23edf99af6e310174f7ad01f2186984b90e92e4ee1880629d97b3",
+  "source_kappa": "sha256:62c7cc1ca9fe73785f556447b3b7fc7ddb44d1ca01cb170853f0da16808d0bb1",
+  "chain_verdict": "NOT_EVALUATED",
+  "cone_state": "unattempted",
+  "parameter": "proof_object",
+  "method": "document",
+  "signature_alg": "ML-DSA-87",
+  "signature_status": "unsigned",
+  "signature": null,
+  "status_list_index": 0,
+  "issued_at": "2026-12-20T00:00:00Z",
+  "expires_at": "2027-12-20T00:00:00Z",
+  "private": false
+}

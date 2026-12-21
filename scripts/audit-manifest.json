@@ -1,5 +1,5 @@
 {
-  "audit_sha256": "def137c91a1c92a815d66d694398d09564ea47e427468a260b2b0a7063db8504",
+  "audit_sha256": "c5a7697619e2a2778984998fc2a7e1db46bd2087123b3c17adb4649d1ee65442",
   "validators": {
     "test-verdict-schema.py": "792dd1a9127ee432f57167ce8e7b1fd17027964890d10f4f9388e3e1a0bc47b0",
     "test-document-schema.py": "8b7299aea108eccb6431788f2ed5bb71c5b7320933f41fae4b590b4b561b4416",
@@ -16,6 +16,9 @@
     "test-reencode-reanchor.py": "50d289ebdcf074371c856bac16dfd6300388f61e15d680ab48bf8fbddc0aeef9",
     "test-signing.py": "c2ca04648b6e141b687f9386191c43155be01d76274bb992c4df7ad7edc8368a",
     "test-mcp-parity.py": "48e32bdfc93f5e59d49a3ea53bba4a1127a2493e9ca43217a17b63c8a76e04cc",
-    "test-audit-report-schema.py": "349646fe6cc9af61b8c00502ac177bafdf15bc9556eded18a32ee7756e6c50f7"
+    "test-audit-report-schema.py": "349646fe6cc9af61b8c00502ac177bafdf15bc9556eded18a32ee7756e6c50f7",
+    "test-audit-coverage.py": "e451971e76f55206736edb413d53c3e26d87f81082071477c0542ed46e1d480e",
+    "test-manifest.json": "09a839f1ed466c69387bddc2495d512c4208c67ebe298e6bf57a96ab3f21d330",
+    "test-schema-ref.py": "176e93658b60af217c5c851e2dceaf6cc843ef4766e4654ae3f98957b507704a"
   }
 }

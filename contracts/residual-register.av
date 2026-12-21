@@ -1,1 +1,47 @@
-{"schema": "av/typewriter/v1", "contract_id": "residual-register", "phase": "S7", "status": "contract-only", "date": "2026-12-12", "preserved_verdict": "NOT_EVALUATED", "description": "Residual register consolidation and CI-state mapping.", "fields": {"residual_inventory": {"type": "string", "definition": "residual_inventory"}, "ci_state_map": {"type": "string", "definition": "ci_state_map"}, "register_audit": {"type": "string", "definition": "register_audit"}}, "acceptance_criteria": ["residual_inventory rendered and verified", "ci_state_map rendered and verified", "register_audit rendered and verified"], "outputs": {"residual_inventory": {"path": "docs/ci-audit/residual-register-residual_inventory.md", "template": "README.md.tpl"}, "ci_state_map": {"path": "docs/ci-audit/residual-register-ci_state_map.md", "template": "README.md.tpl"}, "register_audit": {"path": "docs/ci-audit/residual-register-register_audit.md", "template": "README.md.tpl"}, "docs": {"path": "docs/ci-audit/residual-register-docs.md", "template": "README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "residual-register",
+  "phase": "S7",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Residual register consolidation and CI-state mapping.",
+  "fields": {
+    "residual_inventory": {
+      "type": "string",
+      "definition": "residual_inventory"
+    },
+    "ci_state_map": {
+      "type": "string",
+      "definition": "ci_state_map"
+    },
+    "register_audit": {
+      "type": "string",
+      "definition": "register_audit"
+    }
+  },
+  "acceptance_criteria": [
+    "residual_inventory rendered and verified",
+    "ci_state_map rendered and verified",
+    "register_audit rendered and verified"
+  ],
+  "outputs": {
+    "residual_inventory": {
+      "path": "docs/ci-audit/residual-register-residual_inventory.md",
+      "template": "README.md.tpl"
+    },
+    "ci_state_map": {
+      "path": "docs/ci-audit/residual-register-ci_state_map.md",
+      "template": "README.md.tpl"
+    },
+    "register_audit": {
+      "path": "docs/ci-audit/residual-register-register_audit.md",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/residual-register-docs.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

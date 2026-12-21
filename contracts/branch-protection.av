@@ -1,1 +1,38 @@
-{"schema":"av/typewriter/v1","contract_id":"branch-protection","phase":"S1","status":"contract-only","date":"2026-12-12","preserved_verdict":"NOT_EVALUATED","description":"Branch protection rules: required checks, signed commits, linear history, reviews.","fields":{"branch":{"type":"string","definition":"Protected branch name"},"required_checks":{"type":"array","definition":"Required status checks before merge"},"require_reviews":{"type":"integer","definition":"Minimum approving reviews"}},"acceptance_criteria":["all green S0 jobs are required checks","rules applied via API script"],"outputs":{"config":{"path":"docs/ci-audit/branch-protection.json","template":"README.md.tpl"},"docs":{"path":"docs/ci-audit/branch-protection.md","template":"README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "branch-protection",
+  "phase": "S1",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Branch protection rules: required checks, signed commits, linear history, reviews.",
+  "fields": {
+    "branch": {
+      "type": "string",
+      "definition": "Protected branch name"
+    },
+    "required_checks": {
+      "type": "array",
+      "definition": "Required status checks before merge"
+    },
+    "require_reviews": {
+      "type": "integer",
+      "definition": "Minimum approving reviews"
+    }
+  },
+  "acceptance_criteria": [
+    "all green S0 jobs are required checks",
+    "rules applied via API script"
+  ],
+  "outputs": {
+    "config": {
+      "path": "docs/ci-audit/branch-protection.json",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/branch-protection.md",
+      "template": "README.md.tpl"
+    }
+  }
+}

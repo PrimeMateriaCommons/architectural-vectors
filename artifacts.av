@@ -4,7 +4,7 @@
   "key_custody": "ephemeral-tmp-key (/tmp/av-keys/ml-dsa-87-private.pem, mode 0600); rotate to persistent Vault/OS-Keychain for production",
   "dag_ref": {
     "dag_index": 5,
-    "dag_root": "sha256:f416cf166ca42e94fa69aa0d793a05572a19381277e4223e42a635ff864d6c83"
+    "dag_root": "sha256:52b40648aa6c47f8d9100a999f4d98e1ece92dcbf00f8d46802a6af758953ea7"
   },
   "artifacts": {
     "av-cli": {

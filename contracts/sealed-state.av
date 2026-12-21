@@ -1,1 +1,47 @@
-{"schema": "av/typewriter/v1", "contract_id": "sealed-state", "phase": "S8", "status": "contract-only", "date": "2026-12-12", "preserved_verdict": "NOT_EVALUATED", "description": "Sealed state and preserved verdict: sealed-state attestation, sealed-joints inventory, release-seal script.", "fields": {"sealed_attestation": {"type": "string", "definition": "sealed_attestation"}, "sealed_joints": {"type": "string", "definition": "sealed_joints"}, "release_seal": {"type": "string", "definition": "release_seal"}}, "acceptance_criteria": ["sealed_attestation rendered and verified", "sealed_joints rendered and verified", "release_seal rendered and verified"], "outputs": {"sealed_attestation": {"path": "docs/ci-audit/sealed-state-sealed_attestation.md", "template": "README.md.tpl"}, "sealed_joints": {"path": "docs/ci-audit/sealed-state-sealed_joints.md", "template": "README.md.tpl"}, "release_seal": {"path": "docs/ci-audit/sealed-state-release_seal.md", "template": "README.md.tpl"}, "docs": {"path": "docs/ci-audit/sealed-state-docs.md", "template": "README.md.tpl"}}}
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "sealed-state",
+  "phase": "S8",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Sealed state and preserved verdict: sealed-state attestation, sealed-joints inventory, release-seal script.",
+  "fields": {
+    "sealed_attestation": {
+      "type": "string",
+      "definition": "sealed_attestation"
+    },
+    "sealed_joints": {
+      "type": "string",
+      "definition": "sealed_joints"
+    },
+    "release_seal": {
+      "type": "string",
+      "definition": "release_seal"
+    }
+  },
+  "acceptance_criteria": [
+    "sealed_attestation rendered and verified",
+    "sealed_joints rendered and verified",
+    "release_seal rendered and verified"
+  ],
+  "outputs": {
+    "sealed_attestation": {
+      "path": "docs/ci-audit/sealed-state-sealed_attestation.md",
+      "template": "README.md.tpl"
+    },
+    "sealed_joints": {
+      "path": "docs/ci-audit/sealed-state-sealed_joints.md",
+      "template": "README.md.tpl"
+    },
+    "release_seal": {
+      "path": "docs/ci-audit/sealed-state-release_seal.md",
+      "template": "README.md.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/sealed-state-docs.md",
+      "template": "README.md.tpl"
+    }
+  }
+}
