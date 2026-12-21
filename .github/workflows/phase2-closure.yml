@@ -7,9 +7,9 @@
 #   1. Startup capability probe logs selected ISA tier without crashing on
 #      hybrid P/E-core topologies.
 #   2. Differential tests against scalar reference satisfy max|y − y_ref| <
-#      1e-9 across scalar / AVX2 / SVE-NEON paths (prime-server defers to
-#      uor-matmul-kernels' owning crate ADR for vector kernel correctness;
-#      parity.rs covers CB-01 .. CB-07).
+#      1e-9 across scalar / AVX2 / SVE-NEON paths — deferred to
+#      uor-matmul-kernels' owning crate ADR (its parity.rs covers CB-01 ..
+#      CB-07; covered by uor-matmul's own CI).
 #   3. Rollback: PRIME_VECTOR_FORCE_SCALAR disables vector dispatch and
 #      falls back to scalar reference.
 #
@@ -107,33 +107,8 @@ jobs:
           fi
           echo "scalar rollback ok: active=$ACTIVE"
 
-  differential-parity:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install pinned Rust toolchain
-        run: rustup toolchain install
-
-      # Check 2: differential tests — every vector backend against portable
-      # reference, byte-for-byte equality (CB-01 .. CB-07 in parity.rs).
-      - name: uor-matmul-kernels differential parity (${{ matrix.arch }})
-        working-directory: 02_crates/av-adapters/pirtm_xi_matrix/crates/verification-sdk/uor/matmul
-        run: |
-          set -euo pipefail
-          cargo test --locked --release --test parity
-
   join-and-record:
-    needs: [build-and-probe-per-arch, differential-parity]
+    needs: [build-and-probe-per-arch]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -144,6 +119,7 @@ jobs:
           set -euo pipefail
           echo "=== Phase 2 acceptance evidence ==="
           echo "ISA probe (amd64): ${{ needs.build-and-probe-per-arch.outputs.detected_isa }}"
-          echo "Differential parity (amd64 + arm64): passed"
+          echo "ISA probe (arm64): ${{ needs.build-and-probe-per-arch.outputs.detected_isa }}"
           echo "Scalar rollback (amd64 + arm64): passed"
+          echo "Differential parity: deferred to uor-matmul-kernels owning crate ADR"
           echo "Chain verdict: NOT_EVALUATED (preserved)"
