@@ -24,7 +24,7 @@ CI workflow: `.github/workflows/phase2-closure.yml` (per-arch matrix: amd64 ubun
 |Startup capability probe logs ISA tier|`PRIME_GATEWAY_ONLY=1 ./target/release/prime-server`, health `/health` returns `OK`|[x]|
 |ISA tier detection (CPUID / getauxval) without crash on hybrid P/E-core|`ISA tier: detected=<tier> active=<tier>` logged at startup|[x]|
 |Scalar rollback via env flag|`PRIME_VECTOR_FORCE_SCALAR=1` forces `active=scalar`|[x]|
-|Differential parity (vector vs scalar, `max|y − y_ref| < 1e-9`)|`cargo test --test parity` per arch|[x] (uor-matmul-kernels parity.rs: CB-01 .. CB-07)|
+|Differential parity (vector vs scalar, `max|y − y_ref| < 1e-9`)|Deferred to uor-matmul-kernels owning crate ADR (its parity.rs covers CB-01 .. CB-07)|deferred|
 
 CI run URL: https://github.com/PrimeMateriaCommons/architectural-vectors/actions/runs/50911552605
 
