@@ -61,7 +61,7 @@ jobs:
         working-directory: 01_apps/prime-server
         run: |
           set -euo pipefail
-          PRIME_GATEWAY_ONLY=1 ./target/release/prime-server > /tmp/prime.log 2>&1 &
+          PRIME_GATEWAY_ONLY=true ./target/release/prime-server > /tmp/prime.log 2>&1 &
           SERVER_PID=$!
           # Give the gateway up to 10s to bind :8080 and answer /health.
           for i in $(seq 1 10); do
@@ -96,7 +96,7 @@ jobs:
         working-directory: 01_apps/prime-server
         run: |
           set -euo pipefail
-          PRIME_GATEWAY_ONLY=1 PRIME_VECTOR_FORCE_SCALAR=1 ./target/release/prime-server > /tmp/prime-scalar.log 2>&1 &
+          PRIME_GATEWAY_ONLY=true PRIME_VECTOR_FORCE_SCALAR=true ./target/release/prime-server > /tmp/prime-scalar.log 2>&1 &
           SERVER_PID=$!
           for i in $(seq 1 10); do
             if curl -fsS --max-time 2 http://localhost:8080/health > /dev/null 2>&1; then break; fi
