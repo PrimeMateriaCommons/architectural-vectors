@@ -25,6 +25,15 @@ tracing-subscriber = { version = "0.3.18", features = ["env-filter", "fmt", "jso
 anyhow = { version = "1.0.86" }
 thiserror = { version = "1.0.61" }
 clap = { version = "4.5", features = ["derive", "env"] }
+# Cryptographic primitives for key-derived .av names and signed resolver records.
+# Pinned per R6: no wildcards, no path, no Git, no dev-only substitutes.
+ed25519-dalek = { version = "2.2.0", features = ["std", "rand_core"] }
+signature = "2.0.0"
+sha3 = "0.12.0"
+base32 = "1.0.0"
+base64 = "0.22.1"
+hex = "0.4.3"
+rand = "0.8.5"
 
 [dev-dependencies]
 reqwest = { version = "0.12.12", features = ["json", "rustls-tls"] }
