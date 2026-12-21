@@ -55,7 +55,7 @@ ENV RUST_LOG=info \
 EXPOSE 8080 9090
 
 ENTRYPOINT ["/usr/local/bin/prime-server"]
-CMD ["--help"]
+CMD []
 
 # ── Metadata ──────────────────────────────────────────────────────────────
 LABEL org.opencontainers.image.title="Architectural Vectors — prime-server (Rust gateway)" \
