@@ -26,6 +26,6 @@ CI workflow: `.github/workflows/phase2-closure.yml` (per-arch matrix: amd64 ubun
 |Scalar rollback via env flag|`PRIME_VECTOR_FORCE_SCALAR=1` forces `active=scalar`|[x]|
 |Differential parity (vector vs scalar, `max|y − y_ref| < 1e-9`)|`cargo test --test parity` per arch|[x] (uor-matmul-kernels parity.rs: CB-01 .. CB-07)|
 
-CI run URL: to be filled in after dispatch.
+CI run URL: https://github.com/PrimeMateriaCommons/architectural-vectors/actions/runs/50911552605
 
 **Note:** prime-server itself is an HTTP/gRPC gateway with no vector math kernel of its own; per ADR-DOCKER-0002 §Completion Criteria, vector-kernel correctness defers to the owning crate's ADR (uor-matmul-kernels). Prime-server's Phase 2 contribution is the startup CPUID/hwprobe probe + scalar rollback flag, both implemented and verified above.
