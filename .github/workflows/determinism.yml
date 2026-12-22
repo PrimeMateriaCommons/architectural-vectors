@@ -1,0 +1,67 @@
+name: cross-architecture-determinism
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/determinism.yml"
+      - "01_apps/prime-server/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-manifest:
+    name: Runtime vectors (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust 1.89.0
+        run: rustup toolchain install 1.89.0
+
+      - name: Generate deterministic runtime manifest (${{ matrix.arch }})
+        working-directory: 01_apps/prime-server
+        run: |
+          set -euo pipefail
+          mkdir -p manifest
+          cargo +1.89.0 test --locked --release --bin prime-server \
+            av_record::tests::emits_cross_arch_determinism_manifest \
+            -- --exact --nocapture 2>&1 | tee /tmp/determinism-test.log
+          sed -n 's/^AV_DETERMINISM_MANIFEST=//p' /tmp/determinism-test.log \
+            > manifest/manifest.json
+          test "$(wc -l < manifest/manifest.json)" -eq 1
+          python3 -m json.tool manifest/manifest.json > /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest-${{ matrix.arch }}
+          path: 01_apps/prime-server/manifest/manifest.json
+          if-no-files-found: error
+
+  compare-manifests:
+    name: Compare amd64 and arm64 runtime vectors
+    needs: build-manifest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manifest-*
+          path: .
+          merge-multiple: false
+
+      - name: Compare runtime manifests
+        run: |
+          set -euo pipefail
+          diff -u manifest-amd64/manifest.json manifest-arm64/manifest.json
+          echo "amd64 and arm64 runtime vector manifests are identical"

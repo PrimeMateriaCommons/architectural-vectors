@@ -277,4 +277,38 @@ mod tests {
         let h3 = content_hash(b"world");
         assert_ne!(h1, h3);
     }
+
+    #[test]
+    fn emits_cross_arch_determinism_manifest() {
+        // A fixed test-only key keeps the signature stable across runners.
+        let signing_key = SigningKey::from_bytes(&[7; 32]);
+        let name = AvName::from_key(&signing_key.verifying_key());
+        let record = build_record(
+            &name,
+            &signing_key,
+            1,
+            1_734_787_200,
+            3600,
+            &["relay1.av".to_string(), "relay2.av".to_string()],
+            &content_hash(b"architectural-vectors-determinism-v1"),
+        );
+        assert!(verify_record(&record, 1_734_787_200 + 1).is_ok());
+
+        let manifest = serde_json::json!({
+            "schema": "prime-server-determinism/v1",
+            "vectors": {
+                "content_hash_hello": content_hash(b"hello"),
+                "resolver_record": {
+                    "canonical": String::from_utf8(canonical_bytes(&record)).unwrap(),
+                    "content_hash": record.content_hash,
+                    "name": record.name,
+                    "signature": record.sig.value,
+                }
+            }
+        });
+        println!(
+            "AV_DETERMINISM_MANIFEST={}",
+            serde_json::to_string(&manifest).unwrap()
+        );
+    }
 }
