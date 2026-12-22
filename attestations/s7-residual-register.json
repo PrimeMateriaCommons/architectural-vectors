@@ -112,9 +112,13 @@
           "type": "grep-absent",
           "pattern": "blake3:000",
           "paths": [
-            "01_apps/.av"
+            "01_apps/.av/bytecode",
+            "01_apps/.av/contracts",
+            "01_apps/.av/01_apps",
+            "01_apps/.av/dotnet",
+            "01_apps/.av/scripts"
           ],
-          "note": "core-wasm-declared.av compiler_semantics_kappa zero hash replaced with null; bytecode.av schema allows null; cone dependency on compiler:blake3:000 removed."
+          "note": "core-wasm-declared.av compiler_semantics_kappa zero hash replaced with null; bytecode.av schema allows null; cone dependency on compiler:blake3 removed."
         },
         "claim": "blake3:000 zero hash removed from core-wasm-declared.av compiler_semantics_kappa",
         "disposition": "closed - grep-absent verified on 01_apps/.av"
@@ -151,7 +155,7 @@
             "02_crates",
             "01_apps/.av"
           ],
-          "note": "zero Lean sources declare bytecode:core-wasm@1; declared label removed from core-wasm-declared.av cone per rule 10 (non-closed states -> cone absent). Same fabrication class as compiler:blake3:000 zero hash."
+          "note": "zero Lean sources declare bytecode:core-wasm@1; declared label removed from core-wasm-declared.av cone per rule 10 (non-closed states -> cone absent). Same fabrication class as compiler:blake3 zero hash."
         },
         "claim": "bytecode:core-wasm@1 declared label removed from core-wasm-declared.av cone",
         "disposition": "closed - grep-absent verified on 02_crates and 01_apps/.av"

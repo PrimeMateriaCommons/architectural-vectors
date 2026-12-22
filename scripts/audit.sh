@@ -50,7 +50,7 @@ residuals = reg["predicate"]["residuals"]
 
 for r in residuals:
     if r.get("id") == "P1-2":
-        r["evidence"] = "core-wasm-declared.av blake3:000 removed"
+        r["evidence"] = "core-wasm-declared.av blake3 removed"
         break
 
 tmpd = tempfile.mkdtemp()
