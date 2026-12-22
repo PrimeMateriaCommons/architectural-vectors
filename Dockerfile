@@ -9,17 +9,6 @@ FROM rust:1.89-bookworm AS builder
 ARG TARGETPLATFORM
 ARG BUILDPLATFORM
 
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    clang \
-    lld \
-    mold \
-    pkg-config \
-    libssl-dev \
-    protobuf-compiler \
-    cmake \
-    && rm -rf /var/lib/apt/lists/*
-
 # prime-server is its own Cargo workspace (01_apps/prime-server/), excluded
 # from the root workspace. Build it here.
 WORKDIR /app/prime-server
