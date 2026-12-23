@@ -1,0 +1,208 @@
+name: p1-docker-sovereign-closure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/primemateriacommons/architectural-vectors.av/av-sovereign
+  TAG: p1-proof-${{ github.sha }}
+
+jobs:
+  build-per-arch:
+    name: Build and attest (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and inspect (${{ matrix.arch }})
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          evidence_dir="$RUNNER_TEMP/p1-evidence"
+          mkdir -p "$evidence_dir"
+          image_ref="${IMAGE}:${TAG}-${ARCH}"
+
+          docker buildx bake docker-sovereign --push \
+            --set "docker-sovereign.platform=linux/${ARCH}" \
+            --set "docker-sovereign.tags=${image_ref}" \
+            --set "docker-sovereign.attest=type=provenance,mode=max" \
+            --metadata-file "$evidence_dir/build-metadata.json"
+
+          image_digest="$(jq -er '."docker-sovereign"."containerimage.digest"' "$evidence_dir/build-metadata.json")"
+          docker buildx imagetools inspect "$image_ref" --raw > "$evidence_dir/manifest.json"
+          docker buildx imagetools inspect "$image_ref" --format '{{json .SBOM}}' > "$evidence_dir/sbom.json"
+          docker buildx imagetools inspect "$image_ref" --format '{{json .Provenance}}' > "$evidence_dir/provenance.json"
+          jq -e '. != null' "$evidence_dir/sbom.json" > /dev/null
+          jq -e '. != null' "$evidence_dir/provenance.json" > /dev/null
+
+          ARCH="$ARCH" IMAGE_REF="$image_ref" IMAGE_DIGEST="$image_digest" \
+            DOCKER_AV_FILE_SHA256="$(sha256sum docker.av | cut -d' ' -f1)" \
+            DOCKER_AV_DIGEST="$(jq -er '.manifest_list_sha256' docker.av)" \
+            DOCKER_AV_IMAGE="$(jq -er '.image' docker.av)" \
+            PROVENANCE_FILE="$evidence_dir/provenance.json" \
+            EVIDENCE_FILE="$evidence_dir/evidence-${ARCH}.json" \
+            python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          provenance = json.loads(Path(os.environ["PROVENANCE_FILE"]).read_text())
+          materials = []
+
+          def visit(value):
+              if isinstance(value, dict):
+                  uri = value.get("uri")
+                  digest = value.get("digest")
+                  if isinstance(uri, str) and "docker.av" in uri.lower():
+                      materials.append({"uri": uri, "digest": digest})
+                  for child in value.values():
+                      visit(child)
+              elif isinstance(value, list):
+                  for child in value:
+                      visit(child)
+
+          visit(provenance)
+          evidence = {
+              "architecture": os.environ["ARCH"],
+              "image_ref": os.environ["IMAGE_REF"],
+              "image_digest": os.environ["IMAGE_DIGEST"],
+              "docker_av_image": os.environ["DOCKER_AV_IMAGE"],
+              "docker_av_manifest_list_sha256": os.environ["DOCKER_AV_DIGEST"],
+              "docker_av_file_sha256": os.environ["DOCKER_AV_FILE_SHA256"],
+              "docker_av_materials": materials,
+          }
+          Path(os.environ["EVIDENCE_FILE"]).write_text(json.dumps(evidence, indent=2) + "\n")
+          print(json.dumps(evidence, indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p1-evidence-${{ matrix.arch }}
+          path: ${{ runner.temp }}/p1-evidence/
+          if-no-files-found: error
+
+  compare-declared-digest:
+    name: Compare ARM64 and multi-arch digests with docker.av
+    needs: build-per-arch
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Join architectures and compare digests
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create --tag "${IMAGE}:${TAG}" \
+            "${IMAGE}:${TAG}-amd64" "${IMAGE}:${TAG}-arm64"
+          docker buildx imagetools inspect "${IMAGE}:${TAG}" --raw > "$RUNNER_TEMP/index.json"
+
+          jq -e '
+            [.manifests[]?.platform
+              | select(.os == "linux")
+              | "\(.os)/\(.architecture)"]
+            | (index("linux/amd64") != null) and (index("linux/arm64") != null)
+          ' "$RUNNER_TEMP/index.json" > /dev/null
+
+          digest_for() {
+            docker buildx imagetools inspect "$1" | sed -n 's/^Digest: //p' | head -n 1
+          }
+          arm64_digest="$(digest_for "${IMAGE}:${TAG}-arm64")"
+          index_digest="$(digest_for "${IMAGE}:${TAG}")"
+          declared_digest="$(jq -er '.manifest_list_sha256' docker.av)"
+          {
+            echo "## P1-8 digest comparison"
+            echo "- ARM64 image digest: \`${arm64_digest}\` (platform-specific; not directly comparable to a manifest-list digest)"
+            echo "- Published multi-arch index digest: \`${index_digest}\`"
+            echo "- docker.av manifest_list_sha256: \`${declared_digest}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$index_digest" != "$declared_digest" ]]; then
+            echo "::error::P1-8 digest comparison did not match docker.av; residual status must remain open."
+            exit 1
+          fi
+
+  inspect-provenance-binding:
+    name: Verify docker.av provenance binding
+    needs: build-per-arch
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p1-evidence-*
+          path: evidence
+          merge-multiple: true
+
+      - name: Check image reference and provenance materials
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          declaration = json.loads(Path("docker.av").read_text())
+          expected_digest = declaration["manifest_list_sha256"]
+          expected_image = declaration["image"]
+          evidence_files = sorted(Path("evidence").glob("evidence-*.json"))
+          if len(evidence_files) != 2:
+              raise SystemExit(f"Expected evidence from both architectures; found {len(evidence_files)}")
+
+          failures = []
+          for path in evidence_files:
+              evidence = json.loads(path.read_text())
+              image_matches = evidence["image_ref"] == expected_image
+              digest_matches = any(
+                  expected_digest.removeprefix("sha256:") in json.dumps(material.get("digest", {}))
+                  for material in evidence["docker_av_materials"]
+              )
+              print(
+                  f'{evidence["architecture"]}: declared-image-match={image_matches}, '
+                  f'docker.av-material-digest-match={digest_matches}, '
+                  f'materials={evidence["docker_av_materials"]}'
+              )
+              if not image_matches:
+                  failures.append(f'{evidence["architecture"]}: pushed image ref differs from docker.av')
+              if not digest_matches:
+                  failures.append(f'{evidence["architecture"]}: provenance lacks the declared docker.av digest material')
+
+          with open(Path("evidence") / "provenance-summary.md", "w") as summary:
+              summary.write("## P1-9 provenance binding\n")
+              summary.write(f"- Declared image: `{expected_image}`\n")
+              summary.write(f"- Declared manifest digest: `{expected_digest}`\n")
+              summary.write(f"- Result: {'FAIL' if failures else 'PASS'}\n")
+              for failure in failures:
+                  summary.write(f"- {failure}\n")
+          with open(Path("evidence") / "provenance-summary.md") as summary:
+              print(summary.read())
+          if failures:
+              for failure in failures:
+                  print(f"::error::{failure}")
+              sys.exit(1)
+          PY
+          cat evidence/provenance-summary.md >> "$GITHUB_STEP_SUMMARY"

@@ -52,7 +52,7 @@ jobs:
 
       - name: Build & push rust-av + node-av (${{ matrix.arch }})
         run: |
-          docker buildx bake --push \
+          docker buildx bake --push rust-av node-av \
             --set=rust-av.platform=linux/${{ matrix.arch }} \
             --set=rust-av.tags=${REGISTRY}/${REPO}/prime-server:${TAG}-${{ matrix.arch }} \
             --set=node-av.platform=linux/${{ matrix.arch }} \
