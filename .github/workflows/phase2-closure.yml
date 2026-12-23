@@ -49,7 +49,7 @@ jobs:
         run: rustup toolchain install
 
       - name: Build prime-server binary (${{ matrix.arch }})
-        working-directory: 01_apps/prime-server
+        working-directory: apps/prime-server
         run: |
           set -euo pipefail
           cargo build --locked --release --bin prime-server
@@ -58,7 +58,7 @@ jobs:
       # Run gateway-only so we can inspect the log line and exit cleanly.
       - name: Startup CPUID probe — ISA tier logged (${{ matrix.arch }})
         id: probe
-        working-directory: 01_apps/prime-server
+        working-directory: apps/prime-server
         run: |
           set -euo pipefail
           PRIME_GATEWAY_ONLY=true ./target/release/prime-server > /tmp/prime.log 2>&1 &
@@ -93,7 +93,7 @@ jobs:
 
       # Check 3: scalar rollback via env flag forces scalar path.
       - name: Scalar fallback via PRIME_VECTOR_FORCE_SCALAR (${{ matrix.arch }})
-        working-directory: 01_apps/prime-server
+        working-directory: apps/prime-server
         run: |
           set -euo pipefail
           PRIME_GATEWAY_ONLY=true PRIME_VECTOR_FORCE_SCALAR=true ./target/release/prime-server > /tmp/prime-scalar.log 2>&1 &

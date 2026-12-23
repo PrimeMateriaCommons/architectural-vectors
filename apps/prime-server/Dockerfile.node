@@ -1,5 +1,5 @@
 # Dockerfile for prime-server Node mail server (Phase 1 — two-image split)
-# Build context: 01_apps/prime-server
+# Build context: apps/prime-server
 # Base: gcr.io/distroless/nodejs24-debian12:nonroot (Node + glibc, shell-less)
 # Runs: node --experimental-strip-types src/main.ts (the committed TypeScript sources;
 # dist/*.js still carry .ts import specifiers, so plain "node dist/main.js" fails)

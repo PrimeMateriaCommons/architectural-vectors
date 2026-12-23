@@ -13,7 +13,7 @@ target "rust-av" {
 }
 
 target "node-av" {
-  context    = "01_apps/prime-server"
+  context    = "apps/prime-server"
   dockerfile = "Dockerfile.node"
   platforms  = ["linux/amd64", "linux/arm64"]
   attest     = ["type=sbom", "type=provenance"]

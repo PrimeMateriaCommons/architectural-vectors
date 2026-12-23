@@ -1,10 +1,15 @@
 name: cross-architecture-determinism
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/determinism.yml"
+      - "apps/prime-server/**"
   pull_request:
     paths:
       - ".github/workflows/determinism.yml"
-      - "01_apps/prime-server/**"
+      - "apps/prime-server/**"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +35,7 @@ jobs:
         run: rustup toolchain install 1.89.0
 
       - name: Generate deterministic runtime manifest (${{ matrix.arch }})
-        working-directory: 01_apps/prime-server
+        working-directory: apps/prime-server
         run: |
           set -euo pipefail
           mkdir -p manifest
@@ -45,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: manifest-${{ matrix.arch }}
-          path: 01_apps/prime-server/manifest/manifest.json
+          path: apps/prime-server/manifest/manifest.json
           if-no-files-found: error
 
   compare-manifests:

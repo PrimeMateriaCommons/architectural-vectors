@@ -9,14 +9,14 @@ FROM rust:1.89-bookworm AS builder
 ARG TARGETPLATFORM
 ARG BUILDPLATFORM
 
-# prime-server is its own Cargo workspace (01_apps/prime-server/), excluded
+# prime-server is its own Cargo workspace (apps/prime-server/), excluded
 # from the root workspace. Build it here.
 WORKDIR /app/prime-server
 
 # Copy prime-server manifests and source
-COPY 01_apps/prime-server/Cargo.toml 01_apps/prime-server/Cargo.lock ./
-COPY 01_apps/prime-server/src ./src
-COPY 01_apps/prime-server/ ./
+COPY apps/prime-server/Cargo.toml apps/prime-server/Cargo.lock ./
+COPY apps/prime-server/src ./src
+COPY apps/prime-server/ ./
 
 # Build the gateway binary with plain cargo build (cargo-chef requires rustc
 # >= 1.86 and is incompatible with rust:1.85-bookworm; not needed for closure)
