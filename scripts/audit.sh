@@ -751,6 +751,7 @@ run_check "kappa-bundle-non-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bu
 
 # docker.av bound to the buildable docker-sovereign target (Dockerfile.av).
 run_check "docker-av-signature" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/docker.av.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
+run_check "gate-flags-enforcement" timeout 60 python3 "${SCRIPTS}/test-gate-flags-enforcement.py"
 
 # =====================================================================
 # Existing cone_state attestation validation (inline python).
