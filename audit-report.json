@@ -1,12 +1,12 @@
 {
   "overall": "pass",
-  "total": 29,
-  "passed": 29,
+  "total": 30,
+  "passed": 30,
   "failed": 0,
   "fail_name": "",
   "fail_stderr": "",
   "skips": [],
-  "audit_sha256": "sha256:804159b26925ac68409c06b7f8a4895ff0ad894a56cb352fa9303a72f0e31f51",
+  "audit_sha256": "sha256:ab60ae9fd60032e172ca29a324bd2ecd658a72aef98b101335f489ad44a0ac9b",
   "manifest_hash": "sha256:30970393543f8dea5d448fe91e882a6e6e85b6885393fd5971e11e48b100aa58",
   "checks": [
     {
@@ -141,6 +141,11 @@
     },
     {
       "name": "docker-av-signature",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "gate-flags-enforcement",
       "exit": 0,
       "status": "pass"
     },
