@@ -1,12 +1,12 @@
 {
   "overall": "pass",
-  "total": 28,
-  "passed": 28,
+  "total": 29,
+  "passed": 29,
   "failed": 0,
   "fail_name": "",
   "fail_stderr": "",
   "skips": [],
-  "audit_sha256": "sha256:17c2d26460ec8eb9d6063c01d892eb3d36863c52828eb6fd7e2bfe7e0b12ecac",
+  "audit_sha256": "sha256:6dd09219ee3752cb5cdd6d2ebbbd0082bfc4d8d979bd2dbd3ad649dd7c218052",
   "manifest_hash": "sha256:30970393543f8dea5d448fe91e882a6e6e85b6885393fd5971e11e48b100aa58",
   "checks": [
     {
@@ -136,6 +136,11 @@
     },
     {
       "name": "kappa-bundle-non-locking",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "docker-av-signature",
       "exit": 0,
       "status": "pass"
     },

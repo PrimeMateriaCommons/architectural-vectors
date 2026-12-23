@@ -4,6 +4,7 @@
   "manifest_list_sha256": "sha256:c6243a06dce1ed9775a5a6d7034f0ace43bf362042b0ae30a408c6819064e02e",
   "config_sha256": "sha256:a977ba48de6ead62930bc9b43e86128ce431c454f4d4dd776b14ece4a3b2b952",
   "dockerfile": "Dockerfile.av",
+  "bake_target": "docker-sovereign",
   "s8_dag_root": "sha256:52b40648aa6c47f8d9100a999f4d98e1ece92dcbf00f8d46802a6af758953ea7",
   "verdict": "NOT_EVALUATED"
 }

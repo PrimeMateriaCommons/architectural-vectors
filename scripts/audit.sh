@@ -155,6 +155,40 @@ finally:
     shutil.rmtree(tmpd, ignore_errors=True)
 PYEOF
 
+  # Negative control 4: tampered docker.av.sig → docker-av-signature must refuse.
+  self_test_check "self-test-docker-av-signature-tampered-refused" python3 - "${AV_DIR}" << 'PYEOF'
+import json, os, sys, tempfile, shutil, subprocess
+
+av_dir = sys.argv[1]
+scripts = os.path.join(av_dir, "scripts")
+pubkey = os.path.join(av_dir, "keys", "ml-dsa-87-public.pem")
+sig_path = os.path.join(av_dir, "docker.av.sig")
+
+tmpd = tempfile.mkdtemp()
+try:
+    # Tamper: flip one byte of the bundled payload so the signature no longer matches.
+    blob = json.load(open(sig_path, encoding="utf-8"))
+    blob = json.loads(json.dumps(blob))
+    bundle = blob["bundle"]
+    # Mutate a scalar in the bundle, re-serialize to the canonical JCS form would differ,
+    # but for the tamper test we simply change a value and keep the old signature.
+    bundle["image"] = (bundle.get("image", "") or "") + "-tampered"
+    json.dump(bundle, blob)
+
+    # Write tampered sig to a temp file and run the verifier against it.
+    tampered_sig = os.path.join(tmpd, "docker.av.sig")
+    json.dump(blob, open(tampered_sig, "w"), indent=2)
+
+    r = subprocess.run(["node", os.path.join(scripts, "verify-kappa-bundle.mjs"), tampered_sig, pubkey],
+                       capture_output=True, text=True)
+    if r.returncode == 0:
+        print("SELF-TEST FAIL: gate accepted tampered docker.av.sig — docker-av-signature refuse path broken", file=sys.stderr)
+        sys.exit(1)
+    print("SELF-TEST PASS: tampered docker.av.sig refused (docker-av-signature exit 1)")
+finally:
+    shutil.rmtree(tmpd, ignore_errors=True)
+PYEOF
+
   if [[ -n "${SELF_TEST_FAIL}" ]]; then
     echo "SELF-TEST SUMMARY: ${SELF_TEST_PASS}/${SELF_TEST_TOTAL} PASS, 1 FAIL (${SELF_TEST_FAIL})" >&2
     exit 1
@@ -714,6 +748,9 @@ run_check "schema-ref" timeout 60 python3 "${SCRIPTS}/test-schema-ref.py"
 
 run_check "kappa-bundle-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
 run_check "kappa-bundle-non-locking" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/attestations/kappa-non-locking.json.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
+
+# docker.av bound to the buildable docker-sovereign target (Dockerfile.av).
+run_check "docker-av-signature" timeout 60 node "${SCRIPTS}/verify-kappa-bundle.mjs" "${AV_DIR}/docker.av.sig" "${AV_DIR}/keys/ml-dsa-87-public.pem"
 
 # =====================================================================
 # Existing cone_state attestation validation (inline python).

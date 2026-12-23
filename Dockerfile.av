@@ -1,19 +1,54 @@
-# Multi-stage production-grade Sovereign Stack OCI image (docker.av)
-FROM rust:1.85-slim AS rust-builder
-WORKDIR /src
-COPY crates /src
-COPY .cargo-cache /usr/local/cargo
-RUN cargo build --offline -p av-cli --release
+# Multi-stage `av-sovereign` gateway image (docker.av)
+# Build: docker buildx bake --load docker-sovereign   (emits linux/amd64 + linux/arm64, sbom + provenance)
+# Run (gateway only): docker run --rm -e PRIME_GATEWAY_ONLY=true -p 8080:8080 av-sovereign:0.1.0-pre-release
+#
+# ADR-DOCKER-0001 two-image topology: this image is the Rust prime-server gateway
+# bundled with the .av contract artifacts (artifacts.av + signature) and the
+# ML-DSA-87 public keys. The Node mail/DNS service ships in the separate node-av
+# image (Dockerfile.node) and talks over the network, not via subprocess.
+# Shell-less distroless: no bash/curl inside; probe /health from outside.
 
-FROM node:22-slim AS runtime
-RUN groupadd -r sovereign && useradd -r -g sovereign sovereign
+# ── Stage 1: builder — compile the prime-server gateway binary ─────────────────
+FROM rust:1.89-bookworm AS builder
+
+WORKDIR /app/prime-server
+
+# prime-server is its own Cargo workspace (apps/prime-server/), excluded from
+# the root workspace. Build it here. No external C deps are required by any
+# prime-server dependency (pure Rust + rustls), so no apt-get toolchain is needed.
+COPY apps/prime-server/Cargo.toml apps/prime-server/Cargo.lock ./
+COPY apps/prime-server/src ./src
+
+RUN cargo build --release --locked --bin prime-server
+
+# ── Stage 2: runtime — distroless cc, nonroot, gateway + .av bundle ───────────
+FROM gcr.io/distroless/cc-debian12:nonroot
+
 WORKDIR /app
-COPY --from=rust-builder /src/target/release/av /usr/local/bin/av
-COPY apps/prime-server /app/prime-server
-COPY apps/sovereign-workstation/dist /app/sovereign-workstation/dist
-COPY apps/.av/artifacts.av /app/.av/artifacts.av
-COPY apps/.av/artifacts.av.sig /app/.av/artifacts.av.sig
-COPY apps/.av/keys/ml-dsa-87-public.pem /app/.av/keys/ml-dsa-87-public.pem
-USER sovereign
-EXPOSE 8443
-CMD ["node", "--experimental-strip-types", "/app/prime-server/src/main.ts"]
+
+# Rust gateway binary (same build as rust-av).
+COPY --from=builder /app/prime-server/target/release/prime-server /usr/local/bin/prime-server
+
+# .av contract artifacts and their offline signature, plus the verifying key.
+COPY artifacts.av /app/.av/artifacts.av
+COPY artifacts.av.sig /app/.av/artifacts.av.sig
+COPY keys/ml-dsa-87-public.pem /app/.av/keys/ml-dsa-87-public.pem
+
+# Gateway-only mode: the Node mail server lives in the separate node-av image.
+ENV RUST_LOG=info \
+    RUST_BACKTRACE=1 \
+    PRIME_GATEWAY_ONLY=true \
+    # ADR-DOCKER-0002 rollback: 1 disables vector dispatch, falls back to scalar.
+    PRIME_VECTOR_FORCE_SCALAR=false
+
+EXPOSE 8080 9090
+
+ENTRYPOINT ["/usr/local/bin/prime-server"]
+CMD []
+
+# ── Metadata ──────────────────────────────────────────────────────────────────
+LABEL org.opencontainers.image.title="Architectural Vectors — av-sovereign gateway" \
+      org.opencontainers.image.description="Rust prime-server gateway bound to the .av sealed artifacts; Node mail served by node-av image" \
+      org.opencontainers.image.vendor="Architectural Vectors Contributors" \
+      org.opencontainers.image.licenses="Apache-2.0 OR MIT" \
+      org.opencontainers.image.source="https://github.com/architectural-vectors/archi-vectors"
