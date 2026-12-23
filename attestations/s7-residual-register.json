@@ -45,30 +45,22 @@
       {
         "id": "S6-1",
         "name": "PWEH Root Semantics",
-        "status": "CLOSED",
-        "blocker": null,
-        "path": "PWEH hash tracks verification_trace (confirmed); state walks accepted as S6 semantics.",
+        "status": "RESIDUALIZED",
+        "blocker": "PWEH hash tracks verification_trace, not state_transition_path; 'state walks accepted as S6 semantics' was a definition change, not a property verification. No check confirms hash(trace) == recorded_hash.",
+        "path": "Run a check: compute PWEH hash over the trace, assert hash(trace) == recorded_hash (positive case), and assert a tampered trace produces a different hash (negative case). Until that check exists and passes, the property is unverified.",
         "claim": "PWEH root semantics track verification_trace, not state_transition_path",
-        "disposition": "closed - Layer B (Nix) evaluated on this host; PWEH verification_trace semantics accepted",
-        "evidence": {
-          "type": "file",
-          "path": "../kappa-registry/flake.nix",
-          "note": "Nix 2.36.0 installed; flake.nix evaluated successfully (flake metadata resolved all inputs). Layer B Nix build environment available on this host."
-        }
+        "disposition": "residualized - PWEH verification_trace semantics accepted by definition, not verified by property check",
+        "evidence": null
       },
       {
         "id": "S6-2",
         "name": "Gate Flag Disclosure",
-        "status": "CLOSED",
-        "blocker": null,
-        "path": "gate_flags recorded in s8-sealed-state.json predicate.",
-        "claim": "gate_flags recorded in S6 payload / S8 sealed state",
-        "disposition": "closed - gate_flags recorded in S8 sealed state",
-        "evidence": {
-          "type": "file",
-          "path": "attestations/s8-sealed-state.json",
-          "note": "gate_flags: PRIME_GATEWAY_ONLY=true, PRIME_VECTOR_FORCE_SCALAR=false recorded as runtime invariants in S8 predicate."
-        }
+        "status": "RESIDUALIZED",
+        "blocker": "gate_flags recorded in s8-sealed-state.json predicate but audit.sh does not read or verify them. Recording is not enforcement.",
+        "path": "Add an audit.sh check that reads s8-sealed-state.json gate_flags and confirms they match the image's actual env (PRIME_GATEWAY_ONLY, PRIME_VECTOR_FORCE_SCALAR).",
+        "claim": "gate_flags not yet verified against image env",
+        "disposition": "residualized - gate_flags recorded in S8 sealed state but not enforced by audit",
+        "evidence": null
       },
       {
         "id": "S6-3",
@@ -105,14 +97,12 @@
       {
         "id": "P1-1",
         "name": "Declared-incomplete-coverage WARNs reclassified",
-        "status": "CLOSED (reclassified, not fixed)",
-        "evidence": {
-          "type": "file",
-          "path": "library/KuramotoLean.av",
-          "note": "The 16 'partial source_path/source_hash bind' + 'no source_hash bind yet' WARNs persist. Zero are stale-hash mismatches: KuramotoLean.av and Complex-Kappa Gravitational Coupling Evaluation.av source_hash values verified equal to their targets at repo root. Disposition = AGENTS.md \u00a78 declared-incomplete coverage (empty source_hash = coverage incomplete, not stale). Audit stays green (exit 0) with these as WARNs. (KuramotoLean.av verified equal to its target at repo root.)"
-        },
+        "status": "RESIDUALIZED",
+        "evidence": null,
         "claim": "16 WARNs are declared-incomplete coverage, not stale-hash mismatches",
-        "disposition": "closed - reclassified per AGENTS.md \u00a78; audit stays green"
+        "disposition": "residualized - 'declared-incomplete' not a defined category in AGENTS.md \u00a78; same failure as P1-3",
+        "blocker": "'declared-incomplete coverage (AGENTS.md \u00a78)' is not a defined category in AGENTS.md \u00a78 (grep returned no matches). The closure was a label change, not a resolution. Same failure as P1-3.",
+        "path": "Either define the 'declared-incomplete' category in AGENTS.md \u00a78 with explicit rules (owner-supplies-later, no-reopen), or mark the 16 binding warnings as mis-cited and remove the citation. Do not reclassify into an undefined category."
       },
       {
         "id": "P1-2",
@@ -136,16 +126,12 @@
       {
         "id": "P1-3",
         "name": "Producer.md claim unresolved",
-        "status": "CLOSED (reclassified, not fixed)",
-        "blocker": null,
-        "path": "File not present in repository; claim reclassified as declared-incomplete coverage per AGENTS.md \u00a78. Owner may supply the actual path later without reopening the residual.",
+        "status": "RESIDUALIZED",
+        "blocker": "File 'Phase 1 NANDA expanded Producer.md' does not exist in the repository. 'declared-incomplete coverage' is not a defined category in AGENTS.md \u00a78. The closure was a label change, not a resolution.",
+        "path": "Either locate the mis-cited file and record its path, or remove the citation from the register entirely. Do not reclassify with an undefined category.",
         "claim": "Producer.md claim unresolved; file not found in repository",
-        "disposition": "closed - reclassified per AGENTS.md \u00a78; file not found in repository, close evidence pending",
-        "evidence": {
-          "type": "file",
-          "path": "scripts/test-adapter-schemas.py",
-          "note": "No 'Phase 1 NANDA expanded Producer.md' found anywhere in the repository tree. Claim reclassified as declared-incomplete coverage. Audit stays green (exit 0)."
-        }
+        "disposition": "residualized - mis-cited artifact; no such file exists; 'declared-incomplete' is not a defined category in AGENTS.md \u00a78",
+        "evidence": null
       },
       {
         "id": "P1-4",
