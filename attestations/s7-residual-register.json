@@ -28,7 +28,9 @@
           "note": "primary_hash (d9166169...) and secondary_hash (7a905844...) declared in artifacts.av."
         },
         "claim": "primary and secondary hashes declared in artifacts.av",
-        "disposition": "closed - dual-hash declaration verified"
+        "disposition": "closed - dual-hash declaration verified",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "S4-5",
@@ -40,7 +42,9 @@
           "note": "release: pre-release declared in artifacts.av."
         },
         "claim": "release declared as pre-release in artifacts.av",
-        "disposition": "closed - pre-release status documented"
+        "disposition": "closed - pre-release status documented",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "S6-1",
@@ -50,7 +54,9 @@
         "path": "Run a check: compute PWEH hash over the trace, assert hash(trace) == recorded_hash (positive case), and assert a tampered trace produces a different hash (negative case). Until that check exists and passes, the property is unverified.",
         "claim": "PWEH root semantics track verification_trace, not state_transition_path",
         "disposition": "residualized - PWEH verification_trace semantics accepted by definition, not verified by property check",
-        "evidence": null
+        "evidence": null,
+        "severity": "medium",
+        "criticality": "medium"
       },
       {
         "id": "S6-2",
@@ -60,7 +66,9 @@
         "path": "Add an audit.sh check that reads s8-sealed-state.json gate_flags and confirms they match the image's actual env (PRIME_GATEWAY_ONLY, PRIME_VECTOR_FORCE_SCALAR).",
         "claim": "gate_flags not yet verified against image env",
         "disposition": "residualized - gate_flags recorded in S8 sealed state but not enforced by audit",
-        "evidence": null
+        "evidence": null,
+        "severity": "medium",
+        "criticality": "medium"
       },
       {
         "id": "S6-3",
@@ -69,7 +77,9 @@
         "blocker": "ALP gate evaluated mock_manifest, not live_qpu.",
         "path": "Requires physical QPU integration (future hardware milestone).",
         "claim": "ALP gate evaluated mock_manifest, not live_qpu",
-        "disposition": "residualized - requires physical QPU integration"
+        "disposition": "residualized - requires physical QPU integration",
+        "severity": "low",
+        "criticality": "medium"
       },
       {
         "id": "S6-4",
@@ -81,7 +91,9 @@
           "note": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7."
         },
         "claim": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7",
-        "disposition": "closed - DAG completeness verified"
+        "disposition": "closed - DAG completeness verified",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "RESIDUAL_FOUNDRY_UNAVAILABLE",
@@ -92,7 +104,9 @@
           "note": "Foundry v1.10.1 installed; NodeRegistry deployed to Anvil at 0x5FbDB2315678afecb367f032d93F642f64180aa3; dag_root 52b40648... anchored on-chain."
         },
         "claim": "Foundry v1.10.1 installed; NodeRegistry deployed to Anvil; dag_root anchored on-chain",
-        "disposition": "closed - foundry deployed and on-chain"
+        "disposition": "closed - foundry deployed and on-chain",
+        "severity": "none",
+        "criticality": "none"
       },
       {
         "id": "P1-1",
@@ -102,7 +116,9 @@
         "claim": "16 WARNs are declared-incomplete coverage, not stale-hash mismatches",
         "disposition": "residualized - 'declared-incomplete' not a defined category in AGENTS.md \u00a78; same failure as P1-3",
         "blocker": "'declared-incomplete coverage (AGENTS.md \u00a78)' is not a defined category in AGENTS.md \u00a78 (grep returned no matches). The closure was a label change, not a resolution. Same failure as P1-3.",
-        "path": "Either define the 'declared-incomplete' category in AGENTS.md \u00a78 with explicit rules (owner-supplies-later, no-reopen), or mark the 16 binding warnings as mis-cited and remove the citation. Do not reclassify into an undefined category."
+        "path": "Either define the 'declared-incomplete' category in AGENTS.md \u00a78 with explicit rules (owner-supplies-later, no-reopen), or mark the 16 binding warnings as mis-cited and remove the citation. Do not reclassify into an undefined category.",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "P1-2",
@@ -121,7 +137,9 @@
           "note": "core-wasm-declared.av compiler_semantics_kappa zero hash replaced with null; bytecode.av schema allows null; cone dependency on compiler:blake3 removed."
         },
         "claim": "blake3:000 zero hash removed from core-wasm-declared.av compiler_semantics_kappa",
-        "disposition": "closed - grep-absent verified on 01_apps/.av"
+        "disposition": "closed - grep-absent verified on 01_apps/.av",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "P1-3",
@@ -131,7 +149,9 @@
         "path": "Either locate the mis-cited file and record its path, or remove the citation from the register entirely. Do not reclassify with an undefined category.",
         "claim": "Producer.md claim unresolved; file not found in repository",
         "disposition": "residualized - mis-cited artifact; no such file exists; 'declared-incomplete' is not a defined category in AGENTS.md \u00a78",
-        "evidence": null
+        "evidence": null,
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "P1-4",
@@ -143,7 +163,9 @@
           "note": "0 real .md files carry anchor/anchor_kappa today. test-spec-anchor-kappas.py pins the audit logic: ACCEPT when anchor_kappa == JCS(anchor) == .av file SHA (requires JCS serialization, no trailing newline); REFUSE on stale header, on trailing-newline breaking file-SHA==JCS, and on partial header; WARN when unanchored. Added to audit.sh. First real case still untested but path is now covered."
         },
         "claim": "anchor_kappa path exercised by synthetic test; no real .md carries anchor today",
-        "disposition": "closed - path covered by test-spec-anchor-kappas.py"
+        "disposition": "closed - path covered by test-spec-anchor-kappas.py",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "P1-5",
@@ -159,7 +181,9 @@
           "note": "zero Lean sources declare bytecode:core-wasm@1; declared label removed from core-wasm-declared.av cone per rule 10 (non-closed states -> cone absent). Same fabrication class as compiler:blake3 zero hash."
         },
         "claim": "bytecode:core-wasm@1 declared label removed from core-wasm-declared.av cone",
-        "disposition": "closed - grep-absent verified on 02_crates and 01_apps/.av"
+        "disposition": "closed - grep-absent verified on 02_crates and 01_apps/.av",
+        "severity": "low",
+        "criticality": "low"
       },
       {
         "id": "P1-6",
@@ -173,7 +197,9 @@
           "type": "file",
           "path": "contracts/ADR-0004-kappa-producer.av",
           "note": "compiler_semantics_kappa null consumer policy: null = 'no compiler semantics claim'. Emitters fail-closed on null. Downstream readers must declare accept/refuse policy. bytecode.av schema allows null per rule 10."
-        }
+        },
+        "severity": "none",
+        "criticality": "none"
       },
       {
         "id": "P1-7",
@@ -185,7 +211,9 @@
           "note": "prismpm-1.2.av source_hash is blake3:; kappa.av enforces sha256:. Retired per ADR-0177 deprecation \u2014 do not recompute; the .av is not a live claim. The projector refuses it (BAD_HASH_FORMAT); that refusal is a named negative test candidate. Recorded as closed retirement, not a live anchor."
         },
         "claim": "prismpm-1.2.av retired per ADR-0177; not recomputed",
-        "disposition": "closed - BAD_HASH_FORMAT refusal; recorded as retirement"
+        "disposition": "closed - BAD_HASH_FORMAT refusal; recorded as retirement",
+        "severity": "none",
+        "criticality": "none"
       },
       {
         "id": "P1-8",
@@ -194,7 +222,9 @@
         "blocker": "CI run 50897819072 predates commits 91bcd45 and 634a589; provenance was against the old Dockerfile, not current HEAD's Dockerfile.av.",
         "path": "One fresh CI run against HEAD closes both: arm64 build of docker-sovereign + SBOM/provenance export for the current Dockerfile.av.",
         "claim": "arm64 build + SBOM/provenance for current Dockerfile.av unverified",
-        "disposition": "residualized - requires fresh CI run against HEAD (run 50897819072 predates Dockerfile changes)"
+        "disposition": "residualized - requires fresh CI run against HEAD (run 50897819072 predates Dockerfile changes)",
+        "severity": "medium",
+        "criticality": "medium"
       },
       {
         "id": "P1-9",
@@ -203,7 +233,9 @@
         "blocker": "Provenance materials not verified against docker.av digest; cannot run imagetools inspect locally without registry push.",
         "path": "Push image to registry; run docker buildx imagetools inspect <image> --format '{{json .Provenance}}' | jq '.materials'; if docker.av appears in materials, chain closes; otherwise binding is pipeline-only (standard SLSA).",
         "claim": "docker.av.sig binds declaration, not image digest; link is pipeline (bake invocation), not signed binding",
-        "disposition": "residualized - requires registry push + imagetools inspect to verify provenance materials include docker.av digest"
+        "disposition": "residualized - requires registry push + imagetools inspect to verify provenance materials include docker.av digest",
+        "severity": "medium",
+        "criticality": "medium"
       }
     ]
   }
