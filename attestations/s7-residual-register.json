@@ -28,7 +28,7 @@
           "note": "primary_hash (d9166169...) and secondary_hash (7a905844...) declared in artifacts.av."
         },
         "claim": "primary and secondary hashes declared in artifacts.av",
-        "disposition": "closed - dual-hash declaration verified",
+        "disposition": "closed - dual-hash declaration present in artifacts.av (primary_hash d9166169..., secondary_hash 7a905844...); declaration confirmed present, not yet cross-verified against source of truth",
         "severity": "low",
         "criticality": "low"
       },
@@ -91,7 +91,7 @@
           "note": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7."
         },
         "claim": "dag_index 0-2 anchored in artifacts.av; dag_index 3 added for S7",
-        "disposition": "closed - DAG completeness verified",
+        "disposition": "closed - DAG indices present in artifacts.av (dag_index 0-2 anchored, dag_index 3 added for S7); presence confirmed, completeness not yet verified by DAG traversal",
         "severity": "low",
         "criticality": "low"
       },
@@ -219,10 +219,10 @@
         "id": "P1-8",
         "name": "Arm64 + SBOM/provenance closure for current Dockerfile.av",
         "status": "RESIDUALIZED",
-        "blocker": "CI run 50897819072 predates commits 91bcd45 and 634a589; provenance was against the old Dockerfile, not current HEAD's Dockerfile.av.",
-        "path": "One fresh CI run against HEAD closes both: arm64 build of docker-sovereign + SBOM/provenance export for the current Dockerfile.av.",
+        "blocker": "arm64 build of docker-sovereign cannot run locally: no qemu-user-static binfmt for arm64 (documented host constraint). amd64 builds cleanly with SBOM+provenance (image digest sha256:c6243a06..., manifest_list sha256:c6243a06dce1... in docker.av matches). Requires CI runner with arm64 capability.",
+        "path": "Run docker-sovereign arm64 build on a CI runner with qemu-user-static or native arm64; confirm SBOM+provenance exported",
         "claim": "arm64 build + SBOM/provenance for current Dockerfile.av unverified",
-        "disposition": "residualized - requires fresh CI run against HEAD (run 50897819072 predates Dockerfile changes)",
+        "disposition": "residualized - amd64 verified locally; arm64 requires CI runner",
         "severity": "medium",
         "criticality": "medium"
       },
@@ -230,10 +230,10 @@
         "id": "P1-9",
         "name": "docker.av.sig \u2192 image digest binding",
         "status": "RESIDUALIZED",
-        "blocker": "Provenance materials not verified against docker.av digest; cannot run imagetools inspect locally without registry push.",
-        "path": "Push image to registry; run docker buildx imagetools inspect <image> --format '{{json .Provenance}}' | jq '.materials'; if docker.av appears in materials, chain closes; otherwise binding is pipeline-only (standard SLSA).",
+        "blocker": "No registry credentials available locally for docker registry push. Required: push av-sovereign to registry, then docker buildx imagetools inspect --format '{{json .Provenance}}' to confirm provenance materials include docker.av digest binding",
+        "path": "Push av-sovereign:0.1.0-pre-release to registry; run imagetools inspect; confirm provenance materials contain docker.av manifest_list_sha256 sha256:c6243a06dce1...",
         "claim": "docker.av.sig binds declaration, not image digest; link is pipeline (bake invocation), not signed binding",
-        "disposition": "residualized - requires registry push + imagetools inspect to verify provenance materials include docker.av digest",
+        "disposition": "residualized - requires registry credentials and push",
         "severity": "medium",
         "criticality": "medium"
       }
