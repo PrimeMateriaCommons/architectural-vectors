@@ -246,5 +246,6 @@
     },
     "gov_prefix_requires_universal": true
   },
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

@@ -87,5 +87,6 @@
       "fail_if": "any check status != pass"
     }
   },
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

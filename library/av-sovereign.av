@@ -5,5 +5,6 @@
   "source_path": "01_apps/.av/docker.av",
   "digest": "sha256:da37b9774c4b5505d29e80df8b4b96150de1943ec241897516dd517d3efa0890",
   "verdict": "NOT_EVALUATED",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

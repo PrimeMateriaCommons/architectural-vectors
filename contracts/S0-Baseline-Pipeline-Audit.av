@@ -251,5 +251,6 @@
   ],
   "residual": "The contract is hand-written; the rendering is not yet established. S0's contract is the specification for the typewriter that would produce S0's outputs. The ADR's residual (SOURCES.toml entry for apps/.av/adr/) is correctly open and blocked on this contract defining the register's schema.",
   "one_sentence": "S0 is a contract, not a plan \u2014 it renders to the audit script, the baseline file, the CI job, and the docs \u2014 and it measures every pipeline job with six fields, classifies each job's check by which cone-instance it exercises, audits the typewriter as the layer beneath itself, and treats undefined as a distinct finding from blocked.",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

@@ -70,5 +70,6 @@
     }
   },
   "conditional_rules": {},
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

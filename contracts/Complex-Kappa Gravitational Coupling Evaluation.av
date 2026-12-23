@@ -10,5 +10,6 @@
   "claim_level": "universal",
   "description": "Contractual anchor for Complex-Kappa Gravitational Coupling Evaluation (v3) under ADR-0002 cone-state verdict discipline.",
   "class": "spec-anchor",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

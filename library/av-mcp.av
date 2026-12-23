@@ -24,5 +24,6 @@
   },
   "origin": "github/github-mcp-server@0395fa5ce3c0bf2c2cfd7be17ce562f2ac2565f1",
   "license": "MIT",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

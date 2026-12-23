@@ -214,5 +214,6 @@
       "text": "anchor_kappa canonicality contract: anchor_kappa == JCS(anchor) AND anchor_kappa == file SHA-256 of the .av file. anchor = the whole .av file content. file SHA == JCS(anchor) iff the .av file contains exactly the JCS serialization with NO trailing newline. A trailing newline (or indent-2 serialization) breaks the bind and the check correctly refuses. Applies to every .av that carries an anchor_kappa bind; 0 .md files carry anchor_kappa today, 0 .av files currently do (path synthetic, residual P1-4). Producer must write JCS-canonical bytes, no trailing newline."
     }
   ],
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

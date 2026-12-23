@@ -40,5 +40,6 @@
     "signed",
     "revoked"
   ],
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

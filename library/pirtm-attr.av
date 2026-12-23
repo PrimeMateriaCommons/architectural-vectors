@@ -5,5 +5,6 @@
   "source_path": "02_crates/pirtm-attr",
   "digest": "sha256:fda538738978ae25e5ad086862a6393512c721b6eb213aa18d67833141556dca",
   "verdict": "NOT_EVALUATED",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

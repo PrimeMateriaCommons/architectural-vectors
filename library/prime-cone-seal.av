@@ -5,5 +5,6 @@
   "source_path": "02_crates/prime-cone-seal",
   "digest": "sha256:170b8a685f0067e7676c41ce07953f997454f2ce94de6fff416cccff4a60bcc5",
   "verdict": "NOT_EVALUATED",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

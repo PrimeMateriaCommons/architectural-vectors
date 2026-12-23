@@ -8,5 +8,6 @@
     "prism.toml": "sha256:890885cd006baa213434eeadd0c23cd6c99a9f95f1d5364040b6b4cb0e207215"
   },
   "verdict": "NOT_EVALUATED",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

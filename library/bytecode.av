@@ -23,5 +23,6 @@
   "contract": "contracts/bytecode.av",
   "contract_spec": "prism/av-bytecode/1",
   "bind": "one-way anchor -> bytecode_hash (sha256 over artifact bytes); no .md backlink",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

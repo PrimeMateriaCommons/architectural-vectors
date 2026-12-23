@@ -23,5 +23,6 @@
       "host_fallback": false
     }
   },
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

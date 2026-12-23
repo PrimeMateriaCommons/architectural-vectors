@@ -5,5 +5,6 @@
   "source_path": "02_crates/sieve",
   "digest": "sha256:5f712c3dca1f63c7c7f2265f52b800ea25bc3460091149c5960e2df0590d2aca",
   "verdict": "NOT_EVALUATED",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }

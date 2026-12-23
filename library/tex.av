@@ -23,5 +23,6 @@
   "source_path": "contracts/tex.av",
   "digest": "sha256:placeholder",
   "verdict": "NOT_EVALUATED",
-  "signature_status": "unsigned"
+  "signature_status": "unsigned",
+  "signature": null
 }
