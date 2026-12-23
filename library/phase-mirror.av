@@ -4,5 +4,6 @@
   "type": "app",
   "source_path": "07_tools/phase-mirror",
   "digest": "sha256:ee1bacad0e81ea5a2ab2bd27ef5e41b9553670533e21be9e0f960ccaedc1954f",
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned"
 }

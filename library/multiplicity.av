@@ -7,5 +7,6 @@
     "lakefile.toml": "sha256:66d036cdd166489c44e745dbe88c1597c15928f526d7da6fd26eedfd468e498c",
     "prism.toml": "sha256:890885cd006baa213434eeadd0c23cd6c99a9f95f1d5364040b6b4cb0e207215"
   },
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned"
 }

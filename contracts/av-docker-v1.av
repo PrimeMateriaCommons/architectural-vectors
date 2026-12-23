@@ -42,5 +42,6 @@
         "FAILED"
       ]
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

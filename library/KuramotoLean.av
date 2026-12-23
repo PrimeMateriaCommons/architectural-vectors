@@ -7,5 +7,6 @@
   "source_hash": "sha256:7a27585db20029c79b52bd31b84212b81d87f267926b253a05badf1197e00add",
   "verdict": "VERIFIED",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "axioms": "clean (no sorryAx)"
+  "axioms": "clean (no sorryAx)",
+  "signature_status": "unsigned"
 }

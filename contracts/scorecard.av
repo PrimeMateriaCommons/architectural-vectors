@@ -30,5 +30,6 @@
       "path": "docs/ci-audit/scorecard.md",
       "template": "README.md.tpl"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

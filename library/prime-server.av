@@ -22,5 +22,6 @@
       "missing_runtime_error": "MISSING_NODE_RUNTIME",
       "host_fallback": false
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

@@ -7,5 +7,6 @@
   "metadata": {
     "author": "prime-forge",
     "layer": "receipt"
-  }
+  },
+  "signature_status": "unsigned"
 }

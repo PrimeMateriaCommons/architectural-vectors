@@ -86,5 +86,6 @@
       "pass_if": "passed == total",
       "fail_if": "any check status != pass"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

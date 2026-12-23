@@ -260,5 +260,6 @@
       "non_null_if": "signature_status in ['signed', 'invalid']",
       "nullable_if": "signature_status in ['pending-release', 'unsigned']"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

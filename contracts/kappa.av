@@ -27,5 +27,6 @@
     "signature",
     "transmission",
     "holo_hash"
-  ]
+  ],
+  "signature_status": "unsigned"
 }

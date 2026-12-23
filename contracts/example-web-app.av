@@ -9,5 +9,6 @@
     "entrypoint": "index.html",
     "layer": "web",
     "target": "browser"
-  }
+  },
+  "signature_status": "unsigned"
 }

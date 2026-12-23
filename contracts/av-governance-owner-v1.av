@@ -27,5 +27,6 @@
         "revoked"
       ]
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

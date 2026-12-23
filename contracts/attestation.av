@@ -85,5 +85,6 @@
         ]
       }
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

@@ -34,5 +34,6 @@
       "path": "docs/ci-audit/branch-protection.md",
       "template": "README.md.tpl"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

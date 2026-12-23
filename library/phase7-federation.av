@@ -4,5 +4,6 @@
   "type": "federation",
   "source_path": "02_crates/prime-federation",
   "digest": "sha256:d8153c476d23be2773527595b12ac92378a5258130b2e01943a0962507c113ed",
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned"
 }

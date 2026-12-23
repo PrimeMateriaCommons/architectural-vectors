@@ -19,7 +19,11 @@
     "issued_at",
     "expires_at"
   ],
-  "allowed_chain_verdicts": ["NOT_EVALUATED", "EVALUATED", "PROOF_DEFERRED"],
+  "allowed_chain_verdicts": [
+    "NOT_EVALUATED",
+    "EVALUATED",
+    "PROOF_DEFERRED"
+  ],
   "allowed_cone_states": [
     "closed",
     "closed_negation",
@@ -28,6 +32,13 @@
     "unattempted",
     "unreachable"
   ],
-  "allowed_signature_algs": ["ML-DSA-87"],
-  "allowed_signature_statuses": ["unsigned", "signed", "revoked"]
+  "allowed_signature_algs": [
+    "ML-DSA-87"
+  ],
+  "allowed_signature_statuses": [
+    "unsigned",
+    "signed",
+    "revoked"
+  ],
+  "signature_status": "unsigned"
 }

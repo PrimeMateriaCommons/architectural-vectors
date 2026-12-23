@@ -4,5 +4,6 @@
   "type": "cert-verification",
   "source_path": "02_crates/prime-cert-checker",
   "digest": "sha256:be3a18ab0f1ea259f07bf059dd209a1d6b01e6f26b214bea5cebe5f7fb110955",
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned"
 }

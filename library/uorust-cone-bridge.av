@@ -4,5 +4,6 @@
   "type": "cone-bridge",
   "source_path": "02_crates/uorust-cone-bridge",
   "digest": "sha256:55a396398dcaa3bfb3cbb3f5353043adc3481f46b29881501536778c002006b8",
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned"
 }

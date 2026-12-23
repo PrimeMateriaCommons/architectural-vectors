@@ -52,5 +52,6 @@
       "path": "docs/ci-audit/prime-attribution-docs.md",
       "template": "README.md.tpl"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

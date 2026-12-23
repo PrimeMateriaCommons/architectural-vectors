@@ -30,5 +30,6 @@
       "path": "docs/ci-audit/commit-signing.md",
       "template": "README.md.tpl"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }

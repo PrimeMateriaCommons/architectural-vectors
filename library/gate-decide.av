@@ -4,5 +4,6 @@
   "type": "csl-alp-gate",
   "source_path": "02_crates/gate-decide",
   "digest": "sha256:1906847826c86ce091cdbd17e235e3709ac3577a75aec0bef79c1749fafbcd9d",
-  "verdict": "NOT_EVALUATED"
+  "verdict": "NOT_EVALUATED",
+  "signature_status": "unsigned"
 }

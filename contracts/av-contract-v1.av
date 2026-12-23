@@ -89,5 +89,6 @@
       "required": true
     }
   },
-  "conditional_rules": {}
+  "conditional_rules": {},
+  "signature_status": "unsigned"
 }

@@ -43,5 +43,6 @@
       "path": "docs/ci-audit/restructure-docs.md",
       "template": "README.md.tpl"
     }
-  }
+  },
+  "signature_status": "unsigned"
 }
