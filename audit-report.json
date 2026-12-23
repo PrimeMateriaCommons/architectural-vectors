@@ -6,7 +6,7 @@
   "fail_name": "",
   "fail_stderr": "",
   "skips": [],
-  "audit_sha256": "sha256:6dd09219ee3752cb5cdd6d2ebbbd0082bfc4d8d979bd2dbd3ad649dd7c218052",
+  "audit_sha256": "sha256:804159b26925ac68409c06b7f8a4895ff0ad894a56cb352fa9303a72f0e31f51",
   "manifest_hash": "sha256:30970393543f8dea5d448fe91e882a6e6e85b6885393fd5971e11e48b100aa58",
   "checks": [
     {
