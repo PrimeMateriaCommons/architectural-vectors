@@ -220,6 +220,11 @@ VALIDATORS=(
   "test-audit-report-schema.py"
   "test-audit-coverage.py"
   "test-schema-ref.py"
+  "conformance_phase4.py"
+  "test-delta-chain.py"
+  "test-least-disclosure.py"
+  "test-bridge-gate.py"
+  "conformance_nanda_e2e.py"
 )
 
 for v in "${VALIDATORS[@]}"; do
@@ -686,7 +691,7 @@ PYEOF
 # =====================================================================
 CANON_VERDICT="${AV_DIR}/../../00_governance/05_contracts/verdict.av"
 CANON_VERDICT_HASH=$(sha256sum "${CANON_VERDICT}" | cut -d' ' -f1)
-for vf in "${AV_DIR}/contracts/verdict.av" "${AV_DIR}/../../02_crates/multiplicity/contracts/verdict.av"; do
+for vf in "${AV_DIR}/contracts/verdict.av" "${AV_DIR}/../../02_crates/multiplicity.av/contracts/verdict.av"; do
   VH=$(sha256sum "$vf" | cut -d' ' -f1)
   [ "$VH" = "$CANON_VERDICT_HASH" ] || { echo "AUDIT FAIL: verdict.av drift: $vf"; exit 1; }
 done
@@ -701,6 +706,17 @@ run_check "kappa-schema" timeout 60 python3 "${SCRIPTS}/test-kappa-schema.py"
 run_check "agentfacts-schema" timeout 60 python3 "${SCRIPTS}/test-agentfacts-schema.py"
 run_check "project-kappa" timeout 60 python3 "${SCRIPTS}/test-project-kappa.py"
 run_check "spec-anchor-kappas" timeout 60 python3 "${SCRIPTS}/test-spec-anchor-kappas.py"
+
+# =====================================================================
+# NANDA attestation layer (ADR-0266 … ADR-0273): wired so each phase's
+# conformance/contract test is a hard gate. Fail-closed: any non-zero
+# exit fails the audit.
+# =====================================================================
+run_check "nanda-phase4-conformance" timeout 120 python3 "${SCRIPTS}/conformance_phase4.py"
+run_check "nanda-delta-chain" timeout 120 python3 "${SCRIPTS}/test-delta-chain.py"
+run_check "nanda-least-disclosure" timeout 120 python3 "${SCRIPTS}/test-least-disclosure.py"
+run_check "nanda-bridge-gate" timeout 120 python3 "${SCRIPTS}/test-bridge-gate.py"
+run_check "nanda-e2e-conformance" timeout 300 python3 "${SCRIPTS}/conformance_nanda_e2e.py"
 run_check "source_kappa-resolution" python3 - "${AV_DIR}" << 'PYEOF'
 # Section: source_kappa end-to-end resolution —
 # kappa_digest(kappa/ADR-0004-kappa-producer.kappa) == core-wasm-declared.av.source_kappa.

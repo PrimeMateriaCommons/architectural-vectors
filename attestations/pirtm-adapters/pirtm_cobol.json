@@ -1,0 +1,18 @@
+{
+  "schema": "av.attestation.v1",
+  "adapter": "pirtm_cobol",
+  "source_sha256": "82cf2de3fa9868b2405b063d3bcdab19952b869aeeb9fe51ebccd7a0c65b16c8",
+  "contract_sha256": "6fd395a87c435f366fba6558bcdb8478851064207461c58489da1163deb32d9d",
+  "differential_test": {
+    "status": "pass",
+    "mode": "byte-identical-source-preservation",
+    "file_count": 11
+  },
+  "retired_legacy_labels": [
+    "lexlean.lock",
+    "prismpm.toml",
+    "src/Governance.lex.tex"
+  ],
+  "superseded_pipeline": "lexlean-prismpm (retired)",
+  "content_sha256": "b6f2a39f4c72de35ca72fe671051b064625b5a75269dd67b585ea6feeb43a290"
+}

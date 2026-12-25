@@ -1,5 +1,5 @@
 {
-  "audit_sha256": "c5a7697619e2a2778984998fc2a7e1db46bd2087123b3c17adb4649d1ee65442",
+  "audit_sha256": "7d13b75cbe57ca420ceaac2ed21cbf4fd2b907dfc644e2b79a90df4a0cc7ed7f",
   "validators": {
     "test-verdict-schema.py": "792dd1a9127ee432f57167ce8e7b1fd17027964890d10f4f9388e3e1a0bc47b0",
     "test-document-schema.py": "8b7299aea108eccb6431788f2ed5bb71c5b7320933f41fae4b590b4b561b4416",
@@ -19,6 +19,11 @@
     "test-audit-report-schema.py": "349646fe6cc9af61b8c00502ac177bafdf15bc9556eded18a32ee7756e6c50f7",
     "test-audit-coverage.py": "e451971e76f55206736edb413d53c3e26d87f81082071477c0542ed46e1d480e",
     "test-manifest.json": "09a839f1ed466c69387bddc2495d512c4208c67ebe298e6bf57a96ab3f21d330",
-    "test-schema-ref.py": "176e93658b60af217c5c851e2dceaf6cc843ef4766e4654ae3f98957b507704a"
+    "test-schema-ref.py": "acd97f2048084bd9df25e79c635db88efcb9c00cd85db850cad4da31313812ce",
+    "conformance_phase4.py": "f6f58ddbab0acac40f7a64d1fb28dfb88c08288e9da2b38ff816932bfbba1750",
+    "test-delta-chain.py": "cf595b05d63de83925b444de05eef1336beae9b62ed8e337b5dfb3d9c134a973",
+    "test-least-disclosure.py": "c43a0f70e8df513ed5eb0cb49fcfdb295fa91c092f7006f5825ec4fa6f59b30c",
+    "test-bridge-gate.py": "51db2782a571e9bf08ba48c895c73bcc7475152302e0305ac0edad2908f9bd7a",
+    "conformance_nanda_e2e.py": "fc9eb0487335be64fa005a7da5b787ad58b71ed6d78084a3829c37d5ec0090cf"
   }
 }

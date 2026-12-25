@@ -1,0 +1,14 @@
+{
+  "schema": "av.attestation.v1",
+  "adapter": "pirtm_micro_python",
+  "source_sha256": "052b7d155cc98c5574b19db1f5da5297b0ac6c8460f426b114761b3a93824aae",
+  "contract_sha256": "6fd395a87c435f366fba6558bcdb8478851064207461c58489da1163deb32d9d",
+  "differential_test": {
+    "status": "pass",
+    "mode": "byte-identical-source-preservation",
+    "file_count": 18
+  },
+  "retired_legacy_labels": [],
+  "superseded_pipeline": "lexlean-prismpm (retired)",
+  "content_sha256": "a2325ce3eaec8892739508a91e103f50096cd5ea01caa2b1e06ccdd224d8e1e3"
+}

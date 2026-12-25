@@ -6,13 +6,9 @@
  * Stable across head-pointer updates / retracts / re-publishes; changes only on key rotation.
  * No external service, no token, no outbound dependency.
  *
- * Test vector (reproduce before shipping):
- *   domain:    myapp.av
- *   key_id:    sha256:4d37eb08cf76418088d702c7a0713a1a01e67998d0ca3aa306fbc8f67821385b
- *   sha256:    41574b958af0fd8143ff54e7076ab4c9827471ec74e34d8623db5872f54e37e7
- *   base32:    ifluxfmk6d6ycq77kttqo2vuzgbhi4pmotru3brd3nmhf5kog7tq
- *   alias(10): ifluxfmk6d
- *   alias(12): ifluxfmk6d6y
+ * Test vectors (reproduce before shipping):
+ *   myapp.av + sha256:4d37... → alias(10): ifluxfmk6d   (alias.ts vector)
+ *   aipi-lite.av + aipi-lite-domain-v1 → alias(10): xfs3ho7abt   (ADR-AIPI-0002 pinned vector)
  */
 
 import { createHash } from 'node:crypto';
@@ -40,14 +36,15 @@ export function normalizeName(name: string): string {
   return String(name ?? '').toLowerCase().normalize('NFC').replace(/\.$/, '');
 }
 
-/** Prefixed form `sha256:<64 lowercase hex>`. Bare hex normalized to prefixed form. */
+/** Canonical form: lowercase only. The key_id is hashed verbatim (per ADR-0403 / ADR-AIPI-0002);
+ *  do NOT prefix with `sha256:`, that would change the derived alias. */
 export function normalizeKeyId(keyId: string): string {
-  const k = String(keyId ?? '').toLowerCase();
-  return k.startsWith('sha256:') ? k : `sha256:${k}`;
+  return String(keyId ?? '').toLowerCase();
 }
 
 /** Full alias derivation: sha256(name || NUL || key_id) then base32, sliced to `length`. */
 export function deriveAlias(domain: string, keyId: string, length = 10): string {
+  // key_id is hashed verbatim (canonical lowercase only); see normalizeKeyId.
   const input = Buffer.concat([
     Buffer.from(normalizeName(domain), 'utf8'),
     Buffer.from([0x00]),

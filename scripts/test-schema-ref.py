@@ -32,6 +32,7 @@ PRISM_SCHEMAS = {
     "prism/av-kappa/1",
     "prism/av-tex/1",
     "prism/av-container/1",
+    "prism/av-bytecode/1",
     "av/agentfacts/1",
     "av/agent/1",
 }

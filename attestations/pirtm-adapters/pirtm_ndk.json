@@ -1,0 +1,14 @@
+{
+  "schema": "av.attestation.v1",
+  "adapter": "pirtm_ndk",
+  "source_sha256": "1b7274b16eec7b202d376371decd42ed614230a49ec8da8fcf320e7ec032df5a",
+  "contract_sha256": "6fd395a87c435f366fba6558bcdb8478851064207461c58489da1163deb32d9d",
+  "differential_test": {
+    "status": "pass",
+    "mode": "byte-identical-source-preservation",
+    "file_count": 21
+  },
+  "retired_legacy_labels": [],
+  "superseded_pipeline": "lexlean-prismpm (retired)",
+  "content_sha256": "b376558b1fc493a25a4667304185efef07cc8f839cc9c2583aa6a9f0833986d2"
+}

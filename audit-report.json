@@ -1,13 +1,13 @@
 {
-  "overall": "pass",
-  "total": 30,
-  "passed": 30,
-  "failed": 0,
-  "fail_name": "",
-  "fail_stderr": "",
+  "overall": "fail",
+  "total": 35,
+  "passed": 34,
+  "failed": 1,
+  "fail_name": "av-sdk-cargo-test",
+  "fail_stderr": "error: could not find `Cargo.toml` in `/home/multiplic` or any parent directory",
   "skips": [],
-  "audit_sha256": "sha256:ab60ae9fd60032e172ca29a324bd2ecd658a72aef98b101335f489ad44a0ac9b",
-  "manifest_hash": "sha256:30970393543f8dea5d448fe91e882a6e6e85b6885393fd5971e11e48b100aa58",
+  "audit_sha256": "sha256:7d13b75cbe57ca420ceaac2ed21cbf4fd2b907dfc644e2b79a90df4a0cc7ed7f",
+  "manifest_hash": "sha256:df1cd1ba20807abb3acc9ed5033d44c0e670d54bc38d6a4990612285bf50eca4",
   "checks": [
     {
       "name": "swallow-pattern-scan",
@@ -76,6 +76,31 @@
     },
     {
       "name": "spec-anchor-kappas",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "nanda-phase4-conformance",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "nanda-delta-chain",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "nanda-least-disclosure",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "nanda-bridge-gate",
+      "exit": 0,
+      "status": "pass"
+    },
+    {
+      "name": "nanda-e2e-conformance",
       "exit": 0,
       "status": "pass"
     },
@@ -156,8 +181,8 @@
     },
     {
       "name": "av-sdk-cargo-test",
-      "exit": 0,
-      "status": "pass"
+      "exit": 101,
+      "status": "fail"
     }
   ]
 }
