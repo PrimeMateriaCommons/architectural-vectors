@@ -1,0 +1,182 @@
+mod bridge;
+mod polyglot;
+mod tex;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use sha2::{Digest, Sha256};
+
+#[derive(Debug)]
+enum CliError { Usage(String), Halt(String) }
+
+fn hex_encode(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        s.push(HEX[(b >> 4) as usize] as char);
+        s.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    s
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(bytes);
+    hex_encode(&h.finalize())
+}
+
+fn emit_polyglot(ax: &tex::TexAxiom, out_root: &Path) -> Result<(), String> {
+    let example_dir = out_root.join(&ax.id);
+    fs::create_dir_all(example_dir.join(".av")).map_err(|e| format!("{}: {e}", example_dir.display()))?;
+
+    // Stage all files in memory first; write only after all succeed (fail-closed).
+    let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+
+    files.push((".av/proposition.av".into(), tex::envelope_bytes(ax)));
+
+    if ax.targets.iter().any(|t| t == "rust") {
+        files.push(("rust/Cargo.toml".into(), polyglot::rust_cargo_toml(ax).into_bytes()));
+        files.push(("rust/src/lib.rs".into(), polyglot::rust_lib_rs(ax).into_bytes()));
+    }
+    if ax.targets.iter().any(|t| t == "python") {
+        files.push((
+            format!("python/{}/__init__.py", polyglot::python_package_name(ax)),
+            polyglot::python_init_py(ax).into_bytes(),
+        ));
+    }
+    if ax.targets.iter().any(|t| t == "js") {
+        files.push(("js/package.json".into(), polyglot::js_package_json(ax).into_bytes()));
+        files.push(("js/index.js".into(), polyglot::js_index_js(ax).into_bytes()));
+        files.push(("js/index.d.ts".into(), polyglot::js_index_dts(ax).into_bytes()));
+    }
+
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+
+    for (rel, bytes) in &files {
+        let p = example_dir.join(rel);
+        if let Some(parent) = p.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        fs::write(&p, bytes).map_err(|e| format!("{}: {e}", p.display()))?;
+    }
+
+    let manifest = build_manifest(ax, &files);
+    let mpath = example_dir.join("manifest.json");
+    fs::write(&mpath, &manifest).map_err(|e| format!("{}: {e}", mpath.display()))?;
+    Ok(())
+}
+
+fn build_manifest(ax: &tex::TexAxiom, files: &[(String, Vec<u8>)]) -> Vec<u8> {
+    let mut entries = Vec::with_capacity(files.len());
+    let mut av_sha = String::new();
+    for (rel, bytes) in files {
+        let hex = sha256_hex(bytes);
+        if rel == ".av/proposition.av" { av_sha = hex.clone(); }
+        entries.push(serde_json::json!({ "path": rel, "sha256": hex }));
+    }
+    let mut targets = serde_json::Map::new();
+    if ax.targets.iter().any(|t| t == "rust") {
+        targets.insert("rust".into(), serde_json::json!({"path": "rust", "entry": "src/lib.rs"}));
+    }
+    if ax.targets.iter().any(|t| t == "python") {
+        targets.insert("python".into(), serde_json::json!({
+            "path": "python",
+            "entry": format!("{}/__init__.py", polyglot::python_package_name(ax)),
+        }));
+    }
+    if ax.targets.iter().any(|t| t == "js") {
+        targets.insert("js".into(), serde_json::json!({"path": "js", "entry": "index.js"}));
+    }
+    let manifest = serde_json::json!({
+        "schema": "archi-vectors/polyglot/1",
+        "example_id": ax.id,
+        "av_envelope": ".av/proposition.av",
+        "av_envelope_sha256": av_sha,
+        "targets": serde_json::Value::Object(targets),
+        "files": entries,
+    });
+    let mut s = serde_json::to_string(&manifest).expect("serialize manifest");
+    s.push('\n');
+    s.into_bytes()
+}
+
+fn verify_example(example_dir: &Path) -> Result<(), String> {
+    let mbytes = fs::read(example_dir.join("manifest.json"))
+        .map_err(|e| format!("{}/manifest.json: {e}", example_dir.display()))?;
+    let manifest: serde_json::Value = serde_json::from_slice(&mbytes)
+        .map_err(|e| format!("manifest.json: {e}"))?;
+    let files = manifest["files"].as_array().ok_or_else(|| "manifest.files missing".to_string())?;
+    for entry in files {
+        let rel = entry["path"].as_str().ok_or_else(|| "entry.path missing".to_string())?;
+        let expected = entry["sha256"].as_str().ok_or_else(|| "entry.sha256 missing".to_string())?;
+        let bytes = fs::read(example_dir.join(rel)).map_err(|e| format!("{rel}: {e}"))?;
+        let actual = sha256_hex(&bytes);
+        if actual != expected {
+            return Err(format!("sha256 mismatch for {rel}: expected {expected}, got {actual}"));
+        }
+    }
+    // Re-parse the .av envelope through the Phase 0 bridge validator.
+    let av = fs::read(example_dir.join(".av/proposition.av"))
+        .map_err(|e| format!(".av/proposition.av: {e}"))?;
+    bridge::AvProposition::parse_canonical(&av)
+        .map_err(|e| format!(".av re-parse failed: {e}"))?;
+    Ok(())
+}
+
+fn parse_in_out(args: &[String]) -> Result<(String, PathBuf), CliError> {
+    let mut input: Option<String> = None;
+    let mut out: Option<PathBuf> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--out" => {
+                i += 1;
+                let v = args.get(i).ok_or_else(|| CliError::Usage("--out needs a value".into()))?;
+                out = Some(PathBuf::from(v));
+            }
+            "-h" | "--help" => return Err(CliError::Usage("phase0 <input.tex> --out <dir>".into())),
+            v if v.starts_with('-') => return Err(CliError::Usage(format!("unknown flag {v:?}"))),
+            v => {
+                if input.is_some() { return Err(CliError::Usage("multiple inputs".into())); }
+                input = Some(v.to_string());
+            }
+        }
+        i += 1;
+    }
+    let input = input.ok_or_else(|| CliError::Usage("missing <input.tex>".into()))?;
+    let out = out.ok_or_else(|| CliError::Usage("missing --out <dir>".into()))?;
+    Ok((input, out))
+}
+
+fn run(args: &[String]) -> Result<(), CliError> {
+    let cmd = args.first().map(|s| s.as_str())
+        .ok_or_else(|| CliError::Usage("copy-machine <phase0|verify> ...".into()))?;
+    match cmd {
+        "phase0" => {
+            let (tex_path, out_dir) = parse_in_out(&args[1..])?;
+            let src = fs::read_to_string(&tex_path)
+                .map_err(|e| CliError::Halt(format!("{tex_path}: {e}")))?;
+            let axioms = tex::parse_tex(&src)
+                .map_err(|e| CliError::Halt(format!("{tex_path}: {e}")))?;
+            for ax in &axioms {
+                emit_polyglot(ax, &out_dir).map_err(CliError::Halt)?;
+            }
+            Ok(())
+        }
+        "verify" => {
+            let dir = args.get(1)
+                .ok_or_else(|| CliError::Usage("verify <example-dir>".into()))?;
+            verify_example(Path::new(dir)).map_err(CliError::Halt)
+        }
+        other => Err(CliError::Usage(format!("unknown command {other:?}"))),
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => std::process::exit(0),
+        Err(CliError::Usage(msg)) => { eprintln!("usage: {msg}"); std::process::exit(2); }
+        Err(CliError::Halt(msg))  => { eprintln!("HALT: {msg}"); std::process::exit(1); }
+    }
+}
