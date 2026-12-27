@@ -7,19 +7,19 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:0a5609bc010b3fc9c1462e216e67690778eb510098d564115569d5d6e7ca05bb"
+      "uor_addr": "sha256:71f664663c19b7f9791ba58379314fa65cc25f3c4abf17f941301ff72afc9d18"
     },
     {
       "name": "av.lock",
       "kind": "file",
       "description": "Pinned toolchain, layout, and seed-manifest integrity lockfile",
-      "uor_addr": "sha256:23e45dd05c82c0c0273795d69a96527d23d1026039cf8f0bfe9a14a5a9529f8a"
+      "uor_addr": "sha256:e552fbf2d3d74d5e8aace1eea61107bcede3a3104d795f9b3a3d0bb54f418432"
     },
     {
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:0e138e12b450de1e9bf7a633c4e9f5b6a5c305d091010faeb7f0c9b2d58df423"
+      "uor_addr": "sha256:47e101ce7c69fc681ba8bf7535ee366fb17cd0ee634e5f5bc818c41190b44ae5"
     },
     {
       "name": "docs",
@@ -37,13 +37,13 @@
       "name": "preflight.sh",
       "kind": "file",
       "description": "Phase-scoped ADR-0069 preflight gate",
-      "uor_addr": "sha256:4e875c604dd68537f687bbbd68350d4b7f3a8eb48f53751916ba1bf492216936"
+      "uor_addr": "sha256:d5f619396cdc70d03c3ddbc10bdc97d2d5401e9ad73c24d96ee64f235f8129c0"
     },
     {
       "name": "proofs",
       "kind": "dir",
       "description": "Phase 2a Lean 4 Kuramoto schedule specification and proofs",
-      "uor_addr": "sha256:89bd93a10b64405d22b94915b4fa28b3ce669842b3b00513a357b3341c80a285"
+      "uor_addr": "sha256:f8fa086085d7fc97a054a3987742a5fa220040a3ca2ccbc8a36c91ac2406f3c7"
     },
     {
       "name": "rust-main",
@@ -55,13 +55,13 @@
       "name": "schemas",
       "kind": "dir",
       "description": "Phase 0 .tex #printaxiom -> .av proposition schema",
-      "uor_addr": "sha256:dad1d1e851253d5de9d955d968ab0b4b526d3834265fbfa5ad3cd10e20e28028"
+      "uor_addr": "sha256:03b825971a6797add130e892454a4e2e7c9d5e703dde7b76b81b2da323448c8c"
     },
     {
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:720cfd4609248506185f947a60c355651cfd22dae648e1a23367a31c6c7c7c8a"
+      "uor_addr": "sha256:2d36d8d237ceb86bf517280e4f18b2ad093d71b667f1ccd427457fde9be29075"
     }
   ]
 }

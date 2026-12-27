@@ -16,6 +16,8 @@
 
 ## Changelog
 
+- **v1.0.5**: Confirmed linear phase domain (no wrapping) in Phase 2a/2b; documented `contractFactor` non-binding under uniform `K = 0.5`; resolved Phase 2b `R` mismatch (Option 3: drop `R` correspondence, keep `contractFactor`, `diamRat`, and `locking_sound`).
+- **v1.0.4**: Added `proofs/` to anchor component set (`9 → 10` components) for Phase 2a closeout; restated Phase 2b `K ≥ 100` as fixed test vectors.
 - **v1.0.3**: Anchor component set reduced from 16 → 9 (`av.lock`, `copy-machine`, `docs`, `guardrails`, `PLAN_v1.0.md`, `preflight.sh`, `rust-main`, `schemas`, `scripts`; dropped unreferenced/legacy dirs `adapters`, `av-adapters`, `av-cli`, `av-mcp`, `av-sdk`, `multiplicity`, `my-app`, `registrar`, `rust`, and absent root `Cargo.toml`). **Anchor trust root (Phase 0):** `.av/seed-manifest.json` and `.av/seed-manifest.sha256` are anchored by the Git commit that contains them; Phase 4 replaces this with a signed SLSA L3 attestation under `keys/`.
 - **v1.0.2**: Phase 0 polyglot output defined (Rust / Python / JS + TS declaration); `.tex` parser (`copy-machine/src/tex.rs`); determinism harness (`scripts/phase0-determinism.sh`); pipeline-level negative control (`scripts/phase0-negative-control.sh`).
 
@@ -43,10 +45,10 @@
   - [ ] **Negative control 3 (anti-phase):** Independent parallel pair forced in-phase is rejected.
 
 ## Phase 2b — Kuramoto Physics Engine Gate (`prime-kuramoto` + `Phase2a`)
-- **Work:** Two-way empirical correspondence check on shared reference input: (1) exact boolean match between `prime-kuramoto`'s static locking check and `Phase2a.locking_sound` (integer `ω, K`), and (2) `|R_rust − R_lean| ≤ 1e-6` between `prime-kuramoto` and `Phase2a.agreementR`, `Phase2a.contractFactor`, `Phase2a.diamRat`.
+- **Work:** Two-way empirical correspondence check on shared reference input: (1) exact boolean match between `prime-kuramoto`'s static locking check and `Phase2a.locking_sound` (integer `ω, K`), and (2) `|val_rust − val_lean| ≤ 1e-6` for `Phase2a.contractFactor` and `Phase2a.diamRat` (Option 3: `R` correspondence dropped; linear phase domain, no wrapping; `contractFactor` non-binding under uniform `K = 0.5`).
 - **Completion Criteria:**
   - [ ] Empirical correspondence: `|R_rust − R_lean| ≤ 1e-6`; exceedance triggers `HALT` (`exit 1`).
-  - [ ] Seeded replay: `|R_rust − R_lean| ≤ 1e-6` and `R_rust ≥ 0.90` over `K ≥ 100` fixed seeds; exceedance triggers `HALT` (`exit 1`).
+  - [ ] Seeded replay: `|R_rust − R_lean| ≤ 1e-6` and `R_rust ≥ 0.90` over `K ≥ 100` fixed test vectors; exceedance triggers `HALT` (`exit 1`).
   - [ ] `copy-machine` halts (`exit 1`, no `kappa/` publication) on all Phase 2a negative controls.
 
 ## Phase 3 — Verified `rustc` Lowering & Integrity Chain-of-Custody

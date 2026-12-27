@@ -5,6 +5,7 @@
     "rust_main_path": "apps/architectural-vectors/rust-main"
   },
   "toolchains": {
-    "lean": "leanprover/lean4:v4.37.0"
+    "lean": "leanprover/lean4:v4.37.0",
+    "prime_kuramoto": "prime-kuramoto 0.1.0"
   }
 }

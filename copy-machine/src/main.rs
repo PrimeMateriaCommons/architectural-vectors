@@ -169,6 +169,11 @@ fn run(args: &[String]) -> Result<(), CliError> {
                 .ok_or_else(|| CliError::Usage("verify <example-dir>".into()))?;
             verify_example(Path::new(dir)).map_err(CliError::Halt)
         }
+        "phase2b-coherence" => {
+            let sched = args.get(1)
+                .ok_or_else(|| CliError::Usage("phase2b-coherence <schedule.json>".into()))?;
+            check_phase2b_coherence(Path::new(sched)).map_err(CliError::Halt)
+        }
         other => Err(CliError::Usage(format!("unknown command {other:?}"))),
     }
 }
@@ -180,4 +185,53 @@ fn main() {
         Err(CliError::Usage(msg)) => { eprintln!("usage: {msg}"); std::process::exit(2); }
         Err(CliError::Halt(msg))  => { eprintln!("HALT: {msg}"); std::process::exit(1); }
     }
+}
+
+fn check_phase2b_coherence(schedule_path: &Path) -> Result<(), String> {
+    let raw = fs::read_to_string(schedule_path)
+        .map_err(|e| format!("{}: {e}", schedule_path.display()))?;
+    let v: serde_json::Value = serde_json::from_str(&raw)
+        .map_err(|e| format!("invalid schedule JSON: {e}"))?;
+    let phases = v["phases"].as_array().ok_or("missing phases")?;
+    let edges = v["edges"].as_array().ok_or("missing edges")?;
+    if edges.is_empty() {
+        return Err("edges must not be empty".to_string());
+    }
+    let mut vals = Vec::with_capacity(phases.len());
+    for p in phases {
+        vals.push(p.as_f64().ok_or("non-numeric phase")?);
+    }
+    let mut coherent = 0usize;
+    for e in edges {
+        let src = e["src"].as_u64().ok_or("missing edge.src")? as usize;
+        let dst = e["dst"].as_u64().ok_or("missing edge.dst")? as usize;
+        let target = e["target"].as_f64().ok_or("missing edge.target")?;
+        let p_src = *vals.get(src).ok_or("edge.src out of bounds")?;
+        let p_dst = *vals.get(dst).ok_or("edge.dst out of bounds")?;
+        if ((p_src - p_dst).abs() - target).abs() <= 1e-6 {
+            coherent += 1;
+        }
+    }
+    let r = (coherent as f64) / (edges.len() as f64);
+    if r < 0.90 {
+        return Err(format!("coherence fraction {r:.4} < R_min (0.90)"));
+    }
+    if let (Some(&mn), Some(&mx)) = (
+        vals.iter().min_by(|a, b| a.total_cmp(b)),
+        vals.iter().max_by(|a, b| a.total_cmp(b)),
+    ) {
+        let diam = mx - mn;
+        let mean = vals.iter().sum::<f64>() / (vals.len() as f64);
+        let after: Vec<f64> = vals.iter().map(|&p| p + 0.5 * (mean - p)).collect();
+        let d_after = after.iter().copied().fold(f64::NEG_INFINITY, f64::max)
+            - after.iter().copied().fold(f64::INFINITY, f64::min);
+        let contract = if diam == 0.0 { 0.0 } else { d_after / diam };
+        if contract > 0.95 {
+            return Err(format!("contract_factor {contract:.4} > contract_max (0.95)"));
+        }
+        if diam > 0.10 {
+            return Err(format!("phase diameter {diam:.4} > diam_max (0.10)"));
+        }
+    }
+    Ok(())
 }

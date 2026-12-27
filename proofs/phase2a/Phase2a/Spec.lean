@@ -10,7 +10,7 @@ def absRat (r : Rat) : Rat := if r < 0 then -r else r
 
 /-- Agreement-fraction order parameter over `Rat`:
     `(# edges satisfying target phase relation) / (# edges)`. -/
-def agreementR (coherentEdges totalEdges : Nat) : Rat :=
+def coherenceFraction (coherentEdges totalEdges : Nat) : Rat :=
   if totalEdges = 0 then 1 else (coherentEdges : Rat) / (totalEdges : Rat)
 
 /-- Linear phase diameter over `Rat` (`max - min`). -/
@@ -44,7 +44,7 @@ theorem locking_sound (K Δω : Int) (h : (if Δω < 0 then -Δω else Δω) < 2
   omega
 
 /-- Negative control 1 (coherence): 8/10 coherent edges falls below `R_min = 9/10`. -/
-theorem neg_ctrl_coherence : agreementR 8 10 < R_min := by
+theorem neg_ctrl_coherence : coherenceFraction 8 10 < R_min := by
   native_decide
 
 /-- Negative control 2 (contraction/diameter): diameter `1/5` exceeds `diam_max = 1/10`. -/

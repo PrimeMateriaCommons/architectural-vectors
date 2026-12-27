@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "phase2b-schedule",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["phases", "edges"],
+  "properties": {
+    "phases": {
+      "type": "array",
+      "items": { "type": "number" }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["src", "dst", "target"],
+        "properties": {
+          "src": { "type": "integer", "minimum": 0 },
+          "dst": { "type": "integer", "minimum": 0 },
+          "target": { "type": "number" },
+          "k": { "type": "number" }
+        }
+      }
+    },
+    "omega": {
+      "type": "array",
+      "items": { "type": "integer" }
+    }
+  }
+}
