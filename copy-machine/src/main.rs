@@ -118,7 +118,8 @@ fn verify_example(example_dir: &Path) -> Result<(), String> {
     // Re-parse the .av envelope through the Phase 0 bridge validator.
     let av = fs::read(example_dir.join(".av/proposition.av"))
         .map_err(|e| format!(".av/proposition.av: {e}"))?;
-    bridge::AvProposition::parse_canonical(&av)
+    let av_str = std::str::from_utf8(&av).map_err(|e| format!("invalid utf-8 in .av: {e}"))?;
+    bridge::AvProposition::parse_canonical(av_str)
         .map_err(|e| format!(".av re-parse failed: {e}"))?;
     Ok(())
 }

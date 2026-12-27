@@ -44,7 +44,7 @@ fn valid_ident(s: &str) -> bool {
         Some(ch) if ch.is_ascii_alphabetic() || ch == '_' => {}
         _ => return false,
     }
-    c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+    c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '.')
 }
 
 fn parse_list(value: &str, line: usize, field: &str) -> Result<Vec<String>, ParseError> {
