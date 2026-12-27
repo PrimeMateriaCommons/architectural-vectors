@@ -1,0 +1,11 @@
+[package]
+name = "rust-av-copy-machine"
+version = "0.1.0"
+edition = "2021"
+description = "Copy Machine pipeline driver for architectural-vectors (av-scan -> av-compile -> av-gen -> av-sync)"
+
+[workspace]
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
