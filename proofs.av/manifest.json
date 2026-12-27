@@ -1,0 +1,52 @@
+{
+  "receipts": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "file": "Phase2a.locking_sound.lean.av",
+      "kernel_check": "ok",
+      "theorem": "Phase2a.locking_sound",
+      "uor_addr": "sha256:0b9fffe3eecda74c24773300ed541aacc6eeb30eb66a00be9ce8a07a1cfed85f"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Phase2a.neg_ctrl_coherence._native.native_decide.ax_1_1",
+        "Quot.sound",
+        "propext"
+      ],
+      "file": "Phase2a.neg_ctrl_coherence.lean.av",
+      "kernel_check": "ok",
+      "theorem": "Phase2a.neg_ctrl_coherence",
+      "uor_addr": "sha256:264dcf4403bbec4220640935e77d988065b332fa8cb2bd6808f8cc313851ea79"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Phase2a.neg_ctrl_diam._native.native_decide.ax_1_1",
+        "Quot.sound",
+        "propext"
+      ],
+      "file": "Phase2a.neg_ctrl_diam.lean.av",
+      "kernel_check": "ok",
+      "theorem": "Phase2a.neg_ctrl_diam",
+      "uor_addr": "sha256:87be0a61369579e90ee01435a71417e583ba3e0fd1f8c3076f8bc342121783d1"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Phase2a.neg_ctrl_antiphase._native.native_decide.ax_1_1",
+        "Quot.sound",
+        "propext"
+      ],
+      "file": "Phase2a.neg_ctrl_antiphase.lean.av",
+      "kernel_check": "ok",
+      "theorem": "Phase2a.neg_ctrl_antiphase",
+      "uor_addr": "sha256:f371d3e75352af5ade830fdcccf403edbaead9299b7fdfea74ac310d8ec8c830"
+    }
+  ],
+  "schema": "archi-vectors/proofs-manifest/1"
+}

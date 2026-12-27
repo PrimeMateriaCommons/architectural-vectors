@@ -19,19 +19,25 @@
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:62aaad3e7c508f82e8601cc8eafd4a98628ecf94cf5dcf2518631b2fbe9443c9"
+      "uor_addr": "sha256:24d892044d5c2226f8b70faab07a81c7a2530614d4106613d1ac6cf06775a597"
     },
     {
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:80a2fb92c74733fc720138c96e6e4bc20b5a2ad45e12d7d00a149e9afde8b9c9"
+      "uor_addr": "sha256:5e837163b4e58eaf376b636a094d0c2498fb5cbbac85adb25c7052eac6d1b304"
     },
     {
       "name": "guardrails",
       "kind": "dir",
       "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
       "uor_addr": "sha256:6b9e2e047b5251f6285b37e49bcbd2410d633c4413c2c0ed7805653c2486f788"
+    },
+    {
+      "name": "library",
+      "kind": "dir",
+      "description": "Lean 4 libraries including LeanAv emit adapter",
+      "uor_addr": "sha256:0819f79de8bd4d1165a5c5088fc8a2bd586b0c45c49182dc6fd4a69c59782181"
     },
     {
       "name": "preflight.sh",
@@ -46,6 +52,12 @@
       "uor_addr": "sha256:8569ed4475a00c47d539b71ebfe65533a531a39ce8dcf82c589ff2a320191a15"
     },
     {
+      "name": "proofs.av",
+      "kind": "dir",
+      "description": "Emitted per-theorem .lean.av receipts and manifest",
+      "uor_addr": "sha256:bc10f10913310e55ed4cc999e775bf4809c340fd861d94acd0b5cfd9c4476bc6"
+    },
+    {
       "name": "rust-main",
       "kind": "dir",
       "description": "Pinned rustc compiler fork (target)",
@@ -54,14 +66,20 @@
     {
       "name": "schemas",
       "kind": "dir",
-      "description": "Phase 0 .tex #printaxiom -> .av proposition schema",
-      "uor_addr": "sha256:03b825971a6797add130e892454a4e2e7c9d5e703dde7b76b81b2da323448c8c"
+      "description": "Phase 0 .tex #printaxiom -> .av proposition schema and lean-proof-av schema",
+      "uor_addr": "sha256:e74df9a12565e86cc8cb2565013dc4737c04873b6457221e954660a272ac31e5"
     },
     {
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:cd568fef391de8447ec6a2c15c594c48a446e813eb632348128db2b09453662f"
+      "uor_addr": "sha256:f8b9cb401a820e620e1d3eb5b47a86ac9742ccf0300a575e97da1fc0852377c9"
+    },
+    {
+      "name": "tools",
+      "kind": "dir",
+      "description": "Lean 4 lean_av_emit CLI tool",
+      "uor_addr": "sha256:ae8e28b180030eb12d7e774b6befcba3bea501c2c5c664116f510f21de44547d"
     }
   ]
 }
