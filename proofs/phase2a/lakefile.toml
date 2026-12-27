@@ -8,3 +8,7 @@ path = "../../../../library"
 
 [[lean_lib]]
 name = "Phase2a"
+
+[[lean_exe]]
+name = "phase2a-eval"
+root = "Phase2a.Main"

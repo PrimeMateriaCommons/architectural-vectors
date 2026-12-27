@@ -174,6 +174,13 @@ fn run(args: &[String]) -> Result<(), CliError> {
                 .ok_or_else(|| CliError::Usage("phase2b-coherence <schedule.json>".into()))?;
             check_phase2b_coherence(Path::new(sched)).map_err(CliError::Halt)
         }
+        "phase2b-eval" => {
+            let sched = args.get(1)
+                .ok_or_else(|| CliError::Usage("phase2b-eval <schedule.json>".into()))?;
+            let out = eval_phase2b_schedule(Path::new(sched)).map_err(CliError::Halt)?;
+            println!("{out}");
+            Ok(())
+        }
         other => Err(CliError::Usage(format!("unknown command {other:?}"))),
     }
 }
@@ -201,6 +208,7 @@ fn check_phase2b_coherence(schedule_path: &Path) -> Result<(), String> {
     for p in phases {
         vals.push(p.as_f64().ok_or("non-numeric phase")?);
     }
+    let omega = v["omega"].as_array();
     let mut coherent = 0usize;
     for e in edges {
         let src = e["src"].as_u64().ok_or("missing edge.src")? as usize;
@@ -210,6 +218,14 @@ fn check_phase2b_coherence(schedule_path: &Path) -> Result<(), String> {
         let p_dst = *vals.get(dst).ok_or("edge.dst out of bounds")?;
         if ((p_src - p_dst).abs() - target).abs() <= 1e-6 {
             coherent += 1;
+        }
+        if let Some(om) = omega {
+            let w_src = om.get(src).and_then(|x| x.as_i64()).unwrap_or(0);
+            let w_dst = om.get(dst).and_then(|x| x.as_i64()).unwrap_or(0);
+            let k = e["k"].as_i64().unwrap_or(1);
+            if (w_src - w_dst).abs() >= 2 * k {
+                return Err(format!("edge ({src},{dst}) unlocked: |Δω| >= 2K"));
+            }
         }
     }
     let r = (coherent as f64) / (edges.len() as f64);
@@ -234,4 +250,59 @@ fn check_phase2b_coherence(schedule_path: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn eval_phase2b_schedule(schedule_path: &Path) -> Result<String, String> {
+    let raw = fs::read_to_string(schedule_path)
+        .map_err(|e| format!("{}: {e}", schedule_path.display()))?;
+    let v: serde_json::Value = serde_json::from_str(&raw)
+        .map_err(|e| format!("invalid schedule JSON: {e}"))?;
+    let phases = v["phases"].as_array().ok_or("missing phases")?;
+    let edges = v["edges"].as_array().ok_or("missing edges")?;
+    if edges.is_empty() {
+        return Err("edges must not be empty".to_string());
+    }
+    let mut vals = Vec::with_capacity(phases.len());
+    for p in phases {
+        vals.push(p.as_f64().ok_or("non-numeric phase")?);
+    }
+    let omega = v["omega"].as_array();
+    let mut coherent = 0usize;
+    let mut locked = Vec::with_capacity(edges.len());
+    for e in edges {
+        let src = e["src"].as_u64().ok_or("missing edge.src")? as usize;
+        let dst = e["dst"].as_u64().ok_or("missing edge.dst")? as usize;
+        let target = e["target"].as_f64().ok_or("missing edge.target")?;
+        let p_src = *vals.get(src).ok_or("edge.src out of bounds")?;
+        let p_dst = *vals.get(dst).ok_or("edge.dst out of bounds")?;
+        if ((p_src - p_dst).abs() - target).abs() <= 1e-6 {
+            coherent += 1;
+        }
+        let w_src = omega.and_then(|om| om.get(src)).and_then(|x| x.as_i64()).unwrap_or(0);
+        let w_dst = omega.and_then(|om| om.get(dst)).and_then(|x| x.as_i64()).unwrap_or(0);
+        let k = e["k"].as_i64().unwrap_or(1);
+        locked.push((w_src - w_dst).abs() < 2 * k);
+    }
+    let r = (coherent as f64) / (edges.len() as f64);
+    let (diam, contract) = if let (Some(&mn), Some(&mx)) = (
+        vals.iter().min_by(|a, b| a.total_cmp(b)),
+        vals.iter().max_by(|a, b| a.total_cmp(b)),
+    ) {
+        let diam = mx - mn;
+        let mean = vals.iter().sum::<f64>() / (vals.len() as f64);
+        let after: Vec<f64> = vals.iter().map(|&p| p + 0.5 * (mean - p)).collect();
+        let d_after = after.iter().copied().fold(f64::NEG_INFINITY, f64::max)
+            - after.iter().copied().fold(f64::INFINITY, f64::min);
+        let contract = if diam == 0.0 { 0.0 } else { d_after / diam };
+        (diam, contract)
+    } else {
+        (0.0, 0.0)
+    };
+    Ok(serde_json::json!({
+        "coherence_fraction": r,
+        "contract_factor": contract,
+        "diam": diam,
+        "locked": locked
+    })
+    .to_string())
 }

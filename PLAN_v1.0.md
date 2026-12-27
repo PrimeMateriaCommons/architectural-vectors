@@ -16,6 +16,8 @@
 
 ## Changelog
 
+- **v1.0.7**: Wired `docs/Kappa Schema Audit Solutions.md` remediation items into Phase 3 (schema authority direction `kappa.av` vs `test-kappa-schema.py`, RFC 8785 Appendix B JCS vectors, Rust↔Python schema parity) and Phase 4 (ML-DSA-87 cryptographic signature verification, two-sided positive/negative test symmetry).
+- **v1.0.6**: Amended Phase 2b to Option 1 (`copy-machine` implements schedule-level evaluator; correspondence is `copy-machine` vs `Phase2a/Spec.lean`; `prime-kuramoto 0.1.0` version-pinned in `av.lock` but not in the schedule-level gate).
 - **v1.0.5**: Confirmed linear phase domain (no wrapping) in Phase 2a/2b; documented `contractFactor` non-binding under uniform `K = 0.5`; resolved Phase 2b `R` mismatch (Option 3: drop `R` correspondence, keep `contractFactor`, `diamRat`, and `locking_sound`).
 - **v1.0.4**: Added `proofs/` to anchor component set (`9 → 10` components) for Phase 2a closeout; restated Phase 2b `K ≥ 100` as fixed test vectors.
 - **v1.0.3**: Anchor component set reduced from 16 → 9 (`av.lock`, `copy-machine`, `docs`, `guardrails`, `PLAN_v1.0.md`, `preflight.sh`, `rust-main`, `schemas`, `scripts`; dropped unreferenced/legacy dirs `adapters`, `av-adapters`, `av-cli`, `av-mcp`, `av-sdk`, `multiplicity`, `my-app`, `registrar`, `rust`, and absent root `Cargo.toml`). **Anchor trust root (Phase 0):** `.av/seed-manifest.json` and `.av/seed-manifest.sha256` are anchored by the Git commit that contains them; Phase 4 replaces this with a signed SLSA L3 attestation under `keys/`.
@@ -44,8 +46,8 @@
   - [ ] **Negative control 2:** Schedule violating `contract_factor ≤ 0.95` or `diam ≤ 0.10` proven to violate the bound.
   - [ ] **Negative control 3 (anti-phase):** Independent parallel pair forced in-phase is rejected.
 
-## Phase 2b — Kuramoto Physics Engine Gate (`prime-kuramoto` + `Phase2a`)
-- **Work:** Two-way empirical correspondence check on shared reference input: (1) exact boolean match between `prime-kuramoto`'s static locking check and `Phase2a.locking_sound` (integer `ω, K`), and (2) `|val_rust − val_lean| ≤ 1e-6` for `Phase2a.contractFactor` and `Phase2a.diamRat` (Option 3: `R` correspondence dropped; linear phase domain, no wrapping; `contractFactor` non-binding under uniform `K = 0.5`).
+## Phase 2b — Kuramoto Physics Engine Gate (`copy-machine` + `Phase2a`)
+- **Work:** `copy-machine` implements the schedule-level evaluator; two-way empirical correspondence is `copy-machine` vs `Phase2a/Spec.lean` — (1) exact boolean match between `copy-machine` and `Phase2a.isLocked` / `Phase2a.locking_sound` (integer `ω, K`), and (2) `|val_rust − val_lean| ≤ 1e-6` for `Phase2a.coherenceFraction`, `Phase2a.contractFactor`, and `Phase2a.diamRat` (`prime-kuramoto 0.1.0` is version-pinned in `av.lock` but not in the schedule-level gate).
 - **Completion Criteria:**
   - [ ] Empirical correspondence: `|R_rust − R_lean| ≤ 1e-6`; exceedance triggers `HALT` (`exit 1`).
   - [ ] Seeded replay: `|R_rust − R_lean| ≤ 1e-6` and `R_rust ≥ 0.90` over `K ≥ 100` fixed test vectors; exceedance triggers `HALT` (`exit 1`).
@@ -55,6 +57,7 @@
 - **Work:**
   - **Anchors:** `uor-addr` (`sha256:<64hex>` over RFC 8785 JCS / canonicalized stage bytes), `anchor_kappa` (ADR-0005 zero-anchor fixed-point stamp), `κ-label` (`kappa/` registry address derived from `uor-addr` by `project_kappa.py`). Lean receipt hash is included in the `uor-addr` chain.
   - **MIR & receipt:** Capture **optimized MIR** from `rust-main`; receipt attests `(MIR hash, flags, target layout)` tuple. Kernel checks translated MIR against spec; `source ↔ MIR` faithfulness is a named oracle with rationale.
+  - **Canonicalization & schema authority (`docs/Kappa Schema Audit Solutions.md`):** Resolve `kappa.av` vs `test-kappa-schema.py` authority direction (formal `kappa-v1.av` or versioned `spec` enum), validate RFC 8785 Appendix B JCS vectors, and close Rust↔Python schema parser drift.
 - **Completion Criteria:**
   - [ ] Canonical serialization tested by re-hashing the same artifact on two hosts with identical `uor-addr`.
   - [ ] `copy-machine` compiles a target `rustc-compiler` component `--offline` and emits `.av`, `κ-label`, and Lean receipt.
@@ -64,6 +67,7 @@
 - **Work:**
   - **Isolated builder & signer:** Ephemeral network-disabled container (`docker.av` `@sha256:<hex>`); provenance signed by a separate network-isolated platform signer whose key is never mounted in the builder; pinned builder public key in `keys/` referenced by `av.lock`.
   - **Determinism:** `RUSTFLAGS="-C codegen-units=1"`, explicit `lto` mode, `SOURCE_DATE_EPOCH`, normalized paths, normalized `manifest.json`. Lean `lake build` outputs excluded from byte-identity (source + toolchain hashed instead).
+  - **Signature & test symmetry (`docs/Kappa Schema Audit Solutions.md`):** Enforce actual cryptographic ML-DSA-87 signature verification (not presence-only `signature_status`) and two-sided positive/negative test coverage on both `av/kappa/v1` and `av/kappa/1`.
 - **Completion Criteria:**
   - [ ] **Per-arch byte identity:** `sha256sum` of `manifest.json` and compiled `rustc-compiler` binaries match across two clean builds (`amd64` vs `amd64`, `arm64` vs `arm64`).
   - [ ] **Cross-arch semantic equivalence:** Named differential suite (`N ≥ 50` cases) produces identical stdout/stderr, exit code, and output artifact hashes on `amd64` and `arm64`.
