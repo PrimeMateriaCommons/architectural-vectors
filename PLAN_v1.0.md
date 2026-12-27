@@ -28,14 +28,14 @@
   - [ ] **Negative control:** Malformed `.tex` or `.av` input fails closed (`exit 1`, `av-sync` refuses `kappa/` publication).
 
 ## Phase 1 — OSCAL / NIST / DoD → Lean 4 Guardrails
-- **Work:** Enumerate **NIST SP 800-53 Rev. 5 (High baseline)** + **DoD DevSecOps / STIG profile** in `av-scan`; build `guardrails/control-mapping-table.json` classifying 100% of targeted controls as (a) Lean theorem, (b) named oracle, or (c) out-of-scope.
+- **Work:** Enumerate **Option A (compiler-relevant technical controls: `CM-*`, `SI-*`, `SA-*`, `SR-*`, `SC-*`, `AU-*`, `IA-*`)** from **NIST SP 800-53 Rev. 5 (High baseline)** + **DoD DevSecOps / STIG profile** in `av-scan`; build `guardrails/control-mapping-table.json` classifying 100% of targeted controls as (a) Lean theorem, (b) named oracle, or (c) out-of-scope. Ratio denominator: `total = theorem + oracle` (binding dispositions); `out_of_scope` is tracked separately and sign-off-gated.
 - **Completion Criteria:**
   - [ ] Mapping table covers 100% of enumerated controls; **oracles ≤ 10%**, with named trust assumption, infeasibility rationale, and **Security/Compliance Reviewer** sign-off for both **(b) oracles** and **(c) out-of-scope** dispositions.
   - [ ] `lake build` and `lake check --paranoid` exit `0`; `#print axioms` output attached showing only standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`) plus named oracles.
   - [ ] **Positive & negative controls:** Compliant OSCAL profile accepted (`exit 0`); non-compliant profile fails closed (`exit 1`, no `kappa/` publication).
 
 ## Phase 2a — Formal Schedule-to-Oscillator Specification (Lean 4)
-- **Work:** Specify oscillators (passes/CGUs), coupling topology (data/CFG dependencies), and per-edge target phase relation (in-phase for dependent passes; anti-phase for independent parallel passes). Cite `KuramotoLean` definitions for `contract_factor` and `discreteStep_diam_contract` (`diam`). Pin `R_min = 0.90`, `contract_factor ≤ 0.95`, `diam ≤ 0.10`.
+- **Work:** **Static, discrete-rational (`Rat`) model** (matching `KuramotoLean`'s `Rat`-based formalization; decidable gates, no Mathlib). Specify oscillators (passes/CGUs), coupling topology (data/CFG dependencies), and per-edge target phase relation (`≡ 0` in-phase for dependent passes; `≡ π` anti-phase for independent parallel passes). Build on `KuramotoLean` (`kuramoto_locking`, `kuramoto_non_locking`) and define `R`, `contract_factor`, and `diam` locally in the Phase 2a spec. Pin `R_min = 0.90`, `contract_factor ≤ 0.95`, `diam ≤ 0.10`.
 - **Completion Criteria:**
   - [ ] Spec compiles in Lean 4 with only standard Lean axioms (`#print axioms` attached).
   - [ ] **Negative control 1:** Incoherent schedule proven `< R_min` (`0.90`).
@@ -43,7 +43,7 @@
   - [ ] **Negative control 3 (anti-phase):** Independent parallel pair forced in-phase is rejected.
 
 ## Phase 2b — Kuramoto Physics Engine Gate (`prime-kuramoto` + `KuramotoLean`)
-- **Work:** Empirical definitional-correspondence check on shared reference input (`R_lean` = Lean-extracted reference implementation vs `R_rust` = `prime-kuramoto`) within `ε = 1e-6`.
+- **Work:** Two-way empirical correspondence check on shared reference input: (1) exact boolean match between `prime-kuramoto`'s static locking check and `KuramotoLean.kuramoto_locking`, and (2) `|R_rust − R_lean| ≤ 1e-6` (plus `contract_factor` / `diam`) between `prime-kuramoto` and the Phase 2a Lean reference implementation.
 - **Completion Criteria:**
   - [ ] Empirical correspondence: `|R_rust − R_lean| ≤ 1e-6`; exceedance triggers `HALT` (`exit 1`).
   - [ ] Seeded replay: `|R_rust − R_lean| ≤ 1e-6` and `R_rust ≥ 0.90` over `K ≥ 100` fixed seeds; exceedance triggers `HALT` (`exit 1`).

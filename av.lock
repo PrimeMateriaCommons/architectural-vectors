@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "layout": {
+    "copy_machine_path": "apps/architectural-vectors/copy-machine",
+    "rust_main_path": "apps/architectural-vectors/rust-main"
+  },
+  "toolchains": {
+    "lean": "leanprover/lean4:v4.37.0"
+  }
+}

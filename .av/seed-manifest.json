@@ -7,13 +7,13 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:7197fafb0a1db0a2ee8bdd2020f37720110f1b201fd33dbcdc0c3795197132ba"
+      "uor_addr": "sha256:9e2a7a21e5f26a904b38cd30973649472c982034e3bd847f7283765a7ea77727"
     },
     {
       "name": "av.lock",
       "kind": "file",
       "description": "Pinned toolchain, layout, and seed-manifest integrity lockfile",
-      "uor_addr": "sha256:f1d81c79ad05bde3d42b5540449a8ba8ef537628b1444f91a5a716672c196f4a"
+      "uor_addr": "sha256:23e45dd05c82c0c0273795d69a96527d23d1026039cf8f0bfe9a14a5a9529f8a"
     },
     {
       "name": "copy-machine",
@@ -31,7 +31,7 @@
       "name": "guardrails",
       "kind": "dir",
       "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
-      "uor_addr": "sha256:6ceac4e72b37428a80a729e8a8ad1938d01fe0f73457df0d8cd67c47aca87bb3"
+      "uor_addr": "sha256:6b9e2e047b5251f6285b37e49bcbd2410d633c4413c2c0ed7805653c2486f788"
     },
     {
       "name": "preflight.sh",
