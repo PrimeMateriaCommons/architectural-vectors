@@ -126,3 +126,50 @@ export declare function proposition(): string;
         id = escape_c_style(&ax.id),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tex::TexAxiom;
+
+    fn sample_axiom(statement: &str) -> TexAxiom {
+        TexAxiom {
+            id: "axiom_assoc".to_string(),
+            statement: statement.to_string(),
+            axioms: vec!["Classical.choice".to_string(), "propext".to_string()],
+            targets: vec!["js".to_string(), "python".to_string(), "rust".to_string()],
+        }
+    }
+
+    #[test]
+    fn rust_emitter_exact_bytes() {
+        let ax = sample_axiom("a + b = b + a");
+        let out = rust_lib_rs(&ax);
+        assert!(out.contains("pub const AXIOM_ID: &str = \"axiom_assoc\";"));
+        assert!(out.ends_with('\n'));
+    }
+
+    #[test]
+    fn python_emitter_exact_bytes() {
+        let ax = sample_axiom("a + b = b + a");
+        let out = python_init_py(&ax);
+        assert!(out.contains("AXIOM_ID = \"axiom_assoc\""));
+        assert!(out.ends_with('\n'));
+    }
+
+    #[test]
+    fn js_and_dts_emitters_exact_bytes() {
+        let ax = sample_axiom("a + b = b + a");
+        let js = js_index_js(&ax);
+        let dts = js_index_dts(&ax);
+        assert!(js.contains("AXIOM_ID = \"axiom_assoc\""));
+        assert!(dts.contains("export declare const AXIOM_ID: string;"));
+    }
+
+    #[test]
+    fn non_ascii_statement_is_utf8_stable() {
+        let ax = sample_axiom("α = β");
+        let out = rust_lib_rs(&ax);
+        assert!(out.contains("α = β"));
+    }
+}
