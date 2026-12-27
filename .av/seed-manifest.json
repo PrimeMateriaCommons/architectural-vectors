@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:9e2a7a21e5f26a904b38cd30973649472c982034e3bd847f7283765a7ea77727"
+      "uor_addr": "sha256:0a5609bc010b3fc9c1462e216e67690778eb510098d564115569d5d6e7ca05bb"
     },
     {
       "name": "av.lock",
@@ -25,7 +25,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:40a91638988b8df8467d27ba663b04830804f18d8c17e08dd44583457c9f73b9"
+      "uor_addr": "sha256:d1aafb66abff5a4d1e16d239f1674082f5af9effe3727377c43ebf9c0203abbd"
     },
     {
       "name": "guardrails",
@@ -38,6 +38,12 @@
       "kind": "file",
       "description": "Phase-scoped ADR-0069 preflight gate",
       "uor_addr": "sha256:4e875c604dd68537f687bbbd68350d4b7f3a8eb48f53751916ba1bf492216936"
+    },
+    {
+      "name": "proofs",
+      "kind": "dir",
+      "description": "Phase 2a Lean 4 Kuramoto schedule specification and proofs",
+      "uor_addr": "sha256:89bd93a10b64405d22b94915b4fa28b3ce669842b3b00513a357b3341c80a285"
     },
     {
       "name": "rust-main",
@@ -55,7 +61,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:36f84ca4f95dba59023e6e224cd0cde7544241ec69e3f0f1d723c8894011e951"
+      "uor_addr": "sha256:720cfd4609248506185f947a60c355651cfd22dae648e1a23367a31c6c7c7c8a"
     }
   ]
 }

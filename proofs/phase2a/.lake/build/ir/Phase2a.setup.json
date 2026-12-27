@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "phase2a",
+ "options": {},
+ "name": "Phase2a",
+ "isModule": false,
+ "importArts":
+ {"Phase2a.Spec":
+  [["/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean/Phase2a/Spec.olean"]]},
+ "dynlibs": []}

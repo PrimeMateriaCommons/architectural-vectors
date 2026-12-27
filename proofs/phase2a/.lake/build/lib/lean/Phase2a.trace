@@ -1,0 +1,32 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["8de629dc1f68320f.olean"],
+  "m": false,
+  "i": "6da10c42aaf31759.ilean",
+  "c": "15558bf23148277a.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/library/.lake/build/lib/lean:/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean /home/multiplic/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/Phase2a.lean -o /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean/Phase2a.olean -i /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean/Phase2a.ilean -c /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/ir/Phase2a.c --setup /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/ir/Phase2a.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["phase2a/Phase2a:extraDep", "3bbcb9642bf89ff6"],
+    ["imports",
+     [["Phase2a.Spec transitive imports (legacy)", "00000000000006bb"],
+      ["Phase2a.Spec:importAllArts", "efaacfe5bea31f79"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+   "a46cd4c8c0283f67"],
+  ["/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/Phase2a.lean",
+   "a38f8119922f3a08"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Phase2a", "d534586c28ffe2a6"],
+  ["Package.id?: (some phase2a)", "ab5c1eb4d53f5fdf"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "e20a278662d40a45"}

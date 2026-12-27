@@ -42,8 +42,8 @@
   - [ ] **Negative control 2:** Schedule violating `contract_factor ≤ 0.95` or `diam ≤ 0.10` proven to violate the bound.
   - [ ] **Negative control 3 (anti-phase):** Independent parallel pair forced in-phase is rejected.
 
-## Phase 2b — Kuramoto Physics Engine Gate (`prime-kuramoto` + `KuramotoLean`)
-- **Work:** Two-way empirical correspondence check on shared reference input: (1) exact boolean match between `prime-kuramoto`'s static locking check and `KuramotoLean.kuramoto_locking`, and (2) `|R_rust − R_lean| ≤ 1e-6` (plus `contract_factor` / `diam`) between `prime-kuramoto` and the Phase 2a Lean reference implementation.
+## Phase 2b — Kuramoto Physics Engine Gate (`prime-kuramoto` + `Phase2a`)
+- **Work:** Two-way empirical correspondence check on shared reference input: (1) exact boolean match between `prime-kuramoto`'s static locking check and `Phase2a.locking_sound` (integer `ω, K`), and (2) `|R_rust − R_lean| ≤ 1e-6` between `prime-kuramoto` and `Phase2a.agreementR`, `Phase2a.contractFactor`, `Phase2a.diamRat`.
 - **Completion Criteria:**
   - [ ] Empirical correspondence: `|R_rust − R_lean| ≤ 1e-6`; exceedance triggers `HALT` (`exit 1`).
   - [ ] Seeded replay: `|R_rust − R_lean| ≤ 1e-6` and `R_rust ≥ 0.90` over `K ≥ 100` fixed seeds; exceedance triggers `HALT` (`exit 1`).

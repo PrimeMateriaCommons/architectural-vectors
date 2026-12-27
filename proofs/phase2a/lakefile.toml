@@ -1,0 +1,10 @@
+name = "phase2a"
+version = "0.1.0"
+defaultTargets = ["Phase2a"]
+
+[[require]]
+name = "KuramotoLean"
+path = "../../../../library"
+
+[[lean_lib]]
+name = "Phase2a"

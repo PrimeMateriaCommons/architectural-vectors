@@ -1,0 +1,16 @@
+ℹ [3/7] Built Phase2a.Spec (324ms)
+info: Phase2a/Spec.lean:64:0: 'Phase2a.locking_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Phase2a/Spec.lean:65:0: 'Phase2a.neg_ctrl_coherence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ neg_ctrl_coherence._native.native_decide.ax_1_1]
+info: Phase2a/Spec.lean:66:0: 'Phase2a.neg_ctrl_diam' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ neg_ctrl_diam._native.native_decide.ax_1_1]
+info: Phase2a/Spec.lean:67:0: 'Phase2a.neg_ctrl_antiphase' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ neg_ctrl_antiphase._native.native_decide.ax_1_1]
+✔ [5/7] Built Phase2a (293ms)
+Build completed successfully (7 jobs).
