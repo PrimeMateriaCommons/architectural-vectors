@@ -16,6 +16,7 @@
 
 ## Changelog
 
+- **v1.0.3**: Anchor component set reduced from 16 → 9 (`av.lock`, `copy-machine`, `docs`, `guardrails`, `PLAN_v1.0.md`, `preflight.sh`, `rust-main`, `schemas`, `scripts`; dropped unreferenced/legacy dirs `adapters`, `av-adapters`, `av-cli`, `av-mcp`, `av-sdk`, `multiplicity`, `my-app`, `registrar`, `rust`, and absent root `Cargo.toml`). **Anchor trust root (Phase 0):** `.av/seed-manifest.json` and `.av/seed-manifest.sha256` are anchored by the Git commit that contains them; Phase 4 replaces this with a signed SLSA L3 attestation under `keys/`.
 - **v1.0.2**: Phase 0 polyglot output defined (Rust / Python / JS + TS declaration); `.tex` parser (`copy-machine/src/tex.rs`); determinism harness (`scripts/phase0-determinism.sh`); pipeline-level negative control (`scripts/phase0-negative-control.sh`).
 
 ## Phase 0 — Core Substrate (`apps/architectural-vectors`)

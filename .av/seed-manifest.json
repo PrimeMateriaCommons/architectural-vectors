@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target",
+  "seed_root": ".av",
+  "anchored_components": [
+    {
+      "name": "PLAN_v1.0.md",
+      "kind": "file",
+      "description": "Audit-grade v1.0.1 phased implementation plan",
+      "uor_addr": "sha256:bddd75fee599a6f5e640214571178bd8a5d3a2674a401efa94ae4f9694f1bf37"
+    },
+    {
+      "name": "av.lock",
+      "kind": "file",
+      "description": "Pinned toolchain, layout, and seed-manifest integrity lockfile",
+      "uor_addr": "sha256:f1d81c79ad05bde3d42b5540449a8ba8ef537628b1444f91a5a716672c196f4a"
+    },
+    {
+      "name": "copy-machine",
+      "kind": "dir",
+      "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
+      "uor_addr": "sha256:0e138e12b450de1e9bf7a633c4e9f5b6a5c305d091010faeb7f0c9b2d58df423"
+    },
+    {
+      "name": "docs",
+      "kind": "dir",
+      "description": "Architectural-vectors documentation",
+      "uor_addr": "sha256:40a91638988b8df8467d27ba663b04830804f18d8c17e08dd44583457c9f73b9"
+    },
+    {
+      "name": "guardrails",
+      "kind": "dir",
+      "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
+      "uor_addr": "sha256:9b87d8e950051c23f1b15b0ced3fcf88510001be53c8f9fd555a520c1ff3d8f8"
+    },
+    {
+      "name": "preflight.sh",
+      "kind": "file",
+      "description": "Phase-scoped ADR-0069 preflight gate",
+      "uor_addr": "sha256:4e875c604dd68537f687bbbd68350d4b7f3a8eb48f53751916ba1bf492216936"
+    },
+    {
+      "name": "rust-main",
+      "kind": "dir",
+      "description": "Pinned rustc compiler fork (target)",
+      "uor_addr": "sha256:f062f76129b16b7d00025a7465ad83917b3c1acf57c3d469d36332ab78e9b936"
+    },
+    {
+      "name": "schemas",
+      "kind": "dir",
+      "description": "Phase 0 .tex #printaxiom -> .av proposition schema",
+      "uor_addr": "sha256:dad1d1e851253d5de9d955d968ab0b4b526d3834265fbfa5ad3cd10e20e28028"
+    },
+    {
+      "name": "scripts",
+      "kind": "dir",
+      "description": "Anchoring and determinism harness scripts",
+      "uor_addr": "sha256:36f84ca4f95dba59023e6e224cd0cde7544241ec69e3f0f1d723c8894011e951"
+    }
+  ]
+}
