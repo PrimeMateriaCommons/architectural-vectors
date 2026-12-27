@@ -1,0 +1,68 @@
+# Formally Verified Deterministic `rustc` Compiler Plan (v1.0)
+
+**Target:** `/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/rust-main` (in-repo `rust-main` clone)  
+**Driver:** `/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/copy-machine`  
+**Status:** v1.0.2 (audit-grade; `seed-manifest.sha256` trust root = git commit; manifest scope reduced 16→10 core components, dropping unreferenced/legacy dirs `adapters`, `av-adapters`, `av-cli`, `av-mcp`, `av-sdk`, `multiplicity`, `my-app`, `registrar`, `rust`)
+
+## Operational Definitions & Dependency Graph
+
+- **Fail-Closed:** Any gate failure or integrity mismatch exits non-zero (`exit 1`), `av-sync` refuses publication to `kappa/` unless the `uor-addr` chain, kernel receipt, and provenance all validate, and the provenance record is marked `HALT`.
+- **Dependency Graph:**
+  - `Phase 0` (substrate + `av-scan` prerequisite) → `Phase 1` and `Phase 2a` (may run in parallel)
+  - `Phase 2a` → `Phase 2b` → `Phase 3` → `Phase 4`
+  - `Phase 3 canonicalization` → `Phase 0 determinism criterion`
+
+---
+
+## Changelog
+
+- **v1.0.2**: Phase 0 polyglot output defined (Rust / Python / JS + TS declaration); `.tex` parser (`copy-machine/src/tex.rs`); determinism harness (`scripts/phase0-determinism.sh`); pipeline-level negative control (`scripts/phase0-negative-control.sh`).
+
+## Phase 0 — Core Substrate (`apps/architectural-vectors`)
+- **Work:** Define and version the `.tex * #printaxiom → .av` proposition schema (`schemas/tex-printaxiom-av.schema.json`), `.av → Rust` bridge interface (`copy-machine/src/bridge.rs`), minimal canonicalization for Phase 0 outputs (fixed field ordering, no absolute paths, no timestamps), and `av-scan` (typewriter) availability. Phase 0 polyglot output emits Rust (`lib.rs`), Python (`__init__.py`), and JS/TS (`index.ts`) stubs + `manifest.json` under `polyglot_out/<example>/`.
+- **Trust root:** `.av/seed-manifest.sha256` is anchored by the Git commit (Phase 4 upgrades to signed attestation chaining to `keys/`).
+- **Completion Criteria:**
+  - [ ] End-to-end example compiles `.tex * #printaxiom → .av` through `copy-machine` to produce a polyglot crate.
+  - [ ] **Determinism (after Phase 3 canonicalization):** `sha256sum` match across two clean builds.
+  - [ ] **Negative control:** Malformed `.tex` or `.av` input fails closed (`exit 1`, `av-sync` refuses `kappa/` publication).
+
+## Phase 1 — OSCAL / NIST / DoD → Lean 4 Guardrails
+- **Work:** Enumerate **NIST SP 800-53 Rev. 5 (High baseline)** + **DoD DevSecOps / STIG profile** in `av-scan`; build `guardrails/control-mapping-table.json` classifying 100% of targeted controls as (a) Lean theorem, (b) named oracle, or (c) out-of-scope.
+- **Completion Criteria:**
+  - [ ] Mapping table covers 100% of enumerated controls; **oracles ≤ 10%**, with named trust assumption, infeasibility rationale, and **Security/Compliance Reviewer** sign-off for both **(b) oracles** and **(c) out-of-scope** dispositions.
+  - [ ] `lake build` and `lake check --paranoid` exit `0`; `#print axioms` output attached showing only standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`) plus named oracles.
+  - [ ] **Positive & negative controls:** Compliant OSCAL profile accepted (`exit 0`); non-compliant profile fails closed (`exit 1`, no `kappa/` publication).
+
+## Phase 2a — Formal Schedule-to-Oscillator Specification (Lean 4)
+- **Work:** Specify oscillators (passes/CGUs), coupling topology (data/CFG dependencies), and per-edge target phase relation (in-phase for dependent passes; anti-phase for independent parallel passes). Cite `KuramotoLean` definitions for `contract_factor` and `discreteStep_diam_contract` (`diam`). Pin `R_min = 0.90`, `contract_factor ≤ 0.95`, `diam ≤ 0.10`.
+- **Completion Criteria:**
+  - [ ] Spec compiles in Lean 4 with only standard Lean axioms (`#print axioms` attached).
+  - [ ] **Negative control 1:** Incoherent schedule proven `< R_min` (`0.90`).
+  - [ ] **Negative control 2:** Schedule violating `contract_factor ≤ 0.95` or `diam ≤ 0.10` proven to violate the bound.
+  - [ ] **Negative control 3 (anti-phase):** Independent parallel pair forced in-phase is rejected.
+
+## Phase 2b — Kuramoto Physics Engine Gate (`prime-kuramoto` + `KuramotoLean`)
+- **Work:** Empirical definitional-correspondence check on shared reference input (`R_lean` = Lean-extracted reference implementation vs `R_rust` = `prime-kuramoto`) within `ε = 1e-6`.
+- **Completion Criteria:**
+  - [ ] Empirical correspondence: `|R_rust − R_lean| ≤ 1e-6`; exceedance triggers `HALT` (`exit 1`).
+  - [ ] Seeded replay: `|R_rust − R_lean| ≤ 1e-6` and `R_rust ≥ 0.90` over `K ≥ 100` fixed seeds; exceedance triggers `HALT` (`exit 1`).
+  - [ ] `copy-machine` halts (`exit 1`, no `kappa/` publication) on all Phase 2a negative controls.
+
+## Phase 3 — Verified `rustc` Lowering & Integrity Chain-of-Custody
+- **Work:**
+  - **Anchors:** `uor-addr` (`sha256:<64hex>` over RFC 8785 JCS / canonicalized stage bytes), `anchor_kappa` (ADR-0005 zero-anchor fixed-point stamp), `κ-label` (`kappa/` registry address derived from `uor-addr` by `project_kappa.py`). Lean receipt hash is included in the `uor-addr` chain.
+  - **MIR & receipt:** Capture **optimized MIR** from `rust-main`; receipt attests `(MIR hash, flags, target layout)` tuple. Kernel checks translated MIR against spec; `source ↔ MIR` faithfulness is a named oracle with rationale.
+- **Completion Criteria:**
+  - [ ] Canonical serialization tested by re-hashing the same artifact on two hosts with identical `uor-addr`.
+  - [ ] `copy-machine` compiles a target `rustc-compiler` component `--offline` and emits `.av`, `κ-label`, and Lean receipt.
+  - [ ] **Tamper test:** CI injects 1-byte mutation into (a) optimized MIR, (b) `.av` envelope, and (c) Lean receipt; each independently fails closed (`exit 1`, `av-sync` refuses `kappa/`).
+
+## Phase 4 — SLSA Level 3 Provenance & Per-Arch Deterministic Builds
+- **Work:**
+  - **Isolated builder & signer:** Ephemeral network-disabled container (`docker.av` `@sha256:<hex>`); provenance signed by a separate network-isolated platform signer whose key is never mounted in the builder; pinned builder public key in `keys/` referenced by `av.lock`.
+  - **Determinism:** `RUSTFLAGS="-C codegen-units=1"`, explicit `lto` mode, `SOURCE_DATE_EPOCH`, normalized paths, normalized `manifest.json`. Lean `lake build` outputs excluded from byte-identity (source + toolchain hashed instead).
+- **Completion Criteria:**
+  - [ ] **Per-arch byte identity:** `sha256sum` of `manifest.json` and compiled `rustc-compiler` binaries match across two clean builds (`amd64` vs `amd64`, `arm64` vs `arm64`).
+  - [ ] **Cross-arch semantic equivalence:** Named differential suite (`N ≥ 50` cases) produces identical stdout/stderr, exit code, and output artifact hashes on `amd64` and `arm64`.
+  - [ ] **Offline provenance:** (a) artifact digests match `av.lock`; (b) provenance signature chains to pinned builder key in `keys/` / `av.lock`.
+  - [ ] **End-to-end CI smoke test:** Single job runs `Phase 0 → 4` on one target component and validates `kappa/`, `.av`, and provenance.
