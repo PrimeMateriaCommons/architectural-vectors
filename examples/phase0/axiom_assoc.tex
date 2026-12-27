@@ -1,0 +1,5 @@
+% Phase 0 reference fixture
+#printaxiom axiom_assoc
+statement: forall (a b c : Nat), (a + b) + c = a + (b + c)
+axioms: propext, Quot.sound, Classical.choice
+targets: rust, python, js

@@ -44,6 +44,16 @@ fn valid_ident(s: &str) -> bool {
         Some(ch) if ch.is_ascii_alphabetic() || ch == '_' => {}
         _ => return false,
     }
+    c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+}
+
+fn valid_axiom_ident(s: &str) -> bool {
+    if s.is_empty() || s.len() > 64 { return false; }
+    let mut c = s.chars();
+    match c.next() {
+        Some(ch) if ch.is_ascii_alphabetic() || ch == '_' => {}
+        _ => return false,
+    }
     c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '.')
 }
 
@@ -52,7 +62,11 @@ fn parse_list(value: &str, line: usize, field: &str) -> Result<Vec<String>, Pars
     for item in value.split(',') {
         let t = item.trim();
         if t.is_empty() { return Err(err(line, format!("empty {field} entry"))); }
-        if !valid_ident(t) { return Err(err(line, format!("invalid {field} entry {t:?}"))); }
+        if field == "axioms" {
+            if !valid_axiom_ident(t) { return Err(err(line, format!("invalid {field} entry {t:?}"))); }
+        } else if !valid_ident(t) {
+            return Err(err(line, format!("invalid {field} entry {t:?}")));
+        }
         out.push(t.to_string());
     }
     if out.is_empty() { return Err(err(line, format!("empty {field} list"))); }
