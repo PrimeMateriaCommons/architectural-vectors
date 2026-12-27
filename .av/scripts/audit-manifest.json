@@ -1,0 +1,29 @@
+{
+  "audit_sha256": "7d13b75cbe57ca420ceaac2ed21cbf4fd2b907dfc644e2b79a90df4a0cc7ed7f",
+  "validators": {
+    "test-verdict-schema.py": "a1a33bc714452b71ebe5e52b679384b83706b066d5324baf9679d7dd68a65a82",
+    "test-document-schema.py": "8b7299aea108eccb6431788f2ed5bb71c5b7320933f41fae4b590b4b561b4416",
+    "test-tex-schema.py": "c109f456c4e47ddc2d2ce699535149bbf3ce1f7689cd673548093540ae850be1",
+    "test-container-schema.py": "6b8a79554d99e1bf37e6aa3c14ef47556d0c26b196a1c17d52d9c351dd9f0a96",
+    "test-bytecode-schema.py": "12c7028c279eb70cec68c108f5d69bcf5c43749226d6a86f5f1ed9a9ca9404f5",
+    "test-adapter-schemas.py": "24e1a29f4cb42cdc02214c61b05df1876fd87b3b4a18f2cea8ac493155943bda",
+    "test-kappa-schema.py": "2c5d50494ec9f68e97be76da375731ced80a19c9c627cbe006b7b24d7bedd591",
+    "test-project-kappa.py": "78e5bc7e56b40bb3c7676dbeb441b24f644c616025b07aa28d4f9d018d612a52",
+    "test-spec-anchor-kappas.py": "8a37075365eb6476639c79c94fb4c08f5b9df4b241fd0d2e7e9c9958dd9d2495",
+    "test-png-codec.py": "50bb1b9f559a7712fbe7b56911392e79fafea3b635e05a92bb5e45be06b4b256",
+    "test-emit-png-anchors.py": "1542983ec91e49d825ba2f6f065b3e10ca7a2e95d568dd0a65f9d7aa377bc290",
+    "test-verify-png-anchors.py": "f2f86841c477bad803ba1455f014c2d695a215baca7530a6c1675e0ffc86d323",
+    "test-reencode-reanchor.py": "50d289ebdcf074371c856bac16dfd6300388f61e15d680ab48bf8fbddc0aeef9",
+    "test-signing.py": "08e5ebefd00700d6142e3df04eed19a9d9a1cdb36455653985afb7a5d9256a7e",
+    "test-mcp-parity.py": "48e32bdfc93f5e59d49a3ea53bba4a1127a2493e9ca43217a17b63c8a76e04cc",
+    "test-audit-report-schema.py": "349646fe6cc9af61b8c00502ac177bafdf15bc9556eded18a32ee7756e6c50f7",
+    "test-audit-coverage.py": "e451971e76f55206736edb413d53c3e26d87f81082071477c0542ed46e1d480e",
+    "test-manifest.json": "09a839f1ed466c69387bddc2495d512c4208c67ebe298e6bf57a96ab3f21d330",
+    "test-schema-ref.py": "acd97f2048084bd9df25e79c635db88efcb9c00cd85db850cad4da31313812ce",
+    "conformance_phase4.py": "f6f58ddbab0acac40f7a64d1fb28dfb88c08288e9da2b38ff816932bfbba1750",
+    "test-delta-chain.py": "cf595b05d63de83925b444de05eef1336beae9b62ed8e337b5dfb3d9c134a973",
+    "test-least-disclosure.py": "c43a0f70e8df513ed5eb0cb49fcfdb295fa91c092f7006f5825ec4fa6f59b30c",
+    "test-bridge-gate.py": "51db2782a571e9bf08ba48c895c73bcc7475152302e0305ac0edad2908f9bd7a",
+    "conformance_nanda_e2e.py": "fc9eb0487335be64fa005a7da5b787ad58b71ed6d78084a3829c37d5ec0090cf"
+  }
+}
