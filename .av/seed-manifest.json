@@ -31,7 +31,7 @@
       "name": "guardrails",
       "kind": "dir",
       "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
-      "uor_addr": "sha256:9b87d8e950051c23f1b15b0ced3fcf88510001be53c8f9fd555a520c1ff3d8f8"
+      "uor_addr": "sha256:6ceac4e72b37428a80a729e8a8ad1938d01fe0f73457df0d8cd67c47aca87bb3"
     },
     {
       "name": "preflight.sh",
