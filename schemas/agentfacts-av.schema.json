@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agentfacts-av",
+  "version": "1.0.0",
+  "type": "object",
+  "required": [
+    "id",
+    "agent_name",
+    "description",
+    "capabilities",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "agent_name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "capabilities": {
+      "type": "object",
+      "required": ["modalities"],
+      "properties": {
+        "modalities": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "certification": { "type": "object" },
+    "skills": {
+      "type": "array",
+      "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1 } } }
+    },
+    "endpoints": {
+      "type": "array",
+      "items": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "format": "uri" } } }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["x_av_attestation"],
+      "properties": {
+        "x_av_attestation": {
+          "type": "object",
+          "required": ["signature_status"],
+          "properties": {
+            "signature_status": { "type": "string", "enum": ["active", "revoked", "pending"] }
+          }
+        }
+      }
+    }
+  }
+}
