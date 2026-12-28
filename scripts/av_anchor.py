@@ -16,7 +16,6 @@ DESCRIPTIONS = {
     "copy-machine": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
     "docs": "Architectural-vectors documentation",
     "docs/06_completed": "Phase 5 completed ADRs (ADR-0265–0273: NANDA attestation closeout)",
-    "kappa": "Phase 5 κ claim store (*.kappa sha256-prefixed self-digest files)",
     "av-adapters/c.av": "C adapter package (CMake/cc build, 592K)",
     "av-adapters/protocol_compiler.av": "Protocol compiler adapter package (1.1M)",
     "fixtures": "Phase 2b 100-vector dyadic schedule fixtures",

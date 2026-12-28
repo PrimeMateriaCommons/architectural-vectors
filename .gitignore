@@ -1,0 +1,9 @@
+# Build artifacts — never commit; anchor hashes only source
+target/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+
+# E2E scratch store — regenerated at runtime by test scripts
+kappa/

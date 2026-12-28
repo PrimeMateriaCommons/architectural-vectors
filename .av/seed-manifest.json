@@ -58,12 +58,6 @@
       "uor_addr": "sha256:a60deb2dccf52a6c82fe5c570b45b736279f5b05af1a9351990cdd3babe83de5"
     },
     {
-      "name": "kappa",
-      "kind": "dir",
-      "description": "Phase 5 \u03ba claim store (*.kappa sha256-prefixed self-digest files)",
-      "uor_addr": "sha256:e6f8c19410ad3e17e80b2c3c3de0b987cbcbcd71d8865cef813c1f9bc40a1119"
-    },
-    {
       "name": "library",
       "kind": "dir",
       "description": "Lean 4 libraries including LeanAv emit adapter",
@@ -109,7 +103,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:8f40fa284e17b182964eb3e1bcf91fa701a445ddf799d39ee41039f28507e70a"
+      "uor_addr": "sha256:83ad2eca1c3473b920f7abb21295e512a95bf4ce7839f467b0f2b1bc4beca92a"
     },
     {
       "name": "tools",
