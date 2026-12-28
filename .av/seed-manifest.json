@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:7225bdaa5a8b81cce6cea7e4406d4a829876417c3485ce2f27711c401c7f2397"
+      "uor_addr": "sha256:268d47d8436c7f05127e6e4014130e430cfd5dc48a851345bce0153d154d4cd7"
     },
     {
       "name": "av.lock",
@@ -97,7 +97,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:30ca34540516700ef2ae6e6495452513c4f0ced86f76db9b293a812ecc8004b3"
+      "uor_addr": "sha256:551e8eea5c480b9e61bf66546c42b81cb54f2bd28f2280f291817c68fcde0453"
     },
     {
       "name": "tools",
