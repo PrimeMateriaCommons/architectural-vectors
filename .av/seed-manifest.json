@@ -10,16 +10,118 @@
       "uor_addr": "sha256:3fd7f3387015f5c42d4b9f2b774d3b42c8ad6258285af842aac05b7bb5e1ea08"
     },
     {
+      "name": "av-adapters/c+.av",
+      "kind": "dir",
+      "description": "C++ adapter package (Makefile/Cargo build)",
+      "uor_addr": "sha256:c60d427db6eb132532128470e4dca60c1cde68466b7554ac9a76acdf44711c7c"
+    },
+    {
       "name": "av-adapters/c.av",
       "kind": "dir",
       "description": "C adapter package (CMake/cc build, 592K)",
       "uor_addr": "sha256:09dd2761f05a056655c026cda0b125e1b3f5cf710437928fc8f7c953eabc67a5"
     },
     {
+      "name": "av-adapters/cobol.av",
+      "kind": "dir",
+      "description": "COBOL adapter package",
+      "uor_addr": "sha256:d38d91b3b1d4ff220d823a94073494aaa9e33ecce9adc7ea06b2ec33d1f80efb"
+    },
+    {
+      "name": "av-adapters/core.av",
+      "kind": "dir",
+      "description": "Core manifold adapter package",
+      "uor_addr": "sha256:3fb7486f6398bd64ddce72eab6855203cf0bad867d3c0a3462140d30339ecb84"
+    },
+    {
+      "name": "av-adapters/exact_expansion_core.av",
+      "kind": "dir",
+      "description": "Exact expansion core adapter package",
+      "uor_addr": "sha256:e2e8f25cdd945601f4369c78664d57f6a92a7229e5cd8423bf1677950e40ecf7"
+    },
+    {
+      "name": "av-adapters/go.av",
+      "kind": "dir",
+      "description": "Go adapter package (go build)",
+      "uor_addr": "sha256:90300ce92813333a70dac9e713833697736d025e6a7ff6bb4de3a2da3f54126d"
+    },
+    {
+      "name": "av-adapters/hardware_compilation.av",
+      "kind": "dir",
+      "description": "Hardware compilation adapter package",
+      "uor_addr": "sha256:70c798a1b57692f2e2a3d0f12dc70bd1e5b6e59cc56f36a7284b3b1ec7609ffa"
+    },
+    {
+      "name": "av-adapters/json.av",
+      "kind": "dir",
+      "description": "JSON adapter package (json.tool validation)",
+      "uor_addr": "sha256:c217f62c93334192c3e24585f3ff84a13549cb7d0c726a13c595404ee6756cce"
+    },
+    {
+      "name": "av-adapters/kubernetes.av",
+      "kind": "dir",
+      "description": "Kubernetes adapter package",
+      "uor_addr": "sha256:ea4dfab69afe5b90683d57fd659920d0e48348c4e4c1cd9e30a6049f55c4e0a8"
+    },
+    {
+      "name": "av-adapters/micro_python.av",
+      "kind": "dir",
+      "description": "MicroPython adapter package",
+      "uor_addr": "sha256:8b5334e74bea2fcc8b2c49775388dfb81abbfdbc932030735dfb4400b885bbe8"
+    },
+    {
+      "name": "av-adapters/ndk.av",
+      "kind": "dir",
+      "description": "Android NDK adapter package (ndk-build)",
+      "uor_addr": "sha256:9aad26da8226ae0af901ece19e4378c4b2cbe2085317fa031bd8b7c1af79c9bf"
+    },
+    {
+      "name": "av-adapters/node.av",
+      "kind": "dir",
+      "description": "Node.js adapter package (tsc/node)",
+      "uor_addr": "sha256:98468c25c429a5dddfeebb2a8a486e8dc4bf0cc3e5abf312174f4aed36a02dff"
+    },
+    {
+      "name": "av-adapters/png.av",
+      "kind": "dir",
+      "description": "PNG adapter package (canonical; drifts tracked)",
+      "uor_addr": "sha256:04e4d6808f16fd30ba991bdc545d7596aea3b90d93ebae6e5f3191c5748ab397"
+    },
+    {
       "name": "av-adapters/protocol_compiler.av",
       "kind": "dir",
       "description": "Protocol compiler adapter package (1.1M)",
       "uor_addr": "sha256:32b2548e721209b224219dd07d85f1b3d5af35b9a1dfcf045e8ed01323898bbb"
+    },
+    {
+      "name": "av-adapters/ruby_rails.av",
+      "kind": "dir",
+      "description": "Ruby on Rails adapter package",
+      "uor_addr": "sha256:a4d9fa52c426622bdd3c7b4e9e2aeaacf069a2690a659ee1417bf97fe89c0372"
+    },
+    {
+      "name": "av-adapters/rust.av",
+      "kind": "dir",
+      "description": "Rust adapter package (excludes nested schoenfeld-liouville git)",
+      "uor_addr": "sha256:7a8fd08fa6b4654274b279e274f16333053d4a6e683541c06d9fb148ffa9172f"
+    },
+    {
+      "name": "av-adapters/tex.av",
+      "kind": "dir",
+      "description": "TeX adapter package (tectonic)",
+      "uor_addr": "sha256:4a449cf510c3dd81762918e9436da9dee8787575762350c3a7ece16fd1fb48c1"
+    },
+    {
+      "name": "av-adapters/typescript.av",
+      "kind": "dir",
+      "description": "TypeScript adapter package (tsc --noEmit)",
+      "uor_addr": "sha256:f1e09e50281ba3f5dca8c4d067ab350edd6ae5be6ceabf386e4566fdcd8d9ac9"
+    },
+    {
+      "name": "av-adapters/wasm.av",
+      "kind": "dir",
+      "description": "Wasm adapter package (cargo wasm32)",
+      "uor_addr": "sha256:bb9cee62efdc4166cbc9078d0a74e0299c7bb46337340640c69a2ab77d5dff9b"
     },
     {
       "name": "av.lock",
@@ -103,7 +205,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:83ad2eca1c3473b920f7abb21295e512a95bf4ce7839f467b0f2b1bc4beca92a"
+      "uor_addr": "sha256:95dd525c74bef645d48be81fba97bac146c837faab948a038a054ba426e2fb83"
     },
     {
       "name": "tools",
