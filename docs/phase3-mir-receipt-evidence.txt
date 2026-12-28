@@ -1,0 +1,6 @@
+ACCEPT: phase3 mir-receipt round-trip sha256=be35e3457a21342f656e8f899daf39b316aeb1ea21eda1d8e1e96c133505be8b (Lean mir_receipt_emit == Rust JCS)
+ACCEPT: phase3 rehash deterministic (sha256:4927ac6b6c3605a63436368905e3e911ef20706b977d20904428872f826a77cd)
+ACCEPT: tamper on 'target.mir' failed closed (exit 1, no kappa/ publication)
+ACCEPT: tamper on 'target.mir.av' failed closed (exit 1, no kappa/ publication)
+ACCEPT: tamper on 'manifest.json' failed closed (exit 1, no kappa/ publication)
+ACCEPT: all 3 Phase 3 tamper controls failed closed

@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:77822a0d5b6e758d4a1eb08836ea149429ad9c9c15802035ee10b065b4f9c9be"
+      "uor_addr": "sha256:69ee37b7ea21e116d388407bef54b2ebdca817b94abf317db8f7f0d7e53804c1"
     },
     {
       "name": "av.lock",
@@ -19,19 +19,19 @@
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:7d61092dd0070e80b8c8ee4127e2fbd4ff03f97da5e058a0653c702d0942fb9d"
+      "uor_addr": "sha256:bbadd4717b26abfa48c8d9e4db9327867f39d9517ef5238602281d4af6e2d23b"
     },
     {
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:134e405ea1eb6efb0ad6009cf59dab8d9d3b71b6695dbdbd7148e0a563403b13"
+      "uor_addr": "sha256:39d67b35b1c09d044aa026072e3a661e58b2b0abcd0c2ea093765ccc30f62d97"
     },
     {
       "name": "fixtures",
       "kind": "dir",
       "description": "Phase 2b 100-vector dyadic schedule fixtures",
-      "uor_addr": "sha256:96407a14bd5c81e8f8f4ba41f06c98498c84f9549e36c5ba81dab8668de8758c"
+      "uor_addr": "sha256:15ae5e24e79eefde1a5b2860c41d927ac19353f00d3de5eef28bede1f6a28987"
     },
     {
       "name": "guardrails",
@@ -43,7 +43,13 @@
       "name": "library",
       "kind": "dir",
       "description": "Lean 4 libraries including LeanAv emit adapter",
-      "uor_addr": "sha256:44c037ea4f96f7f3bb12360dd854d382f7ee7f006355154d1039384bc99173ed"
+      "uor_addr": "sha256:d2468191ff6b1d4a8d506ee0e52fe48d1b415249df3bc5a2f968db08a0d99632"
+    },
+    {
+      "name": "mir.av",
+      "kind": "dir",
+      "description": "Phase 3 MIR capture receipts and manifest",
+      "uor_addr": "sha256:d9cf08f674bf079d385c5acad250b0d9f994c9ce9af28106f5083a29fa3b2814"
     },
     {
       "name": "preflight.sh",

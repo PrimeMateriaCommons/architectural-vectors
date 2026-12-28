@@ -16,6 +16,7 @@
 
 ## Changelog
 
+- **v1.0.11**: Phase 3 closed — `mir_receipt_emit` Lean-emitted `kernel_check: "ok"`, `fixtures/phase3_target.rs` first-pass offline target (`rust-main/compiler/*` deferred to stage1 build), `κ-label` derived downstream from `uor-addr`, `phase3-rehash.sh` + `phase3-tamper.sh` + `docs/phase3-mir-receipt-evidence.txt`. Added **Phase 5 — NANDA Attestation Layer** (`docs/06_completed/ADR-0265–0273`, `scripts/nanda_registry.py`, `scripts/conformance_nanda_e2e.py`).
 - **v1.0.10**: Phase 3 MIR capture — `mir-receipt-av.schema.json` v1.0.0, `AvMirReceipt` in `library/LeanAv`, `mir-capture` / `verify-mir`, `phase3-rehash.sh` + `phase3-tamper.sh` (with `kappa/` refusal); anchor component set `14 → 15` (`mir.av/` added).
 - **v1.0.9**: Anchor component set `13 → 14` (`fixtures/` added to cover Phase 2b 100-vector correspondence evidence).
 - **v1.0.8**: Phase 1 closed — 22 `Guardrails.*` projection-level theorems (`guardrails/Guardrails.lean`), `lake check --paranoid` (6 kernels, 61049 declarations), `phase1-positive-control.sh` + `phase1-negative-control.sh`, `docs/phase1-axioms.txt`. 24-from-prefix filtering criterion: controls in `CM/SI/SA/SR/SC/AU/IA` with concrete compiler-pipeline witnesses (organizational controls excluded).
@@ -76,3 +77,10 @@
   - [ ] **Cross-arch semantic equivalence:** Named differential suite (`N ≥ 50` cases) produces identical stdout/stderr, exit code, and output artifact hashes on `amd64` and `arm64`.
   - [ ] **Offline provenance:** (a) artifact digests match `av.lock`; (b) provenance signature chains to pinned builder key in `keys/` / `av.lock`.
   - [ ] **End-to-end CI smoke test:** Single job runs `Phase 0 → 4` on one target component and validates `kappa/`, `.av`, and provenance.
+
+---
+
+## Phase 5 — NANDA Attestation Layer (`Phase 4 → Phase 5`)
+- **Namespace & Placement:** `docs/adr/` (`ADR-0011`) and `docs/06_completed/` (`ADR-0265–0273`) are distinct ADR namespaces. `scripts/nanda_registry.py` and `scripts/conformance_nanda_e2e.py` are anchored under `scripts/`.
+- **Completion Criteria:**
+  - [ ] `conformance_nanda_e2e.py` passes against `kappa/` registry entries emitted by Phase 3/4.

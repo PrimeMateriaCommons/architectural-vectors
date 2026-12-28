@@ -1,0 +1,15 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn phase3_sample_kernel(_1: i32, _2: i32) -> i32 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: i32;
+    scope 1 (inlined core::num::<impl i32>::wrapping_add) {
+    }
+
+    bb0: {
+        _0 = Add(copy _1, copy _2);
+        return;
+    }
+}

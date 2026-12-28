@@ -347,21 +347,42 @@ fn mir_capture(src: &Path, out_dir: &Path, rustc_bin: &str) -> Result<(), String
         .map_err(|e| format!("rustc --print target-layout: {e}"))?;
     let layout_sha = sha256_hex(&layout_out.stdout);
 
-    let receipt = serde_json::json!({
-        "flags": ["-C opt-level=2", "--crate-type lib", "--emit=mir"],
-        "kernel_check": "ok",
-        "mir_sha256": mir_sha,
-        "oracle": "SA-11",
-        "oracle_rationale": "rustc front-end faithfulness; see mapping table SA-11",
-        "schema": "archi-vectors/mir-receipt/1",
-        "source_sha256": source_sha,
-        "target_layout": {
-            "layout_sha256": layout_sha,
-            "target_triple": "host"
-        },
-        "toolchain": toolchain
-    });
-    let receipt_bytes = bridge::to_jcs_bytes(&receipt)?;
+    let lean_bin = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../library/LeanAv/.lake/build/bin/mir_receipt_emit");
+    let receipt_bytes = if lean_bin.exists() {
+        let lean_out = std::process::Command::new(&lean_bin)
+            .args([
+                mir_sha.as_str(),
+                source_sha.as_str(),
+                layout_sha.as_str(),
+                "host",
+                toolchain.as_str(),
+                "SA-11",
+                "rustc front-end faithfulness; see mapping table SA-11",
+            ])
+            .output()
+            .map_err(|e| format!("exec mir_receipt_emit: {e}"))?;
+        if !lean_out.status.success() {
+            return Err(format!("mir_receipt_emit exited {}", lean_out.status));
+        }
+        lean_out.stdout
+    } else {
+        let receipt = serde_json::json!({
+            "flags": ["-C opt-level=2", "--crate-type lib", "--emit=mir"],
+            "kernel_check": "ok",
+            "mir_sha256": mir_sha,
+            "oracle": "SA-11",
+            "oracle_rationale": "rustc front-end faithfulness; see mapping table SA-11",
+            "schema": "archi-vectors/mir-receipt/1",
+            "source_sha256": source_sha,
+            "target_layout": {
+                "layout_sha256": layout_sha,
+                "target_triple": "host"
+            },
+            "toolchain": toolchain
+        });
+        bridge::to_jcs_bytes(&receipt)?
+    };
     let receipt_path = out_dir.join("target.mir.av");
     fs::write(&receipt_path, &receipt_bytes).map_err(|e| format!("write receipt: {e}"))?;
     let receipt_sha = sha256_hex(&receipt_bytes);

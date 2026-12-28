@@ -1,0 +1,10 @@
+name = "LeanAv"
+version = "0.1.0"
+defaultTargets = ["LeanAv"]
+
+[[lean_lib]]
+name = "LeanAv"
+
+[[lean_exe]]
+name = "mir_receipt_emit"
+root = "LeanAv.MirMain"
