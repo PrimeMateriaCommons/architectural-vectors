@@ -9,7 +9,7 @@
 DataFacts documents share the same envelope as AgentFacts — identified by `id`, attested via `x_av_attestation`, classified by `capabilities.modalities`.
 
 ## Decision
-DataFacts reuse `agentfacts-av.schema.json` with `capabilities.modalities` containing `"data"` for DataFacts agents. No separate schema file — one schema, two document classes distinguished by modality.
+DataFacts reuse `agentfacts-av.schema.json` v1.0.0 with a `kind` discriminator (`agentfacts` | `datafacts`) distinguishing the two document classes. One schema, one schema constant (`archi-vectors/agentfacts/1`); the `kind` field makes the shared-ness explicit and prevents a dangling ADR-0269 reference. `capabilities.modalities` also carries `"data"` for DataFacts agents as a secondary classification.
 
 ## Consequences
 - `test-agentfacts-schema.py` validates both AgentFacts and DataFacts instances.

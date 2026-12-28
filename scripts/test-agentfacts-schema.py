@@ -15,6 +15,7 @@ doc = {
     "id": "sha256:test-agent-1",
     "agent_name": "test-agent",
     "description": "schema validation test agent",
+    "kind": "agentfacts",
     "capabilities": {"modalities": ["transmission"]},
     "metadata": {"x_av_attestation": {"signature_status": "active"}},
 }
