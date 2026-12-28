@@ -2,8 +2,18 @@
 target/
 node_modules/
 __pycache__/
-*.pyc
-*.pyo
+build/
+bin/
+
+# Compiled binaries / shared objects produced by adapters
+*.so
+*.o
+*.a
+*.d
+*.bin
+
+# IDE / editor state
+.vscode/
 
 # E2E scratch store — regenerated at runtime by test scripts
 kappa/

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: av-vector-avx512-worker
+  labels:
+    app: av-vector-worker
+    adr: ADR-DOCKER-0003
+spec:
+  # Guaranteed QoS (requests == limits, integer CPU) enables Kubernetes static CPU Manager
+  # cpuset cgroup v2 pinning to homogeneous P-cores, preventing SIGILL on E-core migration.
+  containers:
+    - name: vector-worker
+      image: ghcr.io/multiplicity/av-vector-worker:pinned
+      resources:
+        requests:
+          cpu: "4"
+          memory: "4Gi"
+        limits:
+          cpu: "4"
+          memory: "4Gi"
+      env:
+        - name: AV_VECTOR_ISA_BASELINE
+          value: "avx10.2-256"
+        - name: AV_VECTOR_ROLLBACK_ISA
+          value: "x86-64-v3"

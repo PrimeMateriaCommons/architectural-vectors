@@ -1,0 +1,6 @@
+name = "PrismCobol"
+version = "0.1.0"
+defaultTargets = ["PrismCobol"]
+
+[[lean_lib]]
+name = "PrismCobol"

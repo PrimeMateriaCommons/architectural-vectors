@@ -1,0 +1,15 @@
+apiVersion: v2
+name: prismkube
+description: PrismKUBE Kubernetes Formal Proof & Admission Controller Helm Chart
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - prismex
+  - kubernetes
+  - admission-webhook
+  - lean4
+  - formal-verification
+maintainers:
+  - name: PrismEX Workbench Automation
+    email: automation@prismex.local

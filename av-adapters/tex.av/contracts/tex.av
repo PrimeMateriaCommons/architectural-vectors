@@ -1,0 +1,35 @@
+{
+  "spec": "av/tex/1",
+  "title": "tex.av",
+  "description": "Tex attestation record contract. Weak bond: prose-only .tex. Strong bond: .tex + .lean contract kernel-checked by Lean 4.37.0 via lake build.",
+  "version": "1.0.0",
+  "kernel_version": "lean 4.37.0",
+  "bonds": ["weak", "strong"],
+  "signature_status": ["pending-release", "unsigned", "signed", "invalid"],
+  "transmission": ["local", "processing", "transmission"],
+  "cone_state": ["unattempted", "closed"],
+  "fields": {
+    "source_path": {"type": "string", "required": true, "description": "Path to the source .tex document"},
+    "source_hash": {"type": "string", "required": true, "description": "Content hash, sha256: prefixed"},
+    "claim_level": {"type": "string", "required": true, "description": "Claim honesty level"},
+    "claim": {"type": "string", "required": true, "description": "The claim being attested"},
+    "cone_state": {"type": "string", "required": true, "enum": ["unattempted", "closed"], "description": "Kernel-checked cone state"},
+    "cone": {"type": "array", "required": true, "description": "Checked module / cone members"},
+    "method": {"type": "string", "required": true, "description": "Attestation method"},
+    "chain_verdict": {"type": "string", "required": true, "description": "Chain verdict"},
+    "signature": {"type": ["string", "null"], "required": true, "description": "Cryptographic signature or null"},
+    "signature_status": {"type": "string", "required": true, "enum": ["pending-release", "unsigned", "signed", "invalid"], "description": "Signature status"},
+    "transmission": {"type": "string", "required": true, "enum": ["local", "processing", "transmission"], "description": "Transmission channel"},
+    "contract_path": {"type": ["string", "null"], "required": true, "description": "Strong-bond: path to .lean contract artifact"},
+    "contract_kappa": {"type": ["string", "null"], "required": true, "description": "Strong-bond: contract kappa digest"},
+    "kernel_version": {"type": ["string", "null"], "required": true, "description": "Strong-bond: Lean kernel version, must be lean 4.37.0"},
+    "check_id": {"type": ["string", "null"], "required": true, "description": "Strong-bond: lake build manifest hash"}
+  },
+  "invariants": [
+    {"id": "tex-inv-1", "when": "signature_status in {signed, invalid}", "then": "signature is non-null"},
+    {"id": "tex-inv-2", "when": "signature_status in {pending-release, unsigned}", "then": "signature is null"},
+    {"id": "tex-inv-3", "when": "cone_state == closed", "then": "check_id is non-null and lake build exit 0; kernel_version == lean 4.37.0"},
+    {"id": "tex-inv-4", "when": "strong bond", "then": "contract_path, contract_kappa, kernel_version, check_id are non-null; kernel_version == lean 4.37.0"},
+    {"id": "tex-inv-5", "when": "weak bond", "then": "contract_path, contract_kappa, kernel_version, check_id are null"}
+  ]
+}

@@ -1,0 +1,36 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: prismkube-admission-webhook
+  labels:
+    app.kubernetes.io/name: prismkube-admission
+    app.kubernetes.io/part-of: prismex-workbench
+    uor.foundation/tier: production
+webhooks:
+  - name: proof-verify.prism.uor.foundation
+    admissionReviewVersions: ["v1"]
+    clientConfig:
+      service:
+        name: prismkube-admission
+        namespace: prismkube-system
+        path: /validate
+        port: 8443
+    rules:
+      - operations: ["CREATE", "UPDATE"]
+        apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        scope: "Namespaced"
+      - operations: ["CREATE", "UPDATE"]
+        apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+        scope: "Namespaced"
+    failurePolicy: Fail
+    sideEffects: None
+    timeoutSeconds: 5
+    namespaceSelector:
+      matchExpressions:
+        - key: prismkube.uor.foundation/enforce
+          operator: In
+          values: ["enabled", "true", "strict"]

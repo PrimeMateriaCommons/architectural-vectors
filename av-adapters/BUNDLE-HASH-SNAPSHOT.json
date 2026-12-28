@@ -1,0 +1,8 @@
+{
+  "bundle_hash": "sha256:b016e5507124508a4f444031fd949c22e6bfb454afbac0521abc30dce57242f8",
+  "file_count": 53747,
+  "recipe": "sorted_relpath_sha256_nl",
+  "schema": "prism/av-bundle-snapshot/1",
+  "scope": "02_crates/av-adapters/pirtm_* (excluding .av, target, .git, vendor, .lexlean, __pycache__, node_modules)",
+  "supersedes": "sha256:d30b2e7411245bbb7083087814dc90101e1be52e90d93dfcd73f4be0573975eb"
+}

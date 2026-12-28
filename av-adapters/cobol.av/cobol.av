@@ -1,0 +1,8 @@
+av: PIRTM-AV 1 sha256:6b8628eb585be785284a6dc6d70b9fc164c380a3b306417288c01bbda2b08260 sha256:6b8628eb585be785284a6dc6d70b9fc164c380a3b306417288c01bbda2b08260 sha256:6b8628eb585be785284a6dc6d70b9fc164c380a3b306417288c01bbda2b08260
+tensors:
+  adapter_files: 18
+meta:
+  adapter: "pirtm_cobol"
+  build_toolchain: "pirtm-toolchain-0.1.0"
+  timestamp: "2026-12-09T00:26:00Z"
+end:

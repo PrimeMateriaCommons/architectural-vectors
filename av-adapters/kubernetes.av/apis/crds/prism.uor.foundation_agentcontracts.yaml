@@ -1,0 +1,54 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: agentcontracts.prism.uor.foundation
+spec:
+  group: prism.uor.foundation
+  names:
+    kind: PrismAgentContract
+    listKind: PrismAgentContractList
+    plural: agentcontracts
+    singular: agentcontract
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - agentId
+                - maxRiskLevel
+                - entropyCapScaled
+              properties:
+                agentId:
+                  type: string
+                maxRiskLevel:
+                  type: string
+                  enum: ["Low", "Medium", "High", "Critical"]
+                entropyCapScaled:
+                  type: integer
+                  description: "Scaled maximum entropy (e.g. 60000 = 6.0)"
+                maxConcurrentSessions:
+                  type: integer
+                  default: 100
+                enforceNoCloning:
+                  type: boolean
+                  default: true
+            status:
+              type: object
+              properties:
+                activeSessions:
+                  type: integer
+                currentEntropy:
+                  type: integer
+                quarantineTriggered:
+                  type: boolean
+                lastAuditVerdict:
+                  type: string

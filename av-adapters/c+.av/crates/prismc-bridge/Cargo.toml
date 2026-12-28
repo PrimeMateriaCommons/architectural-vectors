@@ -1,0 +1,15 @@
+[package]
+name = "prismc-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "PrismΞX Rust bridge bindings for PrismC native subsystem"
+
+[workspace]
+
+[dependencies]
+
+[build-dependencies]
+cc = "1.0"
+
+[lib]
+crate-type = ["lib", "cdylib"]

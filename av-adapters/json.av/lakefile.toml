@@ -1,0 +1,6 @@
+name = "PrismJson"
+version = "0.1.0"
+defaultTargets = ["PrismJson"]
+
+[[lean_lib]]
+name = "PrismJson"

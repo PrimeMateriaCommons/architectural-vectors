@@ -1,0 +1,23 @@
+{
+  "schema": "av/component/v1",
+  "name": "tex",
+  "type": "tex-attestation",
+  "channel": {
+    "shape": "ExecuteChannel",
+    "host_runtime": "lean/lake check",
+    "host_runtime_version": "lean 4.37.0",
+    "check_step": "lake build",
+    "bot_budget": 0,
+    "executable": false
+  },
+  "contract": "contracts/tex.av",
+  "contract_spec": "prism/av-tex/1",
+  "bonds": ["weak", "strong"],
+  "bonding_rules": {
+    "strong": ".tex + .lean contract kernel-checked by lake build (exit 0); kernel_version == lean 4.37.0",
+    "weak": "prose-only .tex; contract fields null"
+  },
+  "source_path": "contracts/tex.av",
+  "digest": "sha256:placeholder",
+  "verdict": "NOT_EVALUATED"
+}

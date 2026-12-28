@@ -1,0 +1,16 @@
+[package]
+name = "kani_harnesses"
+version = "0.1.0"
+edition = "2021"
+description = "Kani verification harnesses for the Multiplicity Open Core arithmetic ground truth"
+
+[workspace]
+
+[dependencies]
+
+[dev-dependencies]
+kani-verifier = "0.67"
+
+[lib]
+name = "kani_harnesses"
+path = "src/lib.rs"

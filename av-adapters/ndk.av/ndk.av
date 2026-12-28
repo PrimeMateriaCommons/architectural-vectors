@@ -1,0 +1,8 @@
+av: PIRTM-AV 1 sha256:1fafc5f99274647ca96bd57d4d5364ed203fc33794beb4da9d46543b34ca5df0 sha256:1fafc5f99274647ca96bd57d4d5364ed203fc33794beb4da9d46543b34ca5df0 sha256:1fafc5f99274647ca96bd57d4d5364ed203fc33794beb4da9d46543b34ca5df0
+tensors:
+  adapter_files: 20
+meta:
+  adapter: "pirtm_ndk"
+  build_toolchain: "pirtm-toolchain-0.1.0"
+  timestamp: "2026-12-09T00:26:00Z"
+end:

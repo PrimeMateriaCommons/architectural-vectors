@@ -1,0 +1,9 @@
+[package]
+name = "phase-mirror-tca"
+version = "0.1.0"
+edition = "2021"
+description = "Air-gapped Phase Mirror TCA prime-lattice extractor and zeta-weighted conjunction sieve"
+
+[workspace]
+
+[dependencies]

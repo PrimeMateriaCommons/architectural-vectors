@@ -1,0 +1,9 @@
+[package]
+name = "png-av-schemas"
+version = "0.1.0"
+edition = "2021"
+description = "PNG <-> .av Container and Bytecode Schemas and Fail-Closed Validators (ADR-000)"
+
+[dependencies]
+
+[workspace]

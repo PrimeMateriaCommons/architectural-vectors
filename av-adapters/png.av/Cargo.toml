@@ -1,0 +1,9 @@
+[package]
+name = "png-av"
+version = "0.1.0"
+edition = "2021"
+description = "Production PNG <-> .av validators, chunk codec, anchor emitter, verify-before-compile, signing, and audit gate (ADR-001..ADR-006)"
+
+[dependencies]
+
+[workspace]

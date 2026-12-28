@@ -1,0 +1,6 @@
+name = "PrismNode"
+version = "0.1.0"
+defaultTargets = ["PrismNode"]
+
+[[lean_lib]]
+name = "PrismNode"

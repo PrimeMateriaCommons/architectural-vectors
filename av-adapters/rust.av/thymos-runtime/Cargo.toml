@@ -1,0 +1,9 @@
+[package]
+name = "thymos-runtime"
+version = "0.1.0"
+edition = "2021"
+description = "Thymos Runtime MultiplicityCell discrete operator, ACE budget, and Lyapunov certification (ADR-AHGI-003)"
+
+[dependencies]
+
+[workspace]

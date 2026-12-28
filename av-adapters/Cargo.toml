@@ -1,0 +1,32 @@
+[package]
+name = "av-adapters"
+version = "0.1.0"
+edition = "2021"
+description = "Prime Adapters - External system integrations for Prime Kernel"
+license = "Ξ-License"
+repository = "https://github.com/architectural-vectors/archi-vectors"
+authors = ["Architectural Vectors Contributors <contributors@architectural-vectors.org>"]
+categories = ["external-ffi-bindings", "development-tools"]
+keywords = ["adapters", "integrations", "ffi", "bindings"]
+
+[lib]
+name = "av_adapters"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+tracing = { workspace = true }
+sqlx = { workspace = true, features = ["runtime-tokio-rustls", "postgres"] }
+redis = { workspace = true, features = ["tokio-comp"] }
+reqwest = { workspace = true, features = ["json", "rustls-tls"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[features]
+default = []

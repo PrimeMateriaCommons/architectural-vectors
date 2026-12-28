@@ -1,0 +1,8 @@
+av: PIRTM-AV 1 sha256:bc9173df4618e79e9d6020fac9f9a784976675005ed3a820a6a4649c518a9be0 sha256:bc9173df4618e79e9d6020fac9f9a784976675005ed3a820a6a4649c518a9be0 sha256:bc9173df4618e79e9d6020fac9f9a784976675005ed3a820a6a4649c518a9be0
+tensors:
+  adapter_files: 52
+meta:
+  adapter: "pirtm_c"
+  build_toolchain: "pirtm-toolchain-0.1.0"
+  timestamp: "2026-12-09T00:26:00Z"
+end:

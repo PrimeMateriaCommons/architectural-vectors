@@ -1,0 +1,8 @@
+av: PIRTM-AV 1 sha256:abae509cbcbac80c2669844b119b6d7b86ad20a94fa15fd7f10aff4a2bd86123 sha256:abae509cbcbac80c2669844b119b6d7b86ad20a94fa15fd7f10aff4a2bd86123 sha256:abae509cbcbac80c2669844b119b6d7b86ad20a94fa15fd7f10aff4a2bd86123
+tensors:
+  adapter_files: 723
+meta:
+  adapter: "pirtm_kubernetes"
+  build_toolchain: "pirtm-toolchain-0.1.0"
+  timestamp: "2026-12-09T00:26:00Z"
+end:

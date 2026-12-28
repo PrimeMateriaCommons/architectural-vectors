@@ -1,0 +1,8 @@
+av: PIRTM-AV 1 sha256:3268fbf6a77240627e7e6451f150e405635f953c9141847a757eca92d14d8889 sha256:3268fbf6a77240627e7e6451f150e405635f953c9141847a757eca92d14d8889 sha256:3268fbf6a77240627e7e6451f150e405635f953c9141847a757eca92d14d8889
+tensors:
+  adapter_files: 2
+meta:
+  adapter: "pirtm_ruby_rails"
+  build_toolchain: "pirtm-toolchain-0.1.0"
+  timestamp: "2026-12-09T00:26:00Z"
+end:
