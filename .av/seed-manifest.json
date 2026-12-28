@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:c84d3090dd69e8d4b33d103f6b7f2503bc015a354b769892a077ad516104a309"
+      "uor_addr": "sha256:c39e8d25649d86facaf95ae3bea9406156d2201ea8e22fc173b09d934b22376e"
     },
     {
       "name": "av.lock",
@@ -25,13 +25,13 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:5e837163b4e58eaf376b636a094d0c2498fb5cbbac85adb25c7052eac6d1b304"
+      "uor_addr": "sha256:b5183afedcee6f83a9c705a9150f4d7697cc7a6fd0cc1fb3b8b1255f4f6d986e"
     },
     {
       "name": "guardrails",
       "kind": "dir",
       "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
-      "uor_addr": "sha256:6b9e2e047b5251f6285b37e49bcbd2410d633c4413c2c0ed7805653c2486f788"
+      "uor_addr": "sha256:a60deb2dccf52a6c82fe5c570b45b736279f5b05af1a9351990cdd3babe83de5"
     },
     {
       "name": "library",
@@ -73,7 +73,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:f8b9cb401a820e620e1d3eb5b47a86ac9742ccf0300a575e97da1fc0852377c9"
+      "uor_addr": "sha256:21709ef855a59ac3e5bfdd84ad68474fee9fdcd5af565ac2f7f2a51486d96893"
     },
     {
       "name": "tools",

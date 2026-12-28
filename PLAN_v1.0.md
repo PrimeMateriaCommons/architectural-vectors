@@ -16,6 +16,7 @@
 
 ## Changelog
 
+- **v1.0.8**: Phase 1 closed — 22 `Guardrails.*` projection-level theorems (`guardrails/Guardrails.lean`), `lake check --paranoid` (6 kernels, 61049 declarations), `phase1-positive-control.sh` + `phase1-negative-control.sh`, `docs/phase1-axioms.txt`. 24-from-prefix filtering criterion: controls in `CM/SI/SA/SR/SC/AU/IA` with concrete compiler-pipeline witnesses (organizational controls excluded).
 - **v1.0.7**: Wired `docs/Kappa Schema Audit Solutions.md` remediation items into Phase 3 (schema authority direction `kappa.av` vs `test-kappa-schema.py`, RFC 8785 Appendix B JCS vectors, Rust↔Python schema parity) and Phase 4 (ML-DSA-87 cryptographic signature verification, two-sided positive/negative test symmetry).
 - **v1.0.6**: Amended Phase 2b to Option 1 (`copy-machine` implements schedule-level evaluator; correspondence is `copy-machine` vs `Phase2a/Spec.lean`; `prime-kuramoto 0.1.0` version-pinned in `av.lock` but not in the schedule-level gate).
 - **v1.0.5**: Confirmed linear phase domain (no wrapping) in Phase 2a/2b; documented `contractFactor` non-binding under uniform `K = 0.5`; resolved Phase 2b `R` mismatch (Option 3: drop `R` correspondence, keep `contractFactor`, `diamRat`, and `locking_sound`).

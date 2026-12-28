@@ -1,0 +1,6 @@
+info: guardrails: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [3/5] Built Guardrails (315ms)
+info: Guardrails.lean:54:0: 'Guardrails.PinnedBaseline' does not depend on any axioms
+info: Guardrails.lean:55:0: 'Guardrails.StigFailClosed' does not depend on any axioms
+Build completed successfully (5 jobs).

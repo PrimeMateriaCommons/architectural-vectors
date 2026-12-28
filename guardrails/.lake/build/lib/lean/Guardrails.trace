@@ -1,0 +1,36 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["12f044e28159e4ba.olean"],
+  "m": false,
+  "i": "b045edd16cd2d75d.ilean",
+  "c": "cfd465738131c2dc.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/.lake/build/lib/lean /home/multiplic/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/Guardrails.lean -o /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/.lake/build/lib/lean/Guardrails.olean -i /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/.lake/build/lib/lean/Guardrails.ilean -c /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/.lake/build/ir/Guardrails.c --setup /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/.lake/build/ir/Guardrails.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "Guardrails.lean:54:0: 'Guardrails.PinnedBaseline' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "Guardrails.lean:55:0: 'Guardrails.StigFailClosed' does not depend on any axioms",
+   "level": "info"}],
+ "inputs":
+ [["deps",
+   [["guardrails/Guardrails:extraDep", "3bbcb9642bf89ff6"],
+    ["imports", "00000000000006bb"]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+   "a46cd4c8c0283f67"],
+  ["/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/guardrails/Guardrails.lean",
+   "e6855b780171bab7"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Guardrails", "39c5a8da8b2e0741"],
+  ["Package.id?: (some guardrails)", "8b2a8bcfbe0aa7a0"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "4f885bbb3fcbecf9"}

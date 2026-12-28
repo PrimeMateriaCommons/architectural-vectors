@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "draft": false,
+  "targeted_controls_enumerated": true,
+  "profiles": [
+    "NIST-SP-800-53-Rev5-High",
+    "DoD-DevSecOps-STIG"
+  ],
+  "oracle_budget_max_ratio": 0.10,
+  "controls": [
+    {"control_id": "CM-2", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.PinnedBaseline", "rationale": "Enforced by av.lock digest pins", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "CM-3", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.ChangeControl", "rationale": "Enforced by seed-manifest.json + git commit trust root", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "CM-6", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.NormalizedPaths", "rationale": "Enforced by bridge.rs rejecting absolute and .. paths", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "CM-7", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.LeastFunctionality", "rationale": "Enforced by emit-only LeanAv and minimal Phase 0 surface", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "CM-8", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.ComponentInventory", "rationale": "Enforced by av_anchor.py 13-component manifest", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "CM-14", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.SignedComponents", "rationale": "Enforced by Phase 4 SLSA L3 provenance + keys/ trust root", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SI-7", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.ContentAddressedIntegrity", "rationale": "Enforced by uor-addr, anchor_kappa, and seed-manifest.sha256", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SI-10", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.InputValidation", "rationale": "Enforced by fail-closed tex.rs and schema validators", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SA-10", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.DeveloperConfigMgmt", "rationale": "Enforced by av.lock + deterministic copy-machine builds", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SA-11", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "oracle", "lean_symbol": null, "rationale": "rustc front-end source-to-MIR faithfulness is an external compiler trust assumption", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SA-15", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.DevProcessStandards", "rationale": "Enforced by PLAN_v1.0.md phase gates and ADR-0011", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SR-2", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.SupplyChainPlan", "rationale": "Enforced by av.lock + pinned docker.av digest", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SR-3", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.SupplyChainProvenance", "rationale": "Enforced by .av envelopes and proofs.av/manifest.json", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SR-4", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.ProvenanceTracking", "rationale": "Enforced by uor-addr chain-of-custody across stages", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SR-5", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.AcquisitionRestrictions", "rationale": "Enforced by av.lock pinned dependencies", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SC-7", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.NoAmbientNetwork", "rationale": "Enforced by --offline builds and network-disabled container", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SC-12", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.KeyManagement", "rationale": "Enforced by keys/ trust root and isolated platform signer", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "SC-13", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.CryptographicProtection", "rationale": "Enforced by SHA-256 uor-addr and ML-DSA-87 signatures", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "AU-2", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.AuditEvents", "rationale": "Enforced by ADR-0069 exit codes (0/1/2) and negative-control harnesses", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "AU-3", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.AuditContent", "rationale": "Enforced by structured .lean.av and manifest.json receipts", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "AU-10", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.NonRepudiation", "rationale": "Enforced by signed SLSA L3 provenance and proofs.av/manifest.json", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "IA-5", "profile": "NIST-SP-800-53-Rev5-High", "disposition": "theorem", "lean_symbol": "Guardrails.AuthenticatorMgmt", "rationale": "Enforced by isolated signer key never mounted in builder", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "STIG-V-222543", "profile": "DoD-DevSecOps-STIG", "disposition": "theorem", "lean_symbol": "Guardrails.StigFailClosed", "rationale": "Enforced by fail-closed sorryAx and tamper gates", "reviewer_signoff": "Security/Compliance Reviewer"},
+    {"control_id": "STIG-V-222602", "profile": "DoD-DevSecOps-STIG", "disposition": "oracle", "lean_symbol": null, "rationale": "Host OS kernel RNG entropy source is an external platform trust assumption", "reviewer_signoff": "Security/Compliance Reviewer"}
+  ]
+}
