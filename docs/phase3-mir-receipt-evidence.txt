@@ -4,3 +4,5 @@ ACCEPT: tamper on 'target.mir' failed closed (exit 1, no kappa/ publication)
 ACCEPT: tamper on 'target.mir.av' failed closed (exit 1, no kappa/ publication)
 ACCEPT: tamper on 'manifest.json' failed closed (exit 1, no kappa/ publication)
 ACCEPT: all 3 Phase 3 tamper controls failed closed
+NOTE: manifest carries uor_addr + anchor_kappa; kappa-label is derived by project_kappa.py downstream (per ADR-0011 convention).
+NOTE: Phase 3 first-pass target is fixtures/phase3_target.rs (rust-main/compiler/* deferred until rust-main stage1 is built).

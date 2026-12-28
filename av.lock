@@ -6,6 +6,7 @@
   },
   "toolchains": {
     "lean": "leanprover/lean4:v4.37.0",
-    "prime_kuramoto": "prime-kuramoto 0.1.0"
+    "prime_kuramoto": "prime-kuramoto 0.1.0",
+    "rust_main": "rustc 1.102.0-dev (stage1 build; unmodified upstream checkout; no patches; no .git; identity pinned by version string + build)"
   }
 }

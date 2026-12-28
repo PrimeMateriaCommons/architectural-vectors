@@ -16,6 +16,8 @@
 
 ## Changelog
 
+- **v1.0.16**: Stage1 receipts updated to rustc `1.102.0-dev` (`mir_sha256 296955af…`, `toolchain` field present, schema `archi-vectors/mir-receipt/1` validates); `--rustc` + `--sysroot` added to `mir-capture` (correcting earlier overstated claim); stage1 rehash `feef3f04…` vs PATH-rustc `4927ac6b…` (both two-independent-captures-equal); round-trip sha recorded; provenance dry-run re-captured (seed-manifest regenerated, 15 components, sha256 `70369635…`); manifold survey — root contract `uor/template-contract/2` (no per-adapter requirement), 19 adapters; `png.av` ↔ `rust.av/png-av` duplication resolved (canonical = `png.av/`, `rust.av` copy removed); `BUNDLE-HASH-SNAPSHOT.json` scope is `pirtm_*` (does not cover this tree) — per-adapter anchoring deferred except `c.av` + `protocol_compiler.av`.
+- **v1.0.14**: Added **Phase 6 — Adapter Manifold Upgrade, `rust-main` Stage 1 Assembly & Polyglot Composite Workflows** (`Phase 5 → Phase 6`).
 - **v1.0.13**: Final closeout bookkeeping — recorded host-side first-pass for `phase4-determinism.sh` and `phase4-smoke.sh` (`phase4-crossarch.sh` ran in `linux/arm64` container); dispositioned `test-project-kappa.py` as out of Phase 5 scope; documented NANDA ADR namespaces (`docs/adr/` vs `docs/06_completed/`) and AgentFacts/DataFacts schema deferral to Phase 5.
 - **v1.0.12**: Phase 4 determinism (`phase4-determinism.sh`) + provenance (`phase4-provenance.sh`, dry-run evidenced; real-key run pending signer). Added `preflight.sh --phase 5` for NANDA (`nanda_registry.py`, `conformance_nanda_e2e.py`) and `scripts/phase4-smoke.sh`.
 - **v1.0.11**: Phase 3 closed — `mir_receipt_emit` Lean-emitted `kernel_check: "ok"`, `fixtures/phase3_target.rs` first-pass offline target (`rust-main/compiler/*` deferred to stage1 build), `κ-label` derived downstream from `uor-addr`, `phase3-rehash.sh` + `phase3-tamper.sh` + `docs/phase3-mir-receipt-evidence.txt`. Added **Phase 5 — NANDA Attestation Layer** (`docs/06_completed/ADR-0265–0273`, `scripts/nanda_registry.py`, `scripts/conformance_nanda_e2e.py`).
@@ -86,3 +88,10 @@
 - **Namespace & Placement:** `docs/adr/` (`ADR-0011`) and `docs/06_completed/` (`ADR-0265–0273`) are distinct ADR namespaces. `scripts/nanda_registry.py` and `scripts/conformance_nanda_e2e.py` are anchored under `scripts/`.
 - **Completion Criteria:**
   - [ ] `conformance_nanda_e2e.py` passes against `kappa/` registry entries emitted by Phase 3/4.
+
+---
+
+## Phase 6 — Adapter Manifold, `rust-main` Stage 1 & Polyglot Composite Workflows (`Phase 5 → Phase 6`)
+- **Workstream A (Adapter Manifold):** Align `adapters/` / `av-adapters/` to JCS + `uor-addr` + `manifest.json` conventions; add C and WASM emitters alongside Rust, Python, JS/TS.
+- **Workstream B (`rust-main` Stage 1):** Bootstrap and build `rust-main` stage1 (`./x.py build --stage 1 compiler/rustc`), then re-run Phase 3 (`mir-capture --rustc <stage1>`, `phase3-rehash.sh`, `phase3-tamper.sh`).
+- **Workstream C (Composite Workflows):** `scripts/phase6-composite.sh` — `.tex → .av → multi-language emit → per-language build/verify → composite_uor_addr` + negative control (`docs/phase6-composite.txt`).

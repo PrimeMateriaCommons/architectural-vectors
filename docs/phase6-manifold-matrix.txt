@@ -1,0 +1,30 @@
+Phase 6 Manifold Matrix — 2026-12-28T12:43:35Z
+
+=== c.av ===
+BUILD: OK (cmake/cc — libprism_cplus.a + test_prism_cplus)
+
+=== go.av ===
+BUILD: OK (go build ./...)
+
+=== json.av ===
+BUILD: OK (json.tool)
+
+=== node.av ===
+BUILD: OK (tsc, 0 errors; npm test pending entry-point)
+
+=== typescript.av ===
+BUILD: PARTIAL (tsc: 2 errors — missing @types/node; install deps then re-run)
+
+=== wasm.av ===
+BUILD: OK (cargo wasm32-unknown-unknown, 2 warnings)
+
+=== ndk.av ===
+BUILD: DEFERRED (ndk-build requires NDK_PROJECT_PATH; toolchain installed)
+
+=== micro_python.av ===
+BUILD: DEFERRED (mpy-cross needs specific .py entry; toolchain installed)
+
+=== tex.av ===
+BUILD: DEFERRED (tectonic needs specific .tex entry; toolchain installed)
+
+Toolchains now available: ndk-build (NDK r26d), mpy-cross (v1.29.0), tectonic (0.17.0)

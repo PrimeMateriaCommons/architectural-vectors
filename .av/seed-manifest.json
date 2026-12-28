@@ -7,31 +7,31 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:51fc2c38c9ae02d47d686e6174f8939301c9ddf8b2defd4fbe0be375df05f106"
+      "uor_addr": "sha256:aecb8d438331df1141c83745ee14b7c6769b8ec264aaac9da8489e3455fd5725"
     },
     {
       "name": "av.lock",
       "kind": "file",
       "description": "Pinned toolchain, layout, and seed-manifest integrity lockfile",
-      "uor_addr": "sha256:e552fbf2d3d74d5e8aace1eea61107bcede3a3104d795f9b3a3d0bb54f418432"
+      "uor_addr": "sha256:ce0b93e164cfd87351ab3067fb26c9779fbc6065f8ce9b3fbd3e24b1cc343bfe"
     },
     {
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:bbadd4717b26abfa48c8d9e4db9327867f39d9517ef5238602281d4af6e2d23b"
+      "uor_addr": "sha256:bbf9f509f6b2066c0289769b3f8a8e337bf6941f366d129d85f7c1ecc02a9cf7"
     },
     {
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:35e0f9e87bd4022e55d398bd493a59b4d4793f6aacf73a8413500e62cfc8bee9"
+      "uor_addr": "sha256:37991574ce03485a64a333b0d3a2c31ac2fb8bab58f9fd30c5762705f8b2053f"
     },
     {
       "name": "fixtures",
       "kind": "dir",
       "description": "Phase 2b 100-vector dyadic schedule fixtures",
-      "uor_addr": "sha256:15ae5e24e79eefde1a5b2860c41d927ac19353f00d3de5eef28bede1f6a28987"
+      "uor_addr": "sha256:f720655f2c70c830b914fbc7bb893bf253b7cfdfd86dd840bd97b203c6120165"
     },
     {
       "name": "guardrails",
@@ -49,7 +49,7 @@
       "name": "mir.av",
       "kind": "dir",
       "description": "Phase 3 MIR capture receipts and manifest",
-      "uor_addr": "sha256:d9cf08f674bf079d385c5acad250b0d9f994c9ce9af28106f5083a29fa3b2814"
+      "uor_addr": "sha256:043f02bcc241ab3051e5ff1ef6b76fb5dccb7e1c20d1c57dd2fd4e1417d080b4"
     },
     {
       "name": "preflight.sh",
@@ -70,10 +70,10 @@
       "uor_addr": "sha256:bc10f10913310e55ed4cc999e775bf4809c340fd861d94acd0b5cfd9c4476bc6"
     },
     {
-      "name": "rust-main",
-      "kind": "dir",
-      "description": "Pinned rustc compiler fork (target)",
-      "uor_addr": "sha256:f062f76129b16b7d00025a7465ad83917b3c1acf57c3d469d36332ab78e9b936"
+      "name": "rust-main/src/version",
+      "kind": "file",
+      "description": "Pinned rustc compiler fork version (target)",
+      "uor_addr": "sha256:50d45e654632c03c90fdb9f2f1c817ea0c484aee8b6ac63d848edfbd485c7ae9"
     },
     {
       "name": "schemas",
@@ -85,7 +85,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:8d76670397d419328cef5a4d94db88b033b658f7ffd113f366559ae99e0875d1"
+      "uor_addr": "sha256:af97ee40ff2227575e62114f902770806069bd8219635a4eafbb996e322a7449"
     },
     {
       "name": "tools",

@@ -135,6 +135,12 @@ fn parse_in_out(args: &[String]) -> Result<(String, PathBuf), CliError> {
                 let v = args.get(i).ok_or_else(|| CliError::Usage("--out needs a value".into()))?;
                 out = Some(PathBuf::from(v));
             }
+            "--rustc" | "--sysroot" => {
+                i += 1;
+                if args.get(i).is_none() {
+                    return Err(CliError::Usage(format!("{} needs a value", args[i - 1])));
+                }
+            }
             "-h" | "--help" => return Err(CliError::Usage("phase0 <input.tex> --out <dir>".into())),
             v if v.starts_with('-') => return Err(CliError::Usage(format!("unknown flag {v:?}"))),
             v => {
@@ -184,7 +190,8 @@ fn run(args: &[String]) -> Result<(), CliError> {
         "mir-capture" => {
             let (src_path, out_dir) = parse_in_out(&args[1..])?;
             let rustc_bin = args.windows(2).find(|w| w[0] == "--rustc").map(|w| w[1].as_str()).unwrap_or("rustc");
-            mir_capture(Path::new(&src_path), Path::new(&out_dir), rustc_bin).map_err(CliError::Halt)
+            let sysroot = args.windows(2).find(|w| w[0] == "--sysroot").map(|w| w[1].as_str());
+            mir_capture(Path::new(&src_path), Path::new(&out_dir), rustc_bin, sysroot).map_err(CliError::Halt)
         }
         "verify-mir" => {
             let dir = args.get(1)
@@ -317,13 +324,17 @@ fn eval_phase2b_schedule(schedule_path: &Path) -> Result<String, String> {
     .to_string())
 }
 
-fn mir_capture(src: &Path, out_dir: &Path, rustc_bin: &str) -> Result<(), String> {
+fn mir_capture(src: &Path, out_dir: &Path, rustc_bin: &str, sysroot: Option<&str>) -> Result<(), String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {e}", out_dir.display()))?;
     let src_bytes = fs::read(src).map_err(|e| format!("{}: {e}", src.display()))?;
     let source_sha = sha256_hex(&src_bytes);
 
     let mir_path = out_dir.join("target.mir");
-    let status = std::process::Command::new(rustc_bin)
+    let mut cmd = std::process::Command::new(rustc_bin);
+    if let Some(sr) = sysroot {
+        cmd.arg("--sysroot").arg(sr);
+    }
+    let status = cmd
         .args(["--crate-type", "lib", "-C", "opt-level=2", "--emit=mir", "-o"])
         .arg(&mir_path)
         .arg(src)
