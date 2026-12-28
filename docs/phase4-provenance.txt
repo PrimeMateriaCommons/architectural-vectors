@@ -1,0 +1,1 @@
+DRY-RUN: ephemeral keypair, not the pinned builder key (ML-DSA-87 code path + av.lock validated)

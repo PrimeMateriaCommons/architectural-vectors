@@ -25,7 +25,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:39d67b35b1c09d044aa026072e3a661e58b2b0abcd0c2ea093765ccc30f62d97"
+      "uor_addr": "sha256:65ec3fa5b00cded5c7c332c53b01a3293d36f2da14301b4746ccddeae38079e1"
     },
     {
       "name": "fixtures",
@@ -85,7 +85,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:eb141f10308405f43e718c35c2df5b4d404bedeec83807a77d5e9c68e0ca8eac"
+      "uor_addr": "sha256:fb99eed2076c9daa22ef1c391f170510351b0cc21c847979335275a0ed78740c"
     },
     {
       "name": "tools",
