@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target",
+  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__",
   "seed_root": ".av",
   "anchored_components": [
     {
@@ -37,7 +37,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:eda38e6f8115169c9fe0416fafa4e743a47dd6d6a9a7054c1ed62d43c3732d2e"
+      "uor_addr": "sha256:29b0cbead287fcdf27ee9de2d72bf7ad849140af2bb19796759babbaf3a75854"
     },
     {
       "name": "docs/06_completed",
@@ -109,7 +109,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:594c77227cb64632ba12cac0ed0e51a2b2b2ede56e4397eb6aa69d46223d203a"
+      "uor_addr": "sha256:8f40fa284e17b182964eb3e1bcf91fa701a445ddf799d39ee41039f28507e70a"
     },
     {
       "name": "tools",

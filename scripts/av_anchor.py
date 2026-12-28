@@ -44,7 +44,7 @@ def sha256_file(path: str) -> str:
 def sha256_dir(path: str) -> str:
     pairs = []
     for dirpath, dirnames, filenames in os.walk(path, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in {".git", "target"})
+        dirnames[:] = sorted(d for d in dirnames if d not in {".git", "target", "__pycache__"})
         for fn in sorted(filenames):
             full = os.path.join(dirpath, fn)
             if os.path.islink(full):
@@ -76,7 +76,7 @@ def build_manifest() -> dict:
         })
     return {
         "schema_version": "1.0",
-        "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target",
+        "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__",
         "seed_root": ".av",
         "anchored_components": entries,
     }
