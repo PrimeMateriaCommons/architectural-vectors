@@ -15,12 +15,16 @@ DESCRIPTIONS = {
     "av.lock": "Pinned toolchain, layout, and seed-manifest integrity lockfile",
     "copy-machine": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
     "docs": "Architectural-vectors documentation",
+    "fixtures": "Phase 2b 100-vector dyadic schedule fixtures",
     "guardrails": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
+    "library": "Lean 4 libraries including LeanAv emit adapter",
     "preflight.sh": "Phase-scoped ADR-0069 preflight gate",
     "proofs": "Phase 2a Lean 4 Kuramoto schedule specification and proofs",
+    "proofs.av": "Emitted per-theorem .lean.av receipts and manifest",
     "rust-main": "Pinned rustc compiler fork (target)",
-    "schemas": "Phase 0 .tex #printaxiom -> .av proposition schema",
+    "schemas": "Phase 0 .tex #printaxiom -> .av proposition schema and lean-proof-av schema",
     "scripts": "Anchoring and determinism harness scripts",
+    "tools": "Lean 4 lean_av_emit CLI tool",
 }
 
 

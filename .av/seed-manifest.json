@@ -28,6 +28,12 @@
       "uor_addr": "sha256:b5183afedcee6f83a9c705a9150f4d7697cc7a6fd0cc1fb3b8b1255f4f6d986e"
     },
     {
+      "name": "fixtures",
+      "kind": "dir",
+      "description": "Phase 2b 100-vector dyadic schedule fixtures",
+      "uor_addr": "sha256:96407a14bd5c81e8f8f4ba41f06c98498c84f9549e36c5ba81dab8668de8758c"
+    },
+    {
       "name": "guardrails",
       "kind": "dir",
       "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
@@ -73,7 +79,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:21709ef855a59ac3e5bfdd84ad68474fee9fdcd5af565ac2f7f2a51486d96893"
+      "uor_addr": "sha256:69d5de9002ead52a8d2b588039ebac3e677cf6612e510ee9a2e8d7a31637f281"
     },
     {
       "name": "tools",
