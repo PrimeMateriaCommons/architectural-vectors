@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:69ee37b7ea21e116d388407bef54b2ebdca817b94abf317db8f7f0d7e53804c1"
+      "uor_addr": "sha256:6390da95cd47ff32caad6e8b72a80fb6365908a433ade41e9d110e2ef11e40d3"
     },
     {
       "name": "av.lock",
@@ -25,7 +25,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:65ec3fa5b00cded5c7c332c53b01a3293d36f2da14301b4746ccddeae38079e1"
+      "uor_addr": "sha256:bdc007b9bb7c89b1846da3495d59d1e1149685506793d2d2932e83f059d605d6"
     },
     {
       "name": "fixtures",
@@ -55,7 +55,7 @@
       "name": "preflight.sh",
       "kind": "file",
       "description": "Phase-scoped ADR-0069 preflight gate",
-      "uor_addr": "sha256:d5f619396cdc70d03c3ddbc10bdc97d2d5401e9ad73c24d96ee64f235f8129c0"
+      "uor_addr": "sha256:89f0e1c421a4f424352c8b58176c7503d24d455906bbee2503325de46e0dcc98"
     },
     {
       "name": "proofs",
@@ -85,7 +85,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:fb99eed2076c9daa22ef1c391f170510351b0cc21c847979335275a0ed78740c"
+      "uor_addr": "sha256:68fe3ada82d1b99be4a4c82930d8dc4bf2b2107b6e3ccc1ebc02daff477b86eb"
     },
     {
       "name": "tools",

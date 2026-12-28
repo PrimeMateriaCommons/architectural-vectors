@@ -16,6 +16,7 @@
 
 ## Changelog
 
+- **v1.0.12**: Phase 4 determinism (`phase4-determinism.sh`) + provenance (`phase4-provenance.sh`, dry-run evidenced; real-key run pending signer). Added `preflight.sh --phase 5` for NANDA (`nanda_registry.py`, `conformance_nanda_e2e.py`) and `scripts/phase4-smoke.sh`.
 - **v1.0.11**: Phase 3 closed — `mir_receipt_emit` Lean-emitted `kernel_check: "ok"`, `fixtures/phase3_target.rs` first-pass offline target (`rust-main/compiler/*` deferred to stage1 build), `κ-label` derived downstream from `uor-addr`, `phase3-rehash.sh` + `phase3-tamper.sh` + `docs/phase3-mir-receipt-evidence.txt`. Added **Phase 5 — NANDA Attestation Layer** (`docs/06_completed/ADR-0265–0273`, `scripts/nanda_registry.py`, `scripts/conformance_nanda_e2e.py`).
 - **v1.0.10**: Phase 3 MIR capture — `mir-receipt-av.schema.json` v1.0.0, `AvMirReceipt` in `library/LeanAv`, `mir-capture` / `verify-mir`, `phase3-rehash.sh` + `phase3-tamper.sh` (with `kappa/` refusal); anchor component set `14 → 15` (`mir.av/` added).
 - **v1.0.9**: Anchor component set `13 → 14` (`fixtures/` added to cover Phase 2b 100-vector correspondence evidence).
@@ -75,7 +76,7 @@
 - **Completion Criteria:**
   - [ ] **Per-arch byte identity:** `sha256sum` of `manifest.json` and compiled `rustc-compiler` binaries match across two clean builds (`amd64` vs `amd64`, `arm64` vs `arm64`).
   - [ ] **Cross-arch semantic equivalence:** Named differential suite (`N ≥ 50` cases) produces identical stdout/stderr, exit code, and output artifact hashes on `amd64` and `arm64`.
-  - [ ] **Offline provenance:** (a) artifact digests match `av.lock`; (b) provenance signature chains to pinned builder key in `keys/` / `av.lock`.
+  - [ ] **Offline provenance:** (a) artifact digests match `av.lock`; (b) provenance signature chains to pinned builder key in `keys/` / `av.lock` (harness built; dry-run evidenced, real-key run pending signer).
   - [ ] **End-to-end CI smoke test:** Single job runs `Phase 0 → 4` on one target component and validates `kappa/`, `.av`, and provenance.
 
 ---

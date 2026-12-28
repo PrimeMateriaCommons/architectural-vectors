@@ -12,12 +12,12 @@ PHASE="all"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --phase)
-      [[ $# -ge 2 ]] || { echo "Usage: $0 [--phase 0|1|2a|2b|3|4|all]" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "Usage: $0 [--phase 0|1|2a|2b|3|4|5|all]" >&2; exit 2; }
       PHASE="$2"
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 [--phase 0|1|2a|2b|3|4|all]"
+      echo "Usage: $0 [--phase 0|1|2a|2b|3|4|5|all]"
       exit 0
       ;;
     *)
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$PHASE" in
-  0|1|2a|2b|3|4|all) ;;
+  0|1|2a|2b|3|4|5|all) ;;
   *) echo "Invalid phase: $PHASE" >&2; exit 2 ;;
 esac
 
@@ -116,6 +116,10 @@ if [[ "$PHASE" == "4" || "$PHASE" == "all" ]]; then
     FAIL=1
   fi
   check_cmd cosign optional
+fi
+
+if [[ "$PHASE" == "5" || "$PHASE" == "all" ]]; then
+  python3 -c "import sys; sys.path.insert(0, '$SCRIPT_DIR/scripts'); import nanda_registry, conformance_nanda_e2e" && echo "OK: nanda_registry + conformance_nanda_e2e importable" || { echo "MISSING (HALT): nanda scripts"; FAIL=1; }
 fi
 
 if [[ "$FAIL" -ne 0 ]]; then
