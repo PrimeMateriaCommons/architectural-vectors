@@ -7,13 +7,13 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:32a47fbb9fc1c5d87e1bfb47ba6baa2c63da2cfdb62ed48781da29d7a46548ae"
+      "uor_addr": "sha256:f1e2a95cecd229db7569d4f3a1aca2c5d9962e2bf5da2dc0a41378cf7f8c7c19"
     },
     {
       "name": "av-adapters/c+.av",
       "kind": "dir",
       "description": "C++ adapter package (Makefile/Cargo build)",
-      "uor_addr": "sha256:c60d427db6eb132532128470e4dca60c1cde68466b7554ac9a76acdf44711c7c"
+      "uor_addr": "sha256:4a5fb46d31b17755f50d0b3cb1805900a15c7c41e5d01911f7049c0c87003b78"
     },
     {
       "name": "av-adapters/c.av",
@@ -67,13 +67,13 @@
       "name": "av-adapters/micro_python.av",
       "kind": "dir",
       "description": "MicroPython adapter package",
-      "uor_addr": "sha256:8b5334e74bea2fcc8b2c49775388dfb81abbfdbc932030735dfb4400b885bbe8"
+      "uor_addr": "sha256:7eb0e763bd3e6185a9493835d0adf126967c7455b2be7adbf75978647b84d42b"
     },
     {
       "name": "av-adapters/ndk.av",
       "kind": "dir",
       "description": "Android NDK adapter package (ndk-build)",
-      "uor_addr": "sha256:9aad26da8226ae0af901ece19e4378c4b2cbe2085317fa031bd8b7c1af79c9bf"
+      "uor_addr": "sha256:4d33697feb02325a1bd0f5c4bf2d4d73babcdabe9f2f2c7a2ff2f55fb97534a4"
     },
     {
       "name": "av-adapters/node.av",
@@ -139,7 +139,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:437755dadf507db32b4c31ad69b9d96c317ae1dc94b922240fb1b25dc4a92e82"
+      "uor_addr": "sha256:f71e705ed9cd06e2360314899fe6a686ff455d77356689cb2ceb962558f4ce7a"
     },
     {
       "name": "docs/06_completed",
