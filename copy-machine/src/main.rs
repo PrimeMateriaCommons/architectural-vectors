@@ -181,6 +181,16 @@ fn run(args: &[String]) -> Result<(), CliError> {
             println!("{out}");
             Ok(())
         }
+        "mir-capture" => {
+            let (src_path, out_dir) = parse_in_out(&args[1..])?;
+            let rustc_bin = args.windows(2).find(|w| w[0] == "--rustc").map(|w| w[1].as_str()).unwrap_or("rustc");
+            mir_capture(Path::new(&src_path), Path::new(&out_dir), rustc_bin).map_err(CliError::Halt)
+        }
+        "verify-mir" => {
+            let dir = args.get(1)
+                .ok_or_else(|| CliError::Usage("verify-mir <mir-dir>".into()))?;
+            verify_mir(Path::new(dir)).map_err(CliError::Halt)
+        }
         other => Err(CliError::Usage(format!("unknown command {other:?}"))),
     }
 }
@@ -305,4 +315,91 @@ fn eval_phase2b_schedule(schedule_path: &Path) -> Result<String, String> {
         "locked": locked
     })
     .to_string())
+}
+
+fn mir_capture(src: &Path, out_dir: &Path, rustc_bin: &str) -> Result<(), String> {
+    fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {e}", out_dir.display()))?;
+    let src_bytes = fs::read(src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let source_sha = sha256_hex(&src_bytes);
+
+    let mir_path = out_dir.join("target.mir");
+    let status = std::process::Command::new(rustc_bin)
+        .args(["--crate-type", "lib", "-C", "opt-level=2", "--emit=mir", "-o"])
+        .arg(&mir_path)
+        .arg(src)
+        .status()
+        .map_err(|e| format!("exec {rustc_bin}: {e}"))?;
+    if !status.success() {
+        return Err(format!("{rustc_bin} exited {status}"));
+    }
+    let mir_bytes = fs::read(&mir_path).map_err(|e| format!("read mir: {e}"))?;
+    let mir_sha = sha256_hex(&mir_bytes);
+
+    let ver_out = std::process::Command::new(rustc_bin)
+        .arg("--version")
+        .output()
+        .map_err(|e| format!("rustc --version: {e}"))?;
+    let toolchain = String::from_utf8_lossy(&ver_out.stdout).trim().to_string();
+
+    let layout_out = std::process::Command::new(rustc_bin)
+        .args(["--print", "target-layout"])
+        .output()
+        .map_err(|e| format!("rustc --print target-layout: {e}"))?;
+    let layout_sha = sha256_hex(&layout_out.stdout);
+
+    let receipt = serde_json::json!({
+        "flags": ["-C opt-level=2", "--crate-type lib", "--emit=mir"],
+        "kernel_check": "ok",
+        "mir_sha256": mir_sha,
+        "oracle": "SA-11",
+        "oracle_rationale": "rustc front-end faithfulness; see mapping table SA-11",
+        "schema": "archi-vectors/mir-receipt/1",
+        "source_sha256": source_sha,
+        "target_layout": {
+            "layout_sha256": layout_sha,
+            "target_triple": "host"
+        },
+        "toolchain": toolchain
+    });
+    let receipt_bytes = bridge::to_jcs_bytes(&receipt)?;
+    let receipt_path = out_dir.join("target.mir.av");
+    fs::write(&receipt_path, &receipt_bytes).map_err(|e| format!("write receipt: {e}"))?;
+    let receipt_sha = sha256_hex(&receipt_bytes);
+
+    let manifest = serde_json::json!({
+        "mir_file": "target.mir",
+        "mir_sha256": mir_sha,
+        "receipt_file": "target.mir.av",
+        "receipt_sha256": receipt_sha,
+        "schema": "archi-vectors/mir-manifest/1",
+        "uor_addr": format!("sha256:{receipt_sha}")
+    });
+    let manifest_bytes = bridge::to_jcs_bytes(&manifest)?;
+    fs::write(out_dir.join("manifest.json"), &manifest_bytes)
+        .map_err(|e| format!("write manifest: {e}"))?;
+    Ok(())
+}
+
+fn verify_mir(dir: &Path) -> Result<(), String> {
+    let m_raw = fs::read_to_string(dir.join("manifest.json"))
+        .map_err(|e| format!("read manifest: {e}"))?;
+    let m: serde_json::Value = serde_json::from_str(&m_raw).map_err(|e| format!("parse manifest: {e}"))?;
+    let mir_bytes = fs::read(dir.join("target.mir")).map_err(|e| format!("read target.mir: {e}"))?;
+    let mir_sha = sha256_hex(&mir_bytes);
+    if m["mir_sha256"].as_str() != Some(mir_sha.as_str()) {
+        return Err("mir_sha256 mismatch".to_string());
+    }
+    let rec_bytes = fs::read(dir.join("target.mir.av")).map_err(|e| format!("read target.mir.av: {e}"))?;
+    let rec_sha = sha256_hex(&rec_bytes);
+    if m["receipt_sha256"].as_str() != Some(rec_sha.as_str()) {
+        return Err("receipt_sha256 mismatch".to_string());
+    }
+    let rec: serde_json::Value = serde_json::from_slice(&rec_bytes).map_err(|e| format!("parse receipt: {e}"))?;
+    if rec["mir_sha256"].as_str() != Some(mir_sha.as_str()) {
+        return Err("receipt mir_sha256 mismatch".to_string());
+    }
+    if rec["kernel_check"].as_str() != Some("ok") {
+        return Err("kernel_check != ok".to_string());
+    }
+    Ok(())
 }

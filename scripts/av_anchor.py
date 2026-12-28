@@ -18,6 +18,7 @@ DESCRIPTIONS = {
     "fixtures": "Phase 2b 100-vector dyadic schedule fixtures",
     "guardrails": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
     "library": "Lean 4 libraries including LeanAv emit adapter",
+    "mir.av": "Phase 3 MIR capture receipts and manifest",
     "preflight.sh": "Phase-scoped ADR-0069 preflight gate",
     "proofs": "Phase 2a Lean 4 Kuramoto schedule specification and proofs",
     "proofs.av": "Emitted per-theorem .lean.av receipts and manifest",

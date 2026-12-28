@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:c39e8d25649d86facaf95ae3bea9406156d2201ea8e22fc173b09d934b22376e"
+      "uor_addr": "sha256:77822a0d5b6e758d4a1eb08836ea149429ad9c9c15802035ee10b065b4f9c9be"
     },
     {
       "name": "av.lock",
@@ -19,13 +19,13 @@
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:24d892044d5c2226f8b70faab07a81c7a2530614d4106613d1ac6cf06775a597"
+      "uor_addr": "sha256:7d61092dd0070e80b8c8ee4127e2fbd4ff03f97da5e058a0653c702d0942fb9d"
     },
     {
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:b5183afedcee6f83a9c705a9150f4d7697cc7a6fd0cc1fb3b8b1255f4f6d986e"
+      "uor_addr": "sha256:134e405ea1eb6efb0ad6009cf59dab8d9d3b71b6695dbdbd7148e0a563403b13"
     },
     {
       "name": "fixtures",
@@ -43,7 +43,7 @@
       "name": "library",
       "kind": "dir",
       "description": "Lean 4 libraries including LeanAv emit adapter",
-      "uor_addr": "sha256:0819f79de8bd4d1165a5c5088fc8a2bd586b0c45c49182dc6fd4a69c59782181"
+      "uor_addr": "sha256:44c037ea4f96f7f3bb12360dd854d382f7ee7f006355154d1039384bc99173ed"
     },
     {
       "name": "preflight.sh",
@@ -73,13 +73,13 @@
       "name": "schemas",
       "kind": "dir",
       "description": "Phase 0 .tex #printaxiom -> .av proposition schema and lean-proof-av schema",
-      "uor_addr": "sha256:e74df9a12565e86cc8cb2565013dc4737c04873b6457221e954660a272ac31e5"
+      "uor_addr": "sha256:9c42d524f815d7402cb857cf982564be5e71c153fafcd8be80de19eb9d255517"
     },
     {
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:69d5de9002ead52a8d2b588039ebac3e677cf6612e510ee9a2e8d7a31637f281"
+      "uor_addr": "sha256:eb141f10308405f43e718c35c2df5b4d404bedeec83807a77d5e9c68e0ca8eac"
     },
     {
       "name": "tools",

@@ -16,6 +16,8 @@
 
 ## Changelog
 
+- **v1.0.10**: Phase 3 MIR capture — `mir-receipt-av.schema.json` v1.0.0, `AvMirReceipt` in `library/LeanAv`, `mir-capture` / `verify-mir`, `phase3-rehash.sh` + `phase3-tamper.sh` (with `kappa/` refusal); anchor component set `14 → 15` (`mir.av/` added).
+- **v1.0.9**: Anchor component set `13 → 14` (`fixtures/` added to cover Phase 2b 100-vector correspondence evidence).
 - **v1.0.8**: Phase 1 closed — 22 `Guardrails.*` projection-level theorems (`guardrails/Guardrails.lean`), `lake check --paranoid` (6 kernels, 61049 declarations), `phase1-positive-control.sh` + `phase1-negative-control.sh`, `docs/phase1-axioms.txt`. 24-from-prefix filtering criterion: controls in `CM/SI/SA/SR/SC/AU/IA` with concrete compiler-pipeline witnesses (organizational controls excluded).
 - **v1.0.7**: Wired `docs/Kappa Schema Audit Solutions.md` remediation items into Phase 3 (schema authority direction `kappa.av` vs `test-kappa-schema.py`, RFC 8785 Appendix B JCS vectors, Rust↔Python schema parity) and Phase 4 (ML-DSA-87 cryptographic signature verification, two-sided positive/negative test symmetry).
 - **v1.0.6**: Amended Phase 2b to Option 1 (`copy-machine` implements schedule-level evaluator; correspondence is `copy-machine` vs `Phase2a/Spec.lean`; `prime-kuramoto 0.1.0` version-pinned in `av.lock` but not in the schedule-level gate).

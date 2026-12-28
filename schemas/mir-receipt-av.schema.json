@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mir-receipt-av",
+  "version": "1.0.0",
+  "type": "object",
+  "required": [
+    "flags",
+    "kernel_check",
+    "mir_sha256",
+    "oracle",
+    "oracle_rationale",
+    "schema",
+    "source_sha256",
+    "target_layout",
+    "toolchain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "archi-vectors/mir-receipt/1" },
+    "mir_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "flags": { "type": "array", "items": { "type": "string" } },
+    "target_layout": {
+      "type": "object",
+      "required": ["layout_sha256", "target_triple"],
+      "properties": {
+        "target_triple": { "type": "string", "minLength": 1 },
+        "layout_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "toolchain": { "type": "string", "minLength": 1 },
+    "oracle": { "const": "SA-11" },
+    "oracle_rationale": { "type": "string", "minLength": 1 },
+    "kernel_check": { "enum": ["ok", "error"] }
+  }
+}
