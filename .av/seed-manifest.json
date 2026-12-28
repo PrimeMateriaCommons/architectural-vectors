@@ -7,7 +7,7 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:3fd7f3387015f5c42d4b9f2b774d3b42c8ad6258285af842aac05b7bb5e1ea08"
+      "uor_addr": "sha256:32a47fbb9fc1c5d87e1bfb47ba6baa2c63da2cfdb62ed48781da29d7a46548ae"
     },
     {
       "name": "av-adapters/c+.av",
@@ -139,7 +139,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:194186fb2fd8359d625a14d3d8532295a4fb5013d168415d58d23910f3a1a9ac"
+      "uor_addr": "sha256:437755dadf507db32b4c31ad69b9d96c317ae1dc94b922240fb1b25dc4a92e82"
     },
     {
       "name": "docs/06_completed",
