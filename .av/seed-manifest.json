@@ -7,7 +7,19 @@
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:268d47d8436c7f05127e6e4014130e430cfd5dc48a851345bce0153d154d4cd7"
+      "uor_addr": "sha256:3fd7f3387015f5c42d4b9f2b774d3b42c8ad6258285af842aac05b7bb5e1ea08"
+    },
+    {
+      "name": "av-adapters/c.av",
+      "kind": "dir",
+      "description": "C adapter package (CMake/cc build, 592K)",
+      "uor_addr": "sha256:09dd2761f05a056655c026cda0b125e1b3f5cf710437928fc8f7c953eabc67a5"
+    },
+    {
+      "name": "av-adapters/protocol_compiler.av",
+      "kind": "dir",
+      "description": "Protocol compiler adapter package (1.1M)",
+      "uor_addr": "sha256:32b2548e721209b224219dd07d85f1b3d5af35b9a1dfcf045e8ed01323898bbb"
     },
     {
       "name": "av.lock",
@@ -25,7 +37,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:27456f261e228e38c99b66bf918bfb2b935b373b9a581d755194a20a9ec55ca3"
+      "uor_addr": "sha256:eda38e6f8115169c9fe0416fafa4e743a47dd6d6a9a7054c1ed62d43c3732d2e"
     },
     {
       "name": "docs/06_completed",
@@ -97,7 +109,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:551e8eea5c480b9e61bf66546c42b81cb54f2bd28f2280f291817c68fcde0453"
+      "uor_addr": "sha256:594c77227cb64632ba12cac0ed0e51a2b2b2ede56e4397eb6aa69d46223d203a"
     },
     {
       "name": "tools",
