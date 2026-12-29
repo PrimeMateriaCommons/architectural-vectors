@@ -6,8 +6,8 @@
 set -euo pipefail
 
 VER="${1:-$(cat VERSION)}"
-REPO="$(git rev-parse --show-toplevel)"           # archi-vectors root
-APP="$REPO/apps/architectural-vectors"
+APP="$(cd "$(dirname "$0")/.." && pwd)"            # archi-vectors app dir
+REPO="$(git -C "$APP" rev-parse --show-toplevel)"  # repo root
 COMMIT="$(git -C "$REPO" rev-parse --short=12 HEAD)"
 STAGE="$(mktemp -d)/av-sdk-$VER"
 DIST="${DIST:-$REPO/dist}"; mkdir -p "$DIST"
