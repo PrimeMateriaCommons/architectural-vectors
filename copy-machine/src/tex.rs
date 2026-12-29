@@ -15,7 +15,7 @@ use std::collections::BTreeSet;
 
 pub const DEFAULT_AXIOMS: &[&str] = &["propext", "Quot.sound", "Classical.choice"];
 pub const DEFAULT_TARGETS: &[&str] = &["rust", "python", "js"];
-pub const ALLOWED_TARGETS: &[&str] = &["rust", "python", "js", "c", "wasm"];
+pub const ALLOWED_TARGETS: &[&str] = &["rust", "python", "js", "c", "wasm", "go", "ts", "json", "tex"];
 pub const SCHEMA_ID: &str = "archi-vectors/tex-printaxiom/1";
 
 #[derive(Debug, Clone, PartialEq, Eq)]

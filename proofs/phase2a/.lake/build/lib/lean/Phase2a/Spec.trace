@@ -1,25 +1,25 @@
 {"synthetic": false,
  "schemaVersion": "2025-09-10",
  "outputs":
- {"o": ["2825c46a2e7c8b2c.olean"],
+ {"o": ["6c912add08abb5df.olean"],
   "m": false,
-  "i": "262612a476bb0ab9.ilean",
-  "c": "3a25071cf0b3ac3b.c"},
+  "i": "bb7e13676f2698c2.ilean",
+  "c": "f7f7c59bdea289af.c"},
  "log":
  [{"message":
    ".> LEAN_PATH=/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/library/.lake/build/lib/lean:/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean /home/multiplic/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/Phase2a/Spec.lean -o /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean/Phase2a/Spec.olean -i /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/lib/lean/Phase2a/Spec.ilean -c /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/ir/Phase2a/Spec.c --setup /run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/.lake/build/ir/Phase2a/Spec.setup.json --json",
    "level": "trace"},
   {"message":
-   "Phase2a/Spec.lean:64:0: 'Phase2a.locking_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "Phase2a/Spec.lean:68:0: 'Phase2a.locking_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
    "level": "info"},
   {"message":
-   "Phase2a/Spec.lean:65:0: 'Phase2a.neg_ctrl_coherence' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n neg_ctrl_coherence._native.native_decide.ax_1_1]",
+   "Phase2a/Spec.lean:69:0: 'Phase2a.neg_ctrl_coherence' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n neg_ctrl_coherence._native.native_decide.ax_1_1]",
    "level": "info"},
   {"message":
-   "Phase2a/Spec.lean:66:0: 'Phase2a.neg_ctrl_diam' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n neg_ctrl_diam._native.native_decide.ax_1_1]",
+   "Phase2a/Spec.lean:70:0: 'Phase2a.neg_ctrl_diam' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n neg_ctrl_diam._native.native_decide.ax_1_1]",
    "level": "info"},
   {"message":
-   "Phase2a/Spec.lean:67:0: 'Phase2a.neg_ctrl_antiphase' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n neg_ctrl_antiphase._native.native_decide.ax_1_1]",
+   "Phase2a/Spec.lean:71:0: 'Phase2a.neg_ctrl_antiphase' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n neg_ctrl_antiphase._native.native_decide.ax_1_1]",
    "level": "info"}],
  "inputs":
  [["deps",
@@ -33,10 +33,10 @@
   ["Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
    "a46cd4c8c0283f67"],
   ["/run/media/multiplic/AGI2/07_projects/05_systems/archi-vectors/apps/architectural-vectors/proofs/phase2a/Phase2a/Spec.lean",
-   "8eb329a68e9070df"],
+   "9c53d2bfe67a5af4"],
   ["options", "00000000000006bb"],
   ["isModule: false", "feefd2a0d3a1847e"],
   ["Module.name: Phase2a.Spec", "3570a84318131435"],
   ["Package.id?: (some phase2a)", "ab5c1eb4d53f5fdf"],
   ["Module.leanArgs: #[]", "00000000000006bb"]],
- "depHash": "59506238f97ea315"}
+ "depHash": "80117f93fec9c0a5"}

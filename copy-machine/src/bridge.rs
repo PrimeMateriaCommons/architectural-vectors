@@ -56,6 +56,7 @@ impl AvProposition {
     }
 
     /// Emit deterministic canonical bytes (fixed field order, sorted axioms, LF line endings).
+    #[allow(dead_code)]
     pub fn to_canonical_bytes(&self) -> Vec<u8> {
         let mut sorted = self.axioms.clone();
         sorted.sort();

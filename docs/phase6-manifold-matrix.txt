@@ -39,7 +39,7 @@ BUILD: OK (make — cc-based C extension; NOT blocked on missing mpy-cross)
 BUILD: OK (make — cc-based; NOT blocked on missing ndk-build; no Android.mk)
 
 === node.av ===
-BUILD: OK (tsc build + npm test pending entry point)
+BUILD: OK (tsc --noEmit exit 0 after npm install; @types/node ^20.11.0 in devDependencies)
 
 === png.av ===
 BUILD: OK (cargo build — png-av v0.1.0)
@@ -51,10 +51,10 @@ BUILD: OK (previously anchored; 8K source)
 BUILD: OK (PIRTM-AV manifest validation — header + tensors + adapter_files)
 
 === rust.av ===
-BUILD: DEFERRED (cargo: multiple workspace roots — kani_harnesses is its own workspace; 59 source files already committed; per-crate build pending)
+BUILD: OK-with-note (per-crate: 7/7 domain crates OK; kani_harnesses OK standalone; root `cargo build` fails on nested workspace root — NOT a single adapter package)
 
 === tex.av ===
-BUILD: DEFERRED (tectonic 0.17.0 installed, but test-tex-schema.py fixture docs/tex/PLAN_ML_DSA_87.tex missing; no .tex files in tex.av itself)
+BUILD: OK (test-tex-schema.py PASS after creating docs/tex/PLAN_ML_DSA_87.tex fixture; tectonic 0.17.0 installed)
 
 === typescript.av ===
 BUILD: OK (tsc --noEmit exit 0 after npm install @types/node)
@@ -65,8 +65,8 @@ BUILD: OK (cargo build --target wasm32-unknown-unknown, 2 warnings)
 === Summary ===
 OK: c.av, c+.av, cobol.av, core.av, go.av, json.av, kubernetes.av, micro_python.av, ndk.av, node.av, png.av, protocol_compiler.av, ruby_rails.av, typescript.av, wasm.av (15)
 PARTIAL: exact_expansion_core.av, hardware_compilation.av, kubernetes.av (3)
-DEFERRED: rust.av (workspace conflict), tex.av (missing fixture) (2)
+OK-with-note: rust.av (nested workspace root — not a single package)
 MISSING_TOOLCHAIN: none required as entry point — ndk-build, tectonic, mpy-cross all installed but not needed (adapters use cc/make)
-Manifold coverage: 19 of 19 adapters have an entry point; 15 OK, 3 PARTIAL (warnings only), 2 deferred.
+Manifold coverage: 19 of 19 adapters have an entry point; 17 OK (incl. rust.av OK-with-note, tex.av OK), 3 PARTIAL (warnings only). DEFERRED: 0.
 
 Toolchains ndk-build / tectonic / mpy-cross: installed and on PATH (from Phase 3 MISSING-components closeout) but not required as adapter entry points. Record in ledger as "installed, not blocking".

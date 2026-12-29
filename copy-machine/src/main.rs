@@ -49,6 +49,30 @@ fn emit_polyglot(ax: &tex::TexAxiom, out_root: &Path) -> Result<(), String> {
         files.push(("js/index.js".into(), polyglot::js_index_js(ax).into_bytes()));
         files.push(("js/index.d.ts".into(), polyglot::js_index_dts(ax).into_bytes()));
     }
+    // M4: C + WASM emitters
+    if ax.targets.iter().any(|t| t == "c") {
+        files.push((format!("c/include/{}.h", ax.id), polyglot::c_header(ax).into_bytes()));
+        files.push((format!("c/src/{}.c", ax.id), polyglot::c_source(ax).into_bytes()));
+    }
+    if ax.targets.iter().any(|t| t == "wasm") {
+        files.push((format!("wasm/{}.wat", ax.id), polyglot::wasm_wat(ax).into_bytes()));
+    }
+    // M5: Go, TS-package, JSON, TeX structural-only
+    if ax.targets.iter().any(|t| t == "go") {
+        files.push(("go/go.mod".into(), go_mod_bytes(ax)));
+        files.push((format!("go/{}.go", ax.id), polyglot::go_package(ax).into_bytes()));
+    }
+    if ax.targets.iter().any(|t| t == "ts") {
+        files.push(("ts/package.json".into(), polyglot::ts_package_json(ax).into_bytes()));
+        files.push(("ts/index.d.ts".into(), polyglot::js_index_dts(ax).into_bytes()));
+        files.push(("ts/index.js".into(), polyglot::js_index_js(ax).into_bytes()));
+    }
+    if ax.targets.iter().any(|t| t == "json") {
+        files.push((format!("data/{}.json", ax.id), polyglot::json_record(ax).into_bytes()));
+    }
+    if ax.targets.iter().any(|t| t == "tex") {
+        files.push((format!("tex/{}.tex", ax.id), polyglot::tex_record(ax).into_bytes()));
+    }
 
     files.sort_by(|a, b| a.0.cmp(&b.0));
 
@@ -64,6 +88,13 @@ fn emit_polyglot(ax: &tex::TexAxiom, out_root: &Path) -> Result<(), String> {
     let mpath = example_dir.join("manifest.json");
     fs::write(&mpath, &manifest).map_err(|e| format!("{}: {e}", mpath.display()))?;
     Ok(())
+}
+
+fn go_mod_bytes(ax: &tex::TexAxiom) -> Vec<u8> {
+    let module = ax.id.replace('_', "-");
+    let mut s = format!("module {module}\n\ngo 1.21\n");
+    s.push('\n');
+    s.into_bytes()
 }
 
 fn build_manifest(ax: &tex::TexAxiom, files: &[(String, Vec<u8>)]) -> Vec<u8> {
@@ -86,6 +117,24 @@ fn build_manifest(ax: &tex::TexAxiom, files: &[(String, Vec<u8>)]) -> Vec<u8> {
     }
     if ax.targets.iter().any(|t| t == "js") {
         targets.insert("js".into(), serde_json::json!({"path": "js", "entry": "index.js"}));
+    }
+    if ax.targets.iter().any(|t| t == "c") {
+        targets.insert("c".into(), serde_json::json!({"path": "c", "entry": format!("include/{}.h", ax.id)}));
+    }
+    if ax.targets.iter().any(|t| t == "wasm") {
+        targets.insert("wasm".into(), serde_json::json!({"path": "wasm", "entry": format!("{}.wat", ax.id)}));
+    }
+    if ax.targets.iter().any(|t| t == "go") {
+        targets.insert("go".into(), serde_json::json!({"path": "go", "entry": format!("{}.go", ax.id)}));
+    }
+    if ax.targets.iter().any(|t| t == "ts") {
+        targets.insert("ts".into(), serde_json::json!({"path": "ts", "entry": "index.js"}));
+    }
+    if ax.targets.iter().any(|t| t == "json") {
+        targets.insert("json".into(), serde_json::json!({"path": "data", "entry": format!("{}.json", ax.id)}));
+    }
+    if ax.targets.iter().any(|t| t == "tex") {
+        targets.insert("tex".into(), serde_json::json!({"path": "tex", "entry": format!("{}.tex", ax.id)}));
     }
     let manifest = serde_json::json!({
         "schema": "archi-vectors/polyglot/1",

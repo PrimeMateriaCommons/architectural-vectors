@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__",
+  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__/nested-git",
   "seed_root": ".av",
   "anchored_components": [
     {
       "name": "PLAN_v1.0.md",
       "kind": "file",
       "description": "Audit-grade v1.0.1 phased implementation plan",
-      "uor_addr": "sha256:f1e2a95cecd229db7569d4f3a1aca2c5d9962e2bf5da2dc0a41378cf7f8c7c19"
+      "uor_addr": "sha256:bd33b4b0b05946b3b9150a3f458fe1ea668ecfa72b02c593095b0908f9cffa30"
     },
     {
       "name": "av-adapters/c+.av",
@@ -102,8 +102,8 @@
     {
       "name": "av-adapters/rust.av",
       "kind": "dir",
-      "description": "Rust adapter package (excludes nested schoenfeld-liouville git)",
-      "uor_addr": "sha256:7a8fd08fa6b4654274b279e274f16333053d4a6e683541c06d9fb148ffa9172f"
+      "description": "Rust adapter package (excludes nested git repos)",
+      "uor_addr": "sha256:00a5f4340b3d831cf8796de27704d052330551a67a393d9ee8a38c4a3752fd6c"
     },
     {
       "name": "av-adapters/tex.av",
@@ -133,13 +133,13 @@
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:bbf9f509f6b2066c0289769b3f8a8e337bf6941f366d129d85f7c1ecc02a9cf7"
+      "uor_addr": "sha256:a3f29602bbe39e2f00106ec4ba6e1893f1162a7426e00350e5e572132301fa7f"
     },
     {
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:f71e705ed9cd06e2360314899fe6a686ff455d77356689cb2ceb962558f4ce7a"
+      "uor_addr": "sha256:ed8e6bfc9ee1cc11b2052d6593cd4f7574a18713e32fafddf768c67960bd6575"
     },
     {
       "name": "docs/06_completed",
@@ -205,7 +205,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:95dd525c74bef645d48be81fba97bac146c837faab948a038a054ba426e2fb83"
+      "uor_addr": "sha256:ef36baf296aeaff42001266266116cf7a323d80cfbfa10558fca2447af470f69"
     },
     {
       "name": "tools",

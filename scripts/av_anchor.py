@@ -31,7 +31,7 @@ DESCRIPTIONS = {
     "av-adapters/node.av": "Node.js adapter package (tsc/node)",
     "av-adapters/png.av": "PNG adapter package (canonical; drifts tracked)",
     "av-adapters/ruby_rails.av": "Ruby on Rails adapter package",
-    "av-adapters/rust.av": "Rust adapter package (excludes nested schoenfeld-liouville git)",
+    "av-adapters/rust.av": "Rust adapter package (excludes nested git repos)",
     "av-adapters/tex.av": "TeX adapter package (tectonic)",
     "av-adapters/typescript.av": "TypeScript adapter package (tsc --noEmit)",
     "av-adapters/wasm.av": "Wasm adapter package (cargo wasm32)",
@@ -61,6 +61,7 @@ def sha256_dir(path: str) -> str:
     pairs = []
     for dirpath, dirnames, filenames in os.walk(path, followlinks=False):
         dirnames[:] = sorted(d for d in dirnames if d not in {".git", "target", "__pycache__"})
+        dirnames[:] = [d for d in dirnames if not os.path.isdir(os.path.join(dirpath, d, ".git"))]
         for fn in sorted(filenames):
             full = os.path.join(dirpath, fn)
             if os.path.islink(full):
@@ -92,7 +93,7 @@ def build_manifest() -> dict:
         })
     return {
         "schema_version": "1.0",
-        "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__",
+        "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__/nested-git",
         "seed_root": ".av",
         "anchored_components": entries,
     }

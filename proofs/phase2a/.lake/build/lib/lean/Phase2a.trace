@@ -14,7 +14,7 @@
    [["phase2a/Phase2a:extraDep", "3bbcb9642bf89ff6"],
     ["imports",
      [["Phase2a.Spec transitive imports (legacy)", "00000000000006bb"],
-      ["Phase2a.Spec:importAllArts", "efaacfe5bea31f79"]]]]],
+      ["Phase2a.Spec:importAllArts", "78c9c7e649c1d7b1"]]]]],
   ["libs",
    [["import dynlibs", "00000000000006bb"],
     ["package external libraries", "00000000000006bb"],
@@ -29,4 +29,4 @@
   ["Module.name: Phase2a", "d534586c28ffe2a6"],
   ["Package.id?: (some phase2a)", "ab5c1eb4d53f5fdf"],
   ["Module.leanArgs: #[]", "00000000000006bb"]],
- "depHash": "e20a278662d40a45"}
+ "depHash": "bea0390e807e9e01"}
