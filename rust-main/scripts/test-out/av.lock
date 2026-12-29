@@ -1,0 +1,18 @@
+{
+  "attestation": {
+    "content_hash": "2a4d5c1065b2d4192fd5be1756b6d24cc684fdfecfc138fa2a8645f66cc8ff99",
+    "holo_hash": "32f0e5056d0bac5d11b7e0af9bf22bd7a4d8184d17d629903fc2711d365175d1"
+  },
+  "content": {
+    "name": "rust-av",
+    "source": "rust-av",
+    "version": "0.1.0"
+  },
+  "lock": {
+    "lockfile_version": 2,
+    "state": "post-build"
+  },
+  "source": {
+    "manifest_hash": "2a4d5c1065b2d4192fd5be1756b6d24cc684fdfecfc138fa2a8645f66cc8ff99"
+  }
+}

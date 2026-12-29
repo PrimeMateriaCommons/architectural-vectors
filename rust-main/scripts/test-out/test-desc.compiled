@@ -1,0 +1,9 @@
+{
+  "axiomatic_bound": 0.5,
+  "module_name": "rust-av-demo",
+  "semantic_hash": "aaaa",
+  "tensors": {
+    "compiled_unit": "scripts/test-payload.bin"
+  },
+  "version": "0.1.0"
+}

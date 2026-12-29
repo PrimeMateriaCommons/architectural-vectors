@@ -1,0 +1,16 @@
+[submodule "av-mcp"]
+	path = av-mcp
+	url = git@github.com:MrButtonPusher/av-mcp-private.git
+[submodule "multiplicity"]
+	path = multiplicity
+	url = git@github.com:MrButtonPusher/multiplicity.git
+[submodule "registrar"]
+	path = registrar
+	url = https://github.com/PrimeMateriaCommons/registrar.av.git
+[submodule "av-adapters/rust.av/schoenfeld-liouville"]
+	path = av-adapters/rust.av/schoenfeld-liouville
+	url = git@github.com:MrButtonPusher/schoenfeld-liouville.git
+[submodule "rust-main/library/backtrace"]
+	path = rust-main/library/backtrace
+	url = https://github.com/rust-lang/backtrace-rs.git
+	ignore = untracked

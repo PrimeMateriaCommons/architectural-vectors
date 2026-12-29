@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lean-proof-av",
+  "version": "1.0.0",
+  "type": "object",
+  "required": [
+    "axioms",
+    "dependencies",
+    "kernel_check",
+    "schema",
+    "source_file",
+    "source_sha256",
+    "statement",
+    "theorem",
+    "toolchain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "archi-vectors/lean-proof/1" },
+    "theorem": { "type": "string", "minLength": 1 },
+    "statement": { "type": "string", "minLength": 1 },
+    "axioms": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "toolchain": { "type": "string", "minLength": 1 },
+    "source_file": { "type": "string", "minLength": 1 },
+    "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "kernel_check": { "enum": ["ok", "sorry", "error"] },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

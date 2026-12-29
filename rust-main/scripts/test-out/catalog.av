@@ -1,0 +1,14 @@
+{
+  "name": "test-src",
+  "version": "0.1.0",
+  "source": "rust-av",
+  "content_hash": "acf31c81f689eb1a9a6a2c86daa4eed8efb1ad75acf9d5e38c0bb1c3226a13ee",
+  "holo_hash": "32f0e5056d0bac5d11b7e0af9bf22bd7a4d8184d17d629903fc2711d365175d1",
+  "source_hash": "acf31c81f689eb1a9a6a2c86daa4eed8efb1ad75acf9d5e38c0bb1c3226a13ee",
+  "manifest_hash": "2a4d5c1065b2d4192fd5be1756b6d24cc684fdfecfc138fa2a8645f66cc8ff99",
+  "status": "verified",
+  "verified_at": "2026-12-07T08:16:01Z",
+  "gate_decide": "ACCEPT",
+  "av_lock_state": "post-build",
+  "polyglot_status": "verified"
+}

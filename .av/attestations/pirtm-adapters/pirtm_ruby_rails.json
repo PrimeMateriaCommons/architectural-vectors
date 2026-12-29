@@ -1,0 +1,14 @@
+{
+  "schema": "av.attestation.v1",
+  "adapter": "pirtm_ruby_rails",
+  "source_sha256": "2398422c3e1fa3be2c09f34793cae8e6db7ac3486590bbb0a317314ede55dff2",
+  "contract_sha256": "6fd395a87c435f366fba6558bcdb8478851064207461c58489da1163deb32d9d",
+  "differential_test": {
+    "status": "pass",
+    "mode": "byte-identical-source-preservation",
+    "file_count": 3
+  },
+  "retired_legacy_labels": [],
+  "superseded_pipeline": "lexlean-prismpm (retired)",
+  "content_sha256": "5b31732770a5e08ead21aa2ffebc941c7b68e42fb0fab311a4dc91b1ac56620d"
+}

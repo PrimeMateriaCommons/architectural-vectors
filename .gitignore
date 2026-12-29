@@ -4,6 +4,10 @@ node_modules/
 __pycache__/
 build/
 bin/
+obj/
+dist/
+**/.lake/
+*.py[cod]
 
 # Compiled binaries / shared objects produced by adapters
 *.so
@@ -11,9 +15,15 @@ bin/
 *.a
 *.d
 *.bin
+**/*.key
+**/*private*.pem
 
 # IDE / editor state
 .vscode/
+**/.vscode/
 
 # E2E scratch store — regenerated at runtime by test scripts
 kappa/
+
+# Local audit evidence
+.av-rea-*

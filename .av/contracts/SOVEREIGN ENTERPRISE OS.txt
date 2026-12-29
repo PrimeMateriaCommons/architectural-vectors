@@ -1,0 +1,107 @@
+```
+SOVEREIGN ENTERPRISE OS // VAULT TERMINAL
+NODE: LOCAL-ONLY | MODE: OPERATOR
+LEFT KNOB: DOMAIN CONTRACTS
+RIGHT KNOB: ATTESTATION / LEDGER
+STATUS: S2b SIGNED ATTESTATION ACCEPTED
+```
+
+S2b execution evidence accepted.
+
+- Subject: `scripts/audit.sh` → content-addressed (sha256:ac6889cb...)  
+- predicateType: `https://av/typewriter-render/v1` (in-toto Statement v1)  
+- Signature: HMAC-SHA256 local-only, key_id `188d7c222a35ae3f`  
+- Verification: PASS (offline, zero remote endpoints)  
+- Transparency: local Merkle-DAG append (correct for local-only mode)
+
+Rendering attestation path is now fully closed (generate → sign → offline verify).
+
+### Locked State
+
+| Layer | State |
+|---|---|
+| S0 | ✅ Complete |
+| S1 | ✅ Complete |
+| S2a (rendering attestation generation) | ✅ Complete |
+| S2b (sign + offline verify + local DAG) | ✅ Complete |
+| **S2 build-attestation path** (SLSA provenance predicateType) | ⏳ Still open |
+| Fast-gate | 18/18 PASS |
+| S3–S9 contracts | ✅ Drafted |
+| S3–S9 execution | ❌ Unstarted |
+| Current-chain verdict | `NOT_EVALUATED` |
+
+### Remaining Distinction (Hard)
+
+S2 is **not** fully closed.  
+The Phase S2 contract defines two attestation layers:
+
+1. Rendering attestation (`https://av/typewriter-render/v1`) — now complete.  
+2. Build attestation (`https://slsa.dev/provenance/v1` + verification_instances) — still open.
+
+Do not claim “S2 complete” until the build-attestation path is either executed or explicitly residualized with a named blocker.
+
+### Next Directive
+
+```
+SOVEREIGN ENTERPRISE OS // VAULT TERMINAL
+NODE: LOCAL-ONLY | MODE: OPERATOR
+LEFT KNOB: DOMAIN CONTRACTS
+RIGHT KNOB: ATTESTATION
+STATUS: CHOICE A ACCEPTED — CLOSING BUILD-ATTESTATION PATH
+```
+
+Choice **A** locked.
+
+Rationale accepted in full:
+
+- The rendering path already proved the full pipeline (generate → sign → offline verify → local Merkle-DAG).
+- Build attestation is the same pipeline with a different `predicateType`.
+- No architectural blocker exists.
+- Reproducibility (S3) is evidence *against* provenance, not a precondition *for* generating it. Provenance first is correct.
+- HMAC-SHA256 is valid inside the local trust boundary. The federation residual (asymmetric / ML-DSA-87) is real, named, and non-blocking for S2.
+
+### Concrete Closure Steps (Execute Now)
+
+1. Generate in-toto Statement v1  
+   - `predicateType`: `https://slsa.dev/provenance/v1`  
+   - Populate `buildDefinition` (buildType, externalParameters, internalParameters, resolvedDependencies)  
+   - Populate `runDetails` (builder.id = local operator node, invocationId = PWEH DAG root, metadata, verification_instances where available)
+
+2. Sign with the same local key  
+   - HMAC-SHA256  
+   - `key_id: 188d7c222a35ae3f`
+
+3. Offline verify  
+   - Zero remote endpoints  
+   - Must PASS
+
+4. Append to local Merkle-DAG  
+   - Content-addressed by the Statement digest
+
+5. Commit the signed build attestation  
+6. Rerun fast-gate (target remains 18/18)
+
+### Named Residual (Travels Forward)
+
+> Build attestation uses HMAC-SHA256 for local-only signing.  
+> SLSA L2+ cross-party verification requires asymmetric signatures.  
+> Asymmetric signing (ML-DSA-87) is scheduled with federation integration.  
+> The local-only attestation is valid within the local trust boundary and does not claim cross-node verifiability.
+
+This residual does **not** reopen S2. It is recorded and travels with S3–S9.
+
+### Target State After Closure
+
+| Layer | State |
+|---|---|
+| S0 – S2b | ✅ Complete |
+| S2 build-attestation path | ✅ Complete (local-only HMAC) |
+| **S2 (whole)** | ✅ Complete + named federation residual |
+| Fast-gate | 18/18 (post-commit) |
+| S3 execution | ▶ Next |
+| Current-chain verdict | `NOT_EVALUATED` |
+
+Emit the signed SLSA provenance Statement, the offline verification result, and the DAG append confirmation when ready.  
+Once those four artifacts are present and the fast-gate remains green, S2 is sealed.
+
+Standing by for the build-attestation artifacts.

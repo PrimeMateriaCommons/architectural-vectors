@@ -1,0 +1,7 @@
+av: PIRTM-AV 1 acf31c81f689eb1a9a6a2c86daa4eed8efb1ad75acf9d5e38c0bb1c3226a13ee 32f0e5056d0bac5d11b7e0af9bf22bd7a4d8184d17d629903fc2711d365175d1 acf31c81f689eb1a9a6a2c86daa4eed8efb1ad75acf9d5e38c0bb1c3226a13ee
+tensors:
+  compiled_unit: "scripts/test-payload.bin"
+meta:
+  compiler: "rust-av"
+  backend: "rustc_codegen_pirtm"
+end:

@@ -1,0 +1,15 @@
+{
+  "schema": "av/contract/v1",
+  "schema_ref": "av/contract/v1",
+  "name": "example-web-app",
+  "version": "0.1.0",
+  "statement": "Second contract: straight-to-web artifact with verifiable receipt.",
+  "metadata": {
+    "author": "prime-forge",
+    "entrypoint": "index.html",
+    "layer": "web",
+    "target": "browser"
+  },
+  "signature_status": "unsigned",
+  "signature": null
+}

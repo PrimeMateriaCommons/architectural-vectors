@@ -1,0 +1,21 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "scripts/audit.sh",
+      "digest": {
+        "sha256": "d74dab32b1f322626d2665459a5ee188ef0bea9697d11ea8ce12117aa846c3f2"
+      }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "builder": {
+      "id": "apps/.av/local-operator"
+    },
+    "buildType": "av/audit/v1",
+    "metadata": {
+      "timestamp": "2026-12-13T01:48:21-05:00"
+    }
+  }
+}

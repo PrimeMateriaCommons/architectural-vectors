@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "src/av-sdk",
+    "crates/prime-av-parser",
+    "crates/prime-av-lockfile",
+    "crates/prime-av-transport",
+    "crates/gate-decide",
+    "crates/av-scan",
+    "crates/av-compile",
+    "crates/av-gen",
+    "crates/av-sync",
+]
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"

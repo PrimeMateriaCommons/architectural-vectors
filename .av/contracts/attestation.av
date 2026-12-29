@@ -1,0 +1,91 @@
+{
+  "schema": "av/typewriter/v1",
+  "schema_ref": "av/typewriter/v1",
+  "contract_id": "attestation",
+  "phase": "S2",
+  "status": "contract-only",
+  "date": "2026-12-12",
+  "preserved_verdict": "NOT_EVALUATED",
+  "description": "Signed attestation chain: rendering attestation (typewriter receipts) and build attestation (SLSA provenance with verification instances).",
+  "fields": {
+    "predicate_type": {
+      "type": "string",
+      "definition": "in-toto predicateType URI"
+    },
+    "subject_name": {
+      "type": "string",
+      "definition": "Attested subject file path"
+    },
+    "subject_digest": {
+      "type": "string",
+      "definition": "SHA-256 of subject"
+    },
+    "contract_hash": {
+      "type": "string",
+      "definition": "Hash of the contract that produced the subject"
+    },
+    "template_hash": {
+      "type": "string",
+      "definition": "Hash of the template used"
+    },
+    "typewriter_version": {
+      "type": "string",
+      "definition": "Typewriter version"
+    },
+    "verification_instances": {
+      "type": "object",
+      "definition": "Cone-instance results: lean4, sqd, kuramoto, cursor, canonical, attestation"
+    }
+  },
+  "acceptance_criteria": [
+    "receipts are in-toto Statement v1 format",
+    "rendering and build attestations are distinct predicateTypes",
+    "verification_instances present on build attestations",
+    "transparency log submission workflow rendered"
+  ],
+  "outputs": {
+    "rendering_attestation": {
+      "path": "docs/ci-audit/rendering-attestation.json",
+      "template": "rendering_attestation.json.tpl"
+    },
+    "build_attestation": {
+      "path": "docs/ci-audit/build-attestation.json",
+      "template": "build_attestation.json.tpl"
+    },
+    "signing_workflow": {
+      "path": ".github/workflows/attest.yml",
+      "template": "signing_workflow.yml.tpl"
+    },
+    "docs": {
+      "path": "docs/ci-audit/attestation.md",
+      "template": "docs.md.tpl"
+    }
+  },
+  "signing": {
+    "default_mode": "ml-dsa-87",
+    "fallback_modes": [
+      "sigstore-keyless",
+      "gpg"
+    ],
+    "modes": {
+      "ml-dsa-87": {
+        "algorithm": "ML-DSA-87",
+        "standard": "NIST FIPS 204",
+        "oid": "2.16.840.1.101.3.4.3.19",
+        "key_format": "PEM-encoded public key, path: keys/ml-dsa-87-public.pem",
+        "key_pin": "pinned-deps.toml",
+        "key_rotation": "declared pin change; same discipline as toolchain pins",
+        "verification_procedure": [
+          "1. Load public key from keys/ml-dsa-87-public.pem",
+          "2. Confirm key fingerprint matches pinned-deps.toml",
+          "3. Verify signature against canonical attestation payload (RFC 8785-bound, per S1's compute_digest)",
+          "4. Confirm OID = 2.16.840.1.101.3.4.3.19",
+          "5. Compare verified subject.digest against artifact's content hash",
+          "6. All steps offline; no network required"
+        ]
+      }
+    }
+  },
+  "signature_status": "unsigned",
+  "signature": null
+}

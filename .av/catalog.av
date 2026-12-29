@@ -1,0 +1,24 @@
+{
+  "schema": "av/catalog/v1",
+  "verdict": "NOT_EVALUATED",
+  "description": "Root catalog indexing all PIRTM sub-folders and releases (ADR-0008 Phase 2).",
+  "signature_status": "unsigned",
+  "signature": null,
+  "entries": {
+    "apps": { "type": "directory", "source_path": "apps", "verified": false },
+    "attestations": { "type": "directory", "source_path": "attestations", "verified": false },
+    "bytecode": { "type": "directory", "source_path": "bytecode", "verified": false },
+    "container": { "type": "directory", "source_path": "container", "verified": false },
+    "contracts": { "type": "directory", "source_path": "contracts", "verified": false },
+    "copy-machine": { "type": "directory", "source_path": "copy-machine", "verified": false },
+    "dotnet": { "type": "directory", "source_path": "dotnet", "verified": false },
+    "governance": { "type": "directory", "source_path": "governance", "verified": false },
+    "kappa": { "type": "directory", "source_path": "kappa", "verified": false },
+    "keys": { "type": "directory", "source_path": "keys", "verified": false },
+    "library": { "type": "directory", "source_path": "library", "verified": false },
+    "node": { "type": "directory", "source_path": "node", "verified": false },
+    "proofs": { "type": "directory", "source_path": "proofs", "verified": false },
+    "scripts": { "type": "directory", "source_path": "scripts", "verified": false },
+    "typewriter": { "type": "directory", "source_path": "typewriter", "verified": false }
+  }
+}

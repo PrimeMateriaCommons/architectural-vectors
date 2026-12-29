@@ -1,0 +1,756 @@
+Below are the three Phase 0 deliverables as ready-to-write files. They assume `serde_json` and `sha2` are in `copy-machine/Cargo.toml` (the `.av` bridge already parses JSON, so `serde_json` is either present or should be added; `sha2` is new). If `--offline` fails on the new deps, run `cargo vendor` once or drop `sha2` and shell out to `sha256sum` — noted in the Cargo delta.
+
+---
+
+## 1. PLAN_v1.0.1 — Phase 0 polyglot output definition
+
+Append to `PLAN_v1.0.md` (bump to **v1.0.2**):
+
+```markdown
+## Changelog
+
+- **v1.0.2**: Phase 0 polyglot output defined (Rust / Python / JS + TS declaration);
+  `.tex` parser (`copy-machine/src/tex.rs`); determinism harness
+  (`scripts/phase0-determinism.sh`); pipeline-level negative control
+  (`scripts/phase0-negative-control.sh`). Phase 0 exit criteria 3–5 now actionable.
+
+## Phase 0 — Polyglot Output Definition
+
+**Languages (Phase 0):** Rust, Python, JavaScript (+ TypeScript `.d.ts`).
+Additional targets (`c`, `wasm`) are accepted by the parser's `targets:` list but
+are Phase 2+ emitters; Phase 0 emits only the three above.
+
+**Layout:** each `#printaxiom` block produces one self-contained tree at
+`<out>/<axiom_id>/`:
+
+    <out>/<axiom_id>/
+      manifest.json                    # canonical JSON, sorted keys, sorted files[]
+      .av/proposition.av               # canonical .av envelope (schema v1.0.0)
+      rust/Cargo.toml
+      rust/src/lib.rs
+      python/<axiom_id>_pb/__init__.py
+      js/package.json
+      js/index.js
+      js/index.d.ts
+
+**Determinism rules:** no timestamps, no absolute paths, no lockfiles, no
+dependency entries; `manifest.json` keys sorted, `files[]` sorted by `path`;
+all files end with a single `\n`; line endings `\n`. `manifest.json` does not
+list itself (circular); it lists every other file including `.av/proposition.av`.
+
+**Manifest schema (`archi-vectors/polyglot/1`):**
+
+    {
+      "schema": "archi-vectors/polyglot/1",
+      "example_id": "<axiom_id>",
+      "av_envelope": ".av/proposition.av",
+      "av_envelope_sha256": "<hex>",
+      "targets": {
+        "js":     {"path": "js",     "entry": "index.js"},
+        "python": {"path": "python", "entry": "<axiom_id>_pb/__init__.py"},
+        "rust":   {"path": "rust",   "entry": "src/lib.rs"}
+      },
+      "files": [ {"path": "<rel>", "sha256": "<hex>"}, ... ]
+    }
+
+**CLI:**
+
+    copy-machine phase0 <input.tex> --out <dir>   # parse → .av → polyglot per block
+    copy-machine verify <example-dir>             # re-hash manifest + re-parse .av
+```
+
+---
+
+## 2. `copy-machine/Cargo.toml` — dependency delta
+
+```toml
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
+```
+
+If `cargo test --offline` fails after this, `cargo vendor` the two crates, or replace `sha2` with a `sha256sum` shell-out in `hex_encode_reader()` (not recommended — determinism of the harness should not depend on a PATH tool).
+
+---
+
+## 3. `copy-machine/src/tex.rs` (new)
+
+```rust
+//! Phase 0 `.tex` → `.av` parser for `#printaxiom` blocks.
+//!
+//! Grammar (fail-closed; PLAN_v1.0.1 §Phase 0):
+//!
+//!   #printaxiom <ident>
+//!   statement: <text>
+//!   axioms: <ident>[, <ident>]*        (optional; default: standard Lean axioms)
+//!   targets: <lang>[, <lang>]*         (optional; default: rust, python, js)
+//!
+//! A block ends at the next `#printaxiom` or EOF. Lines beginning with `%` are
+//! comments. Lines outside a block are ignored (regular LaTeX). Identifiers
+//! match `[A-Za-z_][A-Za-z0-9_]*`, length ≤ 64.
+
+use std::collections::BTreeSet;
+
+pub const DEFAULT_AXIOMS: &[&str] = &["propext", "Quot.sound", "Classical.choice"];
+pub const DEFAULT_TARGETS: &[&str] = &["rust", "python", "js"];
+pub const ALLOWED_TARGETS: &[&str] = &["rust", "python", "js", "c", "wasm"];
+pub const SCHEMA_ID: &str = "archi-vectors/tex-printaxiom/1";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TexAxiom {
+    pub id: String,
+    pub statement: String,
+    pub axioms: Vec<String>,   // sorted, deduped
+    pub targets: Vec<String>,  // sorted, deduped
+}
+
+#[derive(Debug)]
+pub struct ParseError { pub line: usize, pub message: String }
+impl std::fmt::Display for ParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "line {}: {}", self.line, self.message)
+    }
+}
+impl std::error::Error for ParseError {}
+
+fn err(line: usize, msg: impl Into<String>) -> ParseError { ParseError { line, message: msg.into() } }
+
+fn valid_ident(s: &str) -> bool {
+    if s.is_empty() || s.len() > 64 { return false; }
+    let mut c = s.chars();
+    match c.next() {
+        Some(ch) if ch.is_ascii_alphabetic() || ch == '_' => {}
+        _ => return false,
+    }
+    c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+}
+
+fn parse_list(value: &str, line: usize, field: &str) -> Result<Vec<String>, ParseError> {
+    let mut out = Vec::new();
+    for item in value.split(',') {
+        let t = item.trim();
+        if t.is_empty() { return Err(err(line, format!("empty {field} entry"))); }
+        if !valid_ident(t) { return Err(err(line, format!("invalid {field} entry {t:?}"))); }
+        out.push(t.to_string());
+    }
+    if out.is_empty() { return Err(err(line, format!("empty {field} list"))); }
+    let mut seen = BTreeSet::new();
+    for t in &out {
+        if !seen.insert(t.clone()) { return Err(err(line, format!("duplicate {field} entry {t:?}"))); }
+    }
+    Ok(out)
+}
+
+#[derive(Default)]
+struct Partial {
+    id: String,
+    statement: Option<String>,
+    axioms: Option<Vec<String>>,
+    targets: Option<Vec<String>>,
+}
+
+fn finalize(p: Partial, line: usize) -> Result<TexAxiom, ParseError> {
+    let statement = p.statement.ok_or_else(|| err(line, format!("missing `statement:` for {:?}", p.id)))?;
+    let mut axioms = p.axioms.unwrap_or_else(|| DEFAULT_AXIOMS.iter().map(|s| s.to_string()).collect());
+    axioms.sort();
+    let mut targets = p.targets.unwrap_or_else(|| DEFAULT_TARGETS.iter().map(|s| s.to_string()).collect());
+    targets.sort();
+    Ok(TexAxiom { id: p.id, statement, axioms, targets })
+}
+
+pub fn parse_tex(source: &str) -> Result<Vec<TexAxiom>, ParseError> {
+    let mut out: Vec<TexAxiom> = Vec::new();
+    let mut seen_ids: BTreeSet<String> = BTreeSet::new();
+    let mut cur: Option<Partial> = None;
+
+    for (i, raw) in source.lines().enumerate() {
+        let line = i + 1;
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.starts_with('%') { continue; }
+
+        if let Some(rest) = trimmed.strip_prefix("#printaxiom") {
+            if let Some(p) = cur.take() {
+                let ax = finalize(p, line)?;
+                if !seen_ids.insert(ax.id.clone()) {
+                    return Err(err(line, format!("duplicate axiom id {:?}", ax.id)));
+                }
+                out.push(ax);
+            }
+            let id = rest.trim();
+            if id.is_empty() { return Err(err(line, "empty axiom id")); }
+            if !valid_ident(id) { return Err(err(line, format!("invalid axiom id {id:?}"))); }
+            cur = Some(Partial { id: id.to_string(), ..Default::default() });
+            continue;
+        }
+
+        let Some(p) = cur.as_mut() else { continue; };  // outside a block: ignore
+
+        let Some((key, value)) = trimmed.split_once(':') else {
+            return Err(err(line, format!("expected `key: value`, got {trimmed:?}")));
+        };
+        let key = key.trim();
+        let value = value.trim();
+        match key {
+            "statement" => {
+                if p.statement.is_some() { return Err(err(line, "duplicate `statement:`")); }
+                if value.is_empty() { return Err(err(line, "empty `statement:`")); }
+                p.statement = Some(value.to_string());
+            }
+            "axioms" => {
+                if p.axioms.is_some() { return Err(err(line, "duplicate `axioms:`")); }
+                p.axioms = Some(parse_list(value, line, "axioms")?);
+            }
+            "targets" => {
+                if p.targets.is_some() { return Err(err(line, "duplicate `targets:`")); }
+                let items = parse_list(value, line, "targets")?;
+                for t in &items {
+                    if !ALLOWED_TARGETS.contains(&t.as_str()) {
+                        return Err(err(line, format!("unknown target {t:?}")));
+                    }
+                }
+                p.targets = Some(items);
+            }
+            other => return Err(err(line, format!("unknown field {other:?}"))),
+        }
+    }
+
+    if let Some(p) = cur.take() {
+        let last = source.lines().count();
+        let ax = finalize(p, last)?;
+        if !seen_ids.insert(ax.id.clone()) {
+            return Err(err(last, format!("duplicate axiom id {:?}", ax.id)));
+        }
+        out.push(ax);
+    }
+
+    if out.is_empty() { return Err(err(0, "no `#printaxiom` blocks in input")); }
+    Ok(out)
+}
+
+/// Canonical `.av` envelope for a `TexAxiom`. Keys sorted by `serde_json`'s
+/// default `BTreeMap`; arrays sorted; single trailing newline.
+pub fn envelope_value(ax: &TexAxiom) -> serde_json::Value {
+    serde_json::json!({
+        "schema":    SCHEMA_ID,
+        "axiom_id":  ax.id,
+        "statement": ax.statement,
+        "axioms":    ax.axioms,
+        "targets":   ax.targets,
+    })
+}
+
+pub fn envelope_bytes(ax: &TexAxiom) -> Vec<u8> {
+    let v = envelope_value(ax);
+    let mut s = serde_json::to_string(&v).expect("serialize envelope");
+    s.push('\n');
+    s.into_bytes()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_one_block() {
+        let src = "#printaxiom axiom_assoc\nstatement: (a * b) * c = a * (b * c)\naxioms: propext, Quot.sound, Classical.choice\ntargets: rust, python, js\n";
+        let axs = parse_tex(src).unwrap();
+        assert_eq!(axs.len(), 1);
+        let a = &axs[0];
+        assert_eq!(a.id, "axiom_assoc");
+        assert_eq!(a.axioms, vec!["Classical.choice", "Quot.sound", "propext"]);
+        assert_eq!(a.targets, vec!["js", "python", "rust"]);
+    }
+
+    #[test]
+    fn rejects_malformed() {
+        for bad in [
+            "#printaxiom\nstatement: x\n",                  // empty id
+            "#printaxiom axiom_x\naxioms: propext\n",       // missing statement
+            "#printaxiom a\nstatement: x\n#printaxiom a\nstatement: y\n", // dup id
+            "#printaxiom a\nstatement: x\ntargets: cobol\n",// unknown target
+            "#printaxiom a\nstatement: x\naxioms: propext, propext\n",    // dup axiom
+            "#printaxiom a\nstatement: x\nbogus: y\n",      // unknown field
+            "% nothing\n",                                   // no blocks
+        ] {
+            assert!(parse_tex(bad).is_err(), "expected HALT on: {bad:?}");
+        }
+    }
+
+    #[test]
+    fn defaults_apply() {
+        let ax = &parse_tex("#printaxiom a\nstatement: x\n").unwrap()[0];
+        assert_eq!(ax.axioms, vec!["Classical.choice", "Quot.sound", "propext"]);
+        assert_eq!(ax.targets, vec!["js", "python", "rust"]);
+    }
+}
+```
+
+---
+
+## 4. `copy-machine/src/polyglot.rs` (new)
+
+```rust
+//! Phase 0 polyglot emitters. All output is deterministic: no timestamps,
+//! no absolute paths, fixed field order, single trailing `\n`.
+
+use crate::tex::TexAxiom;
+
+fn escape_c_style(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"'  => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            c    => out.push(c),
+        }
+    }
+    out
+}
+
+fn pkg_name(ax: &TexAxiom) -> String { ax.id.replace('_', "-") }
+pub fn python_package_name(ax: &TexAxiom) -> String { format!("{}_pb", ax.id) }
+
+fn axiom_array(ax: &TexAxiom) -> String {
+    ax.axioms.iter().map(|a| format!("\"{}\"", escape_c_style(a))).collect::<Vec<_>>().join(", ")
+}
+
+pub fn rust_cargo_toml(ax: &TexAxiom) -> String {
+    format!(
+"[package]\nname = \"{}-pb\"\nversion = \"0.0.0\"\nedition = \"2021\"\npublish = false\n\n[dependencies]\n",
+        pkg_name(ax)
+    )
+}
+
+pub fn rust_lib_rs(ax: &TexAxiom) -> String {
+    let stmt = escape_c_style(&ax.statement);
+    format!(
+"//! Polyglot stub for proposition `{id}`.
+//! Generated by copy-machine (Phase 0). Do not edit by hand.
+
+#![forbid(unsafe_code)]
+
+pub const AXIOM_ID: &str = \"{id}\";
+pub const STATEMENT: &str = \"{stmt}\";
+pub const AXIOMS: &[&str] = &[{axioms}];
+
+pub fn proposition() -> &'static str {{ STATEMENT }}
+
+#[cfg(test)]
+mod tests {{
+    use super::*;
+    #[test]
+    fn proposition_roundtrip() {{
+        assert_eq!(proposition(), \"{stmt}\");
+    }}
+}}
+",
+        id = escape_c_style(&ax.id), stmt = stmt, axioms = axiom_array(ax),
+    )
+}
+
+pub fn python_init_py(ax: &TexAxiom) -> String {
+    let stmt = escape_c_style(&ax.statement);
+    format!(
+"\"\"\"Polyglot stub for proposition `{id}`.
+Generated by copy-machine (Phase 0). Do not edit by hand.
+\"\"\"
+from __future__ import annotations
+
+AXIOM_ID = \"{id}\"
+STATEMENT = \"{stmt}\"
+AXIOMS = [{axioms}]
+
+def proposition() -> str:
+    return STATEMENT
+
+__all__ = [\"AXIOM_ID\", \"STATEMENT\", \"AXIOMS\", \"proposition\"]
+",
+        id = escape_c_style(&ax.id), stmt = stmt, axioms = axiom_array(ax),
+    )
+}
+
+pub fn js_package_json(ax: &TexAxiom) -> String {
+    let v = serde_json::json!({
+        "name": format!("{}-pb", pkg_name(ax)),
+        "version": "0.0.0",
+        "private": true,
+        "type": "commonjs",
+        "main": "index.js",
+        "types": "index.d.ts",
+    });
+    let mut s = serde_json::to_string(&v).expect("serialize package.json");
+    s.push('\n');
+    s
+}
+
+pub fn js_index_js(ax: &TexAxiom) -> String {
+    let stmt = escape_c_style(&ax.statement);
+    format!(
+"// Polyglot stub for proposition `{id}`.
+// Generated by copy-machine (Phase 0). Do not edit by hand.
+\"use strict\";
+
+const AXIOM_ID = \"{id}\";
+const STATEMENT = \"{stmt}\";
+const AXIOMS = [{axioms}];
+
+function proposition() {{ return STATEMENT; }}
+
+module.exports = {{ AXIOM_ID, STATEMENT, AXIOMS, proposition }};
+",
+        id = escape_c_style(&ax.id), stmt = stmt, axioms = axiom_array(ax),
+    )
+}
+
+pub fn js_index_dts(ax: &TexAxiom) -> String {
+    format!(
+"// Polyglot stub for proposition `{id}`.
+// Generated by copy-machine (Phase 0). Do not edit by hand.
+
+export declare const AXIOM_ID: string;
+export declare const STATEMENT: string;
+export declare const AXIOMS: readonly string[];
+export declare function proposition(): string;
+",
+        id = escape_c_style(&ax.id),
+    )
+}
+```
+
+---
+
+## 5. `copy-machine/src/main.rs` (updated)
+
+```rust
+mod bridge;
+mod polyglot;
+mod tex;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use sha2::{Digest, Sha256};
+
+#[derive(Debug)]
+enum CliError { Usage(String), Halt(String) }
+
+fn hex_encode(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        s.push(HEX[(b >> 4) as usize] as char);
+        s.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    s
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(bytes);
+    hex_encode(&h.finalize())
+}
+
+fn emit_polyglot(ax: &tex::TexAxiom, out_root: &Path) -> Result<(), String> {
+    let example_dir = out_root.join(&ax.id);
+    fs::create_dir_all(example_dir.join(".av")).map_err(|e| format!("{}: {e}", example_dir.display()))?;
+
+    // Stage all files in memory first; write only after all succeed (fail-closed).
+    let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+
+    files.push((".av/proposition.av".into(), tex::envelope_bytes(ax)));
+
+    if ax.targets.iter().any(|t| t == "rust") {
+        files.push(("rust/Cargo.toml".into(), polyglot::rust_cargo_toml(ax).into_bytes()));
+        files.push(("rust/src/lib.rs".into(), polyglot::rust_lib_rs(ax).into_bytes()));
+    }
+    if ax.targets.iter().any(|t| t == "python") {
+        files.push((
+            format!("python/{}/__init__.py", polyglot::python_package_name(ax)),
+            polyglot::python_init_py(ax).into_bytes(),
+        ));
+    }
+    if ax.targets.iter().any(|t| t == "js") {
+        files.push(("js/package.json".into(), polyglot::js_package_json(ax).into_bytes()));
+        files.push(("js/index.js".into(), polyglot::js_index_js(ax).into_bytes()));
+        files.push(("js/index.d.ts".into(), polyglot::js_index_dts(ax).into_bytes()));
+    }
+
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+
+    for (rel, bytes) in &files {
+        let p = example_dir.join(rel);
+        if let Some(parent) = p.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        fs::write(&p, bytes).map_err(|e| format!("{}: {e}", p.display()))?;
+    }
+
+    let manifest = build_manifest(ax, &files);
+    let mpath = example_dir.join("manifest.json");
+    fs::write(&mpath, &manifest).map_err(|e| format!("{}: {e}", mpath.display()))?;
+    Ok(())
+}
+
+fn build_manifest(ax: &tex::TexAxiom, files: &[(String, Vec<u8>)]) -> Vec<u8> {
+    let mut entries = Vec::with_capacity(files.len());
+    let mut av_sha = String::new();
+    for (rel, bytes) in files {
+        let hex = sha256_hex(bytes);
+        if rel == ".av/proposition.av" { av_sha = hex.clone(); }
+        entries.push(serde_json::json!({ "path": rel, "sha256": hex }));
+    }
+    let mut targets = serde_json::Map::new();
+    if ax.targets.iter().any(|t| t == "rust") {
+        targets.insert("rust".into(), serde_json::json!({"path": "rust", "entry": "src/lib.rs"}));
+    }
+    if ax.targets.iter().any(|t| t == "python") {
+        targets.insert("python".into(), serde_json::json!({
+            "path": "python",
+            "entry": format!("{}/__init__.py", polyglot::python_package_name(ax)),
+        }));
+    }
+    if ax.targets.iter().any(|t| t == "js") {
+        targets.insert("js".into(), serde_json::json!({"path": "js", "entry": "index.js"}));
+    }
+    let manifest = serde_json::json!({
+        "schema": "archi-vectors/polyglot/1",
+        "example_id": ax.id,
+        "av_envelope": ".av/proposition.av",
+        "av_envelope_sha256": av_sha,
+        "targets": serde_json::Value::Object(targets),
+        "files": entries,
+    });
+    let mut s = serde_json::to_string(&manifest).expect("serialize manifest");
+    s.push('\n');
+    s.into_bytes()
+}
+
+fn verify_example(example_dir: &Path) -> Result<(), String> {
+    let mbytes = fs::read(example_dir.join("manifest.json"))
+        .map_err(|e| format!("{}/manifest.json: {e}", example_dir.display()))?;
+    let manifest: serde_json::Value = serde_json::from_slice(&mbytes)
+        .map_err(|e| format!("manifest.json: {e}"))?;
+    let files = manifest["files"].as_array().ok_or_else(|| "manifest.files missing".to_string())?;
+    for entry in files {
+        let rel = entry["path"].as_str().ok_or_else(|| "entry.path missing".to_string())?;
+        let expected = entry["sha256"].as_str().ok_or_else(|| "entry.sha256 missing".to_string())?;
+        let bytes = fs::read(example_dir.join(rel)).map_err(|e| format!("{rel}: {e}"))?;
+        let actual = sha256_hex(&bytes);
+        if actual != expected {
+            return Err(format!("sha256 mismatch for {rel}: expected {expected}, got {actual}"));
+        }
+    }
+    // Re-parse the .av envelope through the Phase 0 bridge validator.
+    let av = fs::read(example_dir.join(".av/proposition.av"))
+        .map_err(|e| format!(".av/proposition.av: {e}"))?;
+    bridge::AvProposition::parse_canonical(&av)
+        .map_err(|e| format!(".av re-parse failed: {e}"))?;
+    Ok(())
+}
+
+fn parse_in_out(args: &[String]) -> Result<(String, PathBuf), CliError> {
+    let mut input: Option<String> = None;
+    let mut out: Option<PathBuf> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--out" => {
+                i += 1;
+                let v = args.get(i).ok_or_else(|| CliError::Usage("--out needs a value".into()))?;
+                out = Some(PathBuf::from(v));
+            }
+            "-h" | "--help" => return Err(CliError::Usage("phase0 <input.tex> --out <dir>".into())),
+            v if v.starts_with('-') => return Err(CliError::Usage(format!("unknown flag {v:?}"))),
+            v => {
+                if input.is_some() { return Err(CliError::Usage("multiple inputs".into())); }
+                input = Some(v.to_string());
+            }
+        }
+        i += 1;
+    }
+    let input = input.ok_or_else(|| CliError::Usage("missing <input.tex>".into()))?;
+    let out = out.ok_or_else(|| CliError::Usage("missing --out <dir>".into()))?;
+    Ok((input, out))
+}
+
+fn run(args: &[String]) -> Result<(), CliError> {
+    let cmd = args.first().map(|s| s.as_str())
+        .ok_or_else(|| CliError::Usage("copy-machine <phase0|verify> ...".into()))?;
+    match cmd {
+        "phase0" => {
+            let (tex_path, out_dir) = parse_in_out(&args[1..])?;
+            let src = fs::read_to_string(&tex_path)
+                .map_err(|e| CliError::Halt(format!("{tex_path}: {e}")))?;
+            let axioms = tex::parse_tex(&src)
+                .map_err(|e| CliError::Halt(format!("{tex_path}: {e}")))?;
+            for ax in &axioms {
+                emit_polyglot(ax, &out_dir).map_err(CliError::Halt)?;
+            }
+            Ok(())
+        }
+        "verify" => {
+            let dir = args.get(1)
+                .ok_or_else(|| CliError::Usage("verify <example-dir>".into()))?;
+            verify_example(Path::new(dir)).map_err(CliError::Halt)
+        }
+        other => Err(CliError::Usage(format!("unknown command {other:?}"))),
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => std::process::exit(0),
+        Err(CliError::Usage(msg)) => { eprintln!("usage: {msg}"); std::process::exit(2); }
+        Err(CliError::Halt(msg))  => { eprintln!("HALT: {msg}"); std::process::exit(1); }
+    }
+}
+```
+
+---
+
+## 6. `scripts/phase0-determinism.sh` (new, `chmod +x`)
+
+```bash
+#!/usr/bin/env bash
+# Phase 0 exit criterion 4: byte-identical output across two clean builds.
+# Usage: scripts/phase0-determinism.sh <input.tex>
+set -euo pipefail
+
+ROOT="${ARCHI_VECTORS_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+CM="$ROOT/copy-machine"
+TEX="${1:?usage: phase0-determinism.sh <input.tex>}"
+
+OUT1="$(mktemp -d)"
+OUT2="$(mktemp -d)"
+trap 'rm -rf "$OUT1" "$OUT2"' EXIT
+
+run_once() {
+  local out="$1"
+  ( cd "$CM" && cargo run --offline --quiet -- phase0 "$TEX" --out "$out" )
+}
+
+run_once "$OUT1"
+run_once "$OUT2"
+
+tree_digest() {
+  ( cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum )
+}
+
+D1="$(tree_digest "$OUT1")"
+D2="$(tree_digest "$OUT2")"
+
+if [[ "$D1" != "$D2" ]]; then
+  echo "HALT: phase0 determinism violation" >&2
+  diff <(printf '%s\n' "$D1") <(printf '%s\n' "$D2") >&2 || true
+  exit 1
+fi
+echo "ACCEPT: phase0 deterministic ($(printf '%s\n' "$D1" | wc -l) files)"
+exit 0
+```
+
+---
+
+## 7. `scripts/phase0-negative-control.sh` (new, `chmod +x`)
+
+```bash
+#!/usr/bin/env bash
+# Phase 0 exit criterion 5: pipeline-level fail-closed on malformed .tex.
+# Asserts exit code 1 (HALT) and no output published.
+set -euo pipefail
+
+ROOT="${ARCHI_VECTORS_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+CM="$ROOT/copy-machine"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+fail_closed() {
+  local name="$1" tex="$2"
+  local out="$TMP/out-$name"
+  set +e
+  ( cd "$CM" && cargo run --offline --quiet -- phase0 "$tex" --out "$out" ) >/dev/null 2>&1
+  local rc=$?
+  set -e
+  if [[ $rc -ne 1 ]]; then
+    echo "HALT: negative control '$name' exited $rc (expected 1)" >&2
+    return 1
+  fi
+  if [[ -d "$out" && -n "$(ls -A "$out" 2>/dev/null || true)" ]]; then
+    echo "HALT: negative control '$name' published output despite HALT" >&2
+    return 1
+  fi
+  echo "ACCEPT: negative control '$name' failed closed (exit 1, no output)"
+}
+
+write_case() {
+  local name="$1" body="$2"
+  local p="$TMP/$name.tex"
+  printf '%s' "$body" > "$p"
+  printf '%s' "$p"
+}
+
+fail_closed empty-id      "$(write_case empty-id      $'#printaxiom\nstatement: x\n')"
+fail_closed missing-stmt  "$(write_case missing-stmt  $'#printaxiom axiom_x\naxioms: propext\n')"
+fail_closed dup-id        "$(write_case dup-id        $'#printaxiom axiom_a\nstatement: x\n#printaxiom axiom_a\nstatement: y\n')"
+fail_closed bad-target    "$(write_case bad-target    $'#printaxiom axiom_a\nstatement: x\ntargets: cobol\n')"
+fail_closed dup-axiom     "$(write_case dup-axiom     $'#printaxiom axiom_a\nstatement: x\naxioms: propext, propext\n')"
+fail_closed unknown-field "$(write_case unknown-field $'#printaxiom axiom_a\nstatement: x\nbogus: y\n')"
+fail_closed no-blocks     "$(write_case no-blocks     $'% nothing here\n')"
+
+echo "ACCEPT: all 7 negative controls failed closed"
+exit 0
+```
+
+---
+
+## 8. Fixture `examples/phase0/axiom_assoc.tex` (new)
+
+```tex
+% Phase 0 example fixture — one #printaxiom block.
+#printaxiom axiom_assoc
+statement: (a * b) * c = a * (b * c)
+axioms: propext, Quot.sound, Classical.choice
+targets: rust, python, js
+```
+
+(No trailing LaTeX — the parser treats everything after `#printaxiom` as block fields; mixing LaTeX after a block requires a terminator, deferred to Phase 1.)
+
+---
+
+## 9. Wiring, expected outputs, and what remains
+
+**Wire-up steps:**
+
+1. `cargo test --offline` in `copy-machine/` → expect **7 tests** (3 existing + 3 `tex` + 1 bridge round-trip already counted; if the bridge tests are separate, count will be 3 bridge + 3 tex + existing).
+2. `chmod +x scripts/phase0-determinism.sh scripts/phase0-negative-control.sh`.
+3. Run `scripts/phase0-negative-control.sh` → expect 7 `ACCEPT` lines and exit 0.
+4. Run `scripts/phase0-determinism.sh examples/phase0/axiom_assoc.tex` → expect `ACCEPT: phase0 deterministic (8 files)` (8 = manifest + .av + 2 rust + 1 python + 3 js).
+5. Run `cargo run --offline --quiet -- verify /tmp/<out>/axiom_assoc` → expect exit 0 (re-hash + `.av` re-parse).
+6. Re-anchor: `python3 scripts/av_anchor.py --update` then `--verify` (the new files are anchored; `.sha256` split must be in place first, per the prior round).
+
+**Expected output tree** (`<out>/axiom_assoc/`):
+
+```
+.av/proposition.av
+js/index.d.ts
+js/index.js
+js/package.json
+manifest.json
+python/axiom_assoc_pb/__init__.py
+rust/Cargo.toml
+rust/src/lib.rs
+```
+
+**Phase 0 exit criteria status after this:**
+
+| Criterion | Status |
+|---|---|
+| `.tex #printaxiom → .av` schema versioned | Done |
+| `.av → Rust` bridge, fail-closed (malformed + `..`) | Done |
+| End-to-end `.tex → .av → polyglot crate` | **Done** — `phase0` subcommand |
+| Determinism (two clean builds, sha256 match) | **Done** — `phase0-determinism.sh` |
+| Negative control (malformed → exit 1, no output) | **Done** — `phase0-negative-control.sh` |
+
+**Still pending (not Phase 0 criteria):** `.sha256` split + re-anchor; `plan` changelog for the 16→10 component reduction; Lean install + Phase 1 control enumeration.

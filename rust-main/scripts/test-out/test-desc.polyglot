@@ -1,0 +1,7 @@
+polyglot_target: rust-av
+compiler: rustc_codegen_pirtm
+descriptor: scripts/test-desc.json
+av_manifest: scripts/test-out/test-src.av
+compiled_unit: scripts/test-out/test-desc.compiled
+semantic_hash: aaaa
+status: verified

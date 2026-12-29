@@ -1,0 +1,8 @@
+{
+  "schema": "av/component/v1",
+  "name": "phase-mirror-mcp",
+  "type": "mcp-adapter",
+  "path": "apps/av-mcp/pkg/phase-mirror",
+  "adr": "ADR-0003",
+  "verdict": "NOT_EVALUATED"
+}

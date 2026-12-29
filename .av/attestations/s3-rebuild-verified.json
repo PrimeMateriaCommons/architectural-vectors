@@ -1,0 +1,29 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "av-cli (docker:rust:1.85-slim)",
+      "digest": {
+        "sha256": "d9166169f7e5e3113601c97c1bc726f35f3041a5c3745e3cecea76c2a9838ea6"
+      }
+    },
+    {
+      "name": "av-cli (host:cargo-locked)",
+      "digest": {
+        "sha256": "7a9058440660a7ca87747d8c441ce359543dc757daa6152d51071eaef67d1888"
+      }
+    }
+  ],
+  "predicateType": "https://av/rebuild-verified/v1",
+  "predicate": {
+    "layers": {
+      "C_host_cargo_locked": "PASS",
+      "B_nix": "RESIDUAL_NIX_UNAVAILABLE",
+      "A_docker_hermetic": "PASS"
+    },
+    "container_image": "rust:1.85-slim",
+    "network": "none",
+    "offline": true,
+    "verdict": "NOT_EVALUATED"
+  }
+}
