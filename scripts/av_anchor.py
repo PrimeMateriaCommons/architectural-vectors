@@ -5,7 +5,7 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.abspath(os.path.curdir)
 MANIFEST_PATH = os.path.join(ROOT, ".av", "seed-manifest.json")
 SHA_PATH = os.path.join(ROOT, ".av", "seed-manifest.sha256")
 
@@ -57,19 +57,24 @@ def sha256_file(path: str) -> str:
     return "sha256:" + h.hexdigest()
 
 
+def tracked_relpaths(path: str) -> list[str]:
+    """only git-tracked files under path"""
+    import subprocess
+    try:
+        out = subprocess.run(["git","-C",ROOT,"ls-files","--",path],
+                             capture_output=True, text=True, check=True).stdout
+    except subprocess.CalledProcessError:
+        out = ""
+    return [os.path.relpath(f, ROOT).replace(os.sep, "/") for f in out.splitlines() if f]
+
 def sha256_dir(path: str) -> str:
     pairs = []
-    for dirpath, dirnames, filenames in os.walk(path, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in {".git", "target", "__pycache__"})
-        dirnames[:] = [d for d in dirnames if not os.path.isdir(os.path.join(dirpath, d, ".git"))]
-        for fn in sorted(filenames):
-            full = os.path.join(dirpath, fn)
-            if os.path.islink(full):
-                rel = os.path.relpath(full, path).replace(os.sep, "/")
-                pairs.append(f"{rel}:symlink:{os.readlink(full)}\n")
-                continue
-            rel = os.path.relpath(full, path).replace(os.sep, "/")
-            pairs.append(f"{rel}:{sha256_file(full)}\n")
+    for rel in sorted(tracked_relpaths(path)):
+        full = os.path.join(ROOT, rel)
+        if os.path.islink(full):
+            pairs.append(f"{rel}:symlink:{os.readlink(full)}\n")
+            continue
+        pairs.append(f"{rel}:{sha256_file(full)}\n")
     pairs.sort()
     h = hashlib.sha256()
     for p in pairs:
@@ -93,7 +98,7 @@ def build_manifest() -> dict:
         })
     return {
         "schema_version": "1.0",
-        "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__/nested-git",
+        "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), git-tracked-only, excludes .git/target/__pycache__",
         "seed_root": ".av",
         "anchored_components": entries,
     }
