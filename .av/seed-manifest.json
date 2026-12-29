@@ -193,7 +193,7 @@
       "name": "registry",
       "kind": "dir",
       "description": "Read-only content-addressed av artifact mirror (Node/TS, dist build output not anchored)",
-      "uor_addr": "sha256:ee8a82f43a439634665820d42aa1360fa8fe03e219992f7ac78760d7071a61eb"
+      "uor_addr": "sha256:35c90c12387736e52f1f9d3842c7410d3a25c3bfc1ca54494ec69d1b83610b33"
     },
     {
       "name": "rust-main/src/version",
