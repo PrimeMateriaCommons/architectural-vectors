@@ -205,7 +205,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:893070ea58a141668d9e202e0a8c988da4dfbfa7d90577b9ff4fa5b38dea5082"
+      "uor_addr": "sha256:7077a63504f939f8ff2da5c2ce620be5d9b69867b3be9ea79dee387158c303ee"
     },
     {
       "name": "tools",
