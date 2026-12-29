@@ -90,7 +90,14 @@ Build the Rust driver from `copy-machine/` (`cargo build --offline`) if `bin/av`
 
 ## Opt-in resolution
 
-`.av` is resolved **only** by clients explicitly pointed at prime-server — either the DNS stub (`127.0.0.1:5354` via `/etc/resolver/av` or systemd-resolved `~av`) or the HTTP manifest endpoint (`GET /av/manifest?domain=`). Default OS resolvers do **not** know `.av`; no public resolver is configured. This is opt-in: installing prime-server's CA + pointing the resolver at `127.0.0.1:5354` is a deliberate client action, not a system default. See `docs/prime-server-interface.txt` for the evidence capture.
+`.av` is resolved **only** by clients explicitly pointed at prime-server — either the DNS stub (`127.0.0.1:5354` via `/etc/resolver/av` or systemd-resolved `~av`) or the HTTP manifest endpoint (`GET /av/manifest?domain=`). Default OS resolvers do **not** know `.av`; no public resolver is configured. This is opt-in: installing prime-server's CA + pointing the resolver at `127.0.0.1:5354` is a deliberate client action, not a system default. Concrete client setup (macOS): create `/etc/resolver/av` with exactly
+
+```
+nameserver 127.0.0.1
+port 5354
+```
+
+(Linux/systemd-resolved: `~av` stanza with `DNS 127.0.0.1` and `DNSStubListener=no` on the `av` namespace.) Without those lines the shim is HTTP-only. See `docs/prime-server-interface.txt` for the evidence capture, including the recorded runtime residual that `AvResolver` is in-memory (no kappa binding / no restart persistence) and that the record→`uor_addr`→artifact check runs at publish, not resolve.
 
 ## License
 

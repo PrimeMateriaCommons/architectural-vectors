@@ -139,7 +139,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:528cfd4cc49c685611ac817bf0ac414e21cbed4cf2edc4ffe475a574cd2ccf10"
+      "uor_addr": "sha256:ec71b1e6381f2f03886f6476643eed6a797e43ec918a0fa87bf5fd288b529ccc"
     },
     {
       "name": "docs/06_completed",

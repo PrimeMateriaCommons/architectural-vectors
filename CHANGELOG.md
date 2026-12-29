@@ -8,6 +8,12 @@ Condensed from repo `PLAN_v1.0.md` (archi-vectors `apps/architectural-vectors`).
 - `scripts/build-release.sh` + `scripts/verify-sdk.sh` (deterministic tarball, sorted manifest, optional ML-DSA signature).
 - SDK core excludes `rust-main/`, `av-adapters/` (separate bundle), `target/`, `node_modules/`, `kappa/`, `.git`.
 
+## 1.0.0-rc1.1 — domain.av layer (post-rc1)
+
+- `schemas/domain-av.schema.json` (av/domain/1), `docs/domain-av-contract.md`, `docs/prime-server-interface.txt` (evidence capture, interface of record), `domain.av/example.av`.
+- Recorded runtime residuals (not blockers): `AvResolver` is in-memory Map (no kappa binding / no restart persistence; record→`uor_addr`→artifact enforced at publish, not resolve); DNS shim `127.0.0.1:5354` not OS-wired (needs `/etc/resolver/av` `nameserver 127.0.0.1`/`port 5354`); live `/av/manifest` fail-closed read not yet exercised against a running server; `/av/manifest` returns no `uor_addr` field (check the record store, not `/av/manifest`).
+- SDK rc1 tarball (`dist/av-sdk-1.0.0-rc1.tar.gz`, aggregate `6933dc38…`) predates this layer — domain.av is post-rc1; next rc (rc2) includes it, after the live-resolve check.
+
 ## v1.0.23 — Anchor hardening
 
 - `av_anchor.py` hashes only git-tracked files (`git ls-files`-based `sha256_dir`, `dir_hash_algorithm: "git-tracked-only"`) so fresh-clone `--verify` reproduces the committed state.

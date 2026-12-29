@@ -55,3 +55,27 @@ Until `docs/prime-server-interface.txt` exists, the interface line was a residua
 - `cert_fingerprint` optional per-record; manifest-level `terminating_cert` fallback when prime-server terminates TLS for all names (current source: TLS on 8443, mTLS on sensitive routes).
 - `redirect` covers tinyurl case (`status: active`, `redirect: <target>`).
 - Revocation: `status: revoked` + optional `revoked_at`; rotation: new `uor_addr`, old → `rotating`.
+
+## Runtime residuals (evidence, captured 2026-12-29)
+
+1. **`AvResolver` is in-memory only.** `src/runtime/av_resolver.ts:133` — `registry = new Map<string, HoloArtifact>()`. `createPrimeServer` (`server.ts:133`) builds a fresh resolver per process; only the `defaultDomain` artifact is registered. No on-disk lookup, no kappa resolve. **Residual: records do not survive restart; the record→`uor_addr`→artifact chain is enforced at publish time (`/av/register`), not at resolve time (`/av/manifest` returns the registered artifact verbatim).** The one piece of new code the domain layer needs: a startup population step loading kappa records + manifest into the `AvResolver` map. `/av/manifest` (`server.ts:790-794`) returns `domain`/`artifactId`/`lipschitzBound`/`coneVerified`/`payload` — it does **not** return a `uor_addr` field, so a client-side record→artifact hash check must call `/api/domains` or the record store, not `/av/manifest`.
+2. **DNS shim is not OS-wired.** `src/dns/av_dns.ts` binds `127.0.0.1:5354`, answers A-loopback (`*.av → 127.0.0.1`), no name→content mapping. Concrete client setup (opt-in, macOS): create `/etc/resolver/av` containing exactly
+   ```
+   nameserver 127.0.0.1
+   port 5354
+   ```
+   (Linux/systemd-resolved: `~av` stanza with `DNS 127.0.0.1` + `DNSStubListener=no` on the `av` namespace). Without those lines, "clients point at prime-server" is HTTP-only. This is opt-in, not a system default.
+3. **Live `/av/manifest` not exercised (schema + 10 negative cases are offline).** Capture when prime-server is running:
+   ```bash
+   curl -sk 'https://127.0.0.1:8443/av/manifest?domain=prime-materia.av' | tee /tmp/manifest.json
+   # record -> uor_addr -> artifact hash match (fail-closed read)
+   python3 - <<'PY'
+   import json, hashlib
+   r = json.load(open('/tmp/manifest.json'))
+   print('domain:', r.get('domain'))
+   print('uor_addr field present:', 'uor_addr' in r)   # NOTE: /av/manifest has no uor_addr
+   print('payload:', json.dumps(r.get('payload'), sort_keys=True)[:200])
+   PY
+   ```
+   The fail-closed read (record → `uor_addr` → `sha256(bytes)==suffix`) is a **separate** check against the record store (`/api/domains` or kappa), because `/av/manifest` returns the in-memory artifact without a content hash.
+4. **SDK rc1 predates the domain layer** — see `docs/domain-av-contract.md` runtime residual 4 (changelog note or re-cut rc2 after the live-resolve check).
