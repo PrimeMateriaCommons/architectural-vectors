@@ -1,0 +1,15 @@
+{
+  "name": "av-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only content-addressed registry mirror for av artifacts (NOT a trust root)",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "node --experimental-strip-types --test 'tests/*.test.ts'"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

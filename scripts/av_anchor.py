@@ -64,6 +64,7 @@ DESCRIPTIONS = {
     "proofs": "Phase 2a Lean 4 Kuramoto schedule specification and proofs",
     "proofs.av": "Emitted per-theorem .lean.av receipts and manifest",
     "rust-main/src/version": "Pinned rustc compiler fork version (target)",
+    "registry": "Read-only content-addressed av artifact mirror (Node/TS, dist build output not anchored)",
     "schemas": "Phase 0 .tex #printaxiom -> .av proposition schema and lean-proof-av schema",
     "scripts": "Anchoring and determinism harness scripts",
     "tools": "Lean 4 lean_av_emit CLI tool",

@@ -190,6 +190,12 @@
       "uor_addr": "sha256:47d4553c09dc705bbb5c3fce247902ddd9377697a26c68737fab057dcc5f759f"
     },
     {
+      "name": "registry",
+      "kind": "dir",
+      "description": "Read-only content-addressed av artifact mirror (Node/TS, dist build output not anchored)",
+      "uor_addr": "sha256:52b56408a577df1038cce4d45ee73b4743ed0c452757871c875bb70f51583d2c"
+    },
+    {
       "name": "rust-main/src/version",
       "kind": "file",
       "description": "Pinned rustc compiler fork version (target)",
@@ -205,7 +211,7 @@
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:93f892ca6a7cb912d5a2383a6c7ea70f25d72af2fb179448524c5c5e9416b6c0"
+      "uor_addr": "sha256:083e2dea8a7e237aab4b86d2d6de3be7ffcac45990d4176b9658ccf0d5510c3d"
     },
     {
       "name": "tools",
