@@ -29,4 +29,6 @@ Signature verification shells out to `openssl pkeyutl -verify -pubin -inkey <tmp
 - `node --experimental-strip-types --test 'tests/*.test.ts'` (15 tests; needs `dist/` built via `npx tsc`)
 - `./scripts/registry-smoke.sh` (11 endpoint checks; needs `dist/` built)
 - Deploy: commit `dist/` or build on host (`npm ci` + `npx tsc`); `node dist/main.js` with `REGISTRY_ROOT=/path/to/registry/objects`. Build outputs (`dist/`, `node_modules/`) and the deploy store (`objects/`) are untracked so `av_anchor.py --verify` holds on fresh clones.
-- Clean-clone build: `tsc` needs `@types/node` from the parent `registrar/node_modules` (not a submodule). Use `npx tsc -p tsconfig.abs.json` (absolute typeRoots) in a clone, or `npm ci` in `registrar/` first. The committed `dist/` avoids this for deploy.
+- Clean-clone build: `npm ci` (installs `typescript`/`@types/node` as devDependencies) then `npm run build`. No parent-repo dependency.
+- Deploy runbook: `git pull` → `npm ci --omit=dev` → `REGISTRY_ROOT=<dir> node dist/main.js` (no `tsc` on host). Populate `objects/` via `scripts/registry-populate.sh` (deterministic copy of seed-manifest/.sha256/.kappa/proofs.av/mir.av manifests/keys). Verify: `/v1/health` `objects_indexed > 0` + `chain_verdict: NOT_EVALUATED`; `/v1/index` hashes resolve via `/v1/uor/`. Record host node/openssl versions + `REGISTRY_ROOT` layout in PLAN.
+- Drift check (CI/preflight): `npm run build && git diff --exit-code -- dist` fails if committed `dist/` != fresh build.
