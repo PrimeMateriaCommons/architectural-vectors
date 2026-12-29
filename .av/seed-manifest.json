@@ -139,7 +139,7 @@
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:46eaeaecdadcbe8a5cc8ef8936cd1ce629eaf2471850cb7ac9ba3c8ed78d96a5"
+      "uor_addr": "sha256:528cfd4cc49c685611ac817bf0ac414e21cbed4cf2edc4ffe475a574cd2ccf10"
     },
     {
       "name": "docs/06_completed",
@@ -205,7 +205,7 @@
       "name": "schemas",
       "kind": "dir",
       "description": "Phase 0 .tex #printaxiom -> .av proposition schema and lean-proof-av schema",
-      "uor_addr": "sha256:e90eaa6c966d900c0305ae57934dd387d9432a479a6f948235895969d29de05c"
+      "uor_addr": "sha256:81e3bd2b93a1b66aab0f80e1ab5812c86e996030037dc61afdae19c15a72cca0"
     },
     {
       "name": "scripts",
