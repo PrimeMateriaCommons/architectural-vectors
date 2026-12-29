@@ -6,10 +6,16 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": ["node"],
-    "typeRoots": ["../registrar/node_modules/@types"],
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "../registrar/node_modules/@types"
+    ],
     "outDir": "dist",
     "rootDir": "src"
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

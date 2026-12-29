@@ -1,5 +1,7 @@
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFile } from "node:child_process";
 import { join, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 
@@ -29,12 +31,16 @@ function send(res: ServerResponse, status: number, body: unknown, headers: Recor
 function readJsonBody(req: IncomingMessage, limit: number): Promise<string> {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks: Buffer[] = [];
+    let tooLarge = false;
     req.on("data", (c: Buffer) => {
       size += c.length;
-      if (size > limit) { reject(new Error("body too large")); req.destroy(); return; }
+      if (size > limit) { tooLarge = true; return; } // keep draining so the response can be sent
       chunks.push(c);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => {
+      if (tooLarge) { reject(new Error("body too large")); return; }
+      resolve(Buffer.concat(chunks).toString("utf8"));
+    });
     req.on("error", reject);
   });
 }
@@ -59,6 +65,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
 
   // content-addressed object store: GET/HEAD only
+  // malformed hash (well-formed /v1/uor/<something> but not 64 hex) -> 400
+  const malformed = /^\/v1\/uor\/(?!([0-9a-f]{64})$)\S+$/.test(p);
+  if (malformed) return send(res, 400, { error: "malformed hash" });
   const m = p.match(/^\/v1\/uor\/([0-9a-f]{64})$/);
   if (m) {
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { error: "method not allowed" });
@@ -95,9 +104,13 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     const actual = createHash("sha256").update(readFileSync(file)).digest("hex");
     // signature verify optional: shell out to openssl only if ML-DSA present (checked at startup)
     let signatureVerdict = "not_evaluated";
-    const sig = (JSON.parse(body) as { signature?: string; key_id?: string }).signature;
-    if (sig && MLDSA_SUPPORTED && process.env.OPENSSL_PATH) {
-      signatureVerdict = await verifySignature(file, sig);
+    const reqBody = JSON.parse(body) as { signature?: string; key_id?: string; pubkey?: string };
+    if (reqBody.signature && MLDSA_SUPPORTED) {
+      const sig = Buffer.from(reqBody.signature, "base64");
+      const pubPem = reqBody.pubkey ?? (existsSync(join(ROOT, "keys", `${reqBody.key_id ?? ""}.pem`))
+        ? readFileSync(join(ROOT, "keys", `${reqBody.key_id}.pem`), "utf8")
+        : "");
+      signatureVerdict = pubPem ? await verifySignature(file, sig, pubPem) : "unavailable";
     }
     return send(res, 200, { hash_ok: actual === uorAddr, signature_verdict: signatureVerdict, uor_addr: uorAddr, recomputed: actual });
   }
@@ -124,13 +137,40 @@ try {
   MLDSA_SUPPORTED = /ml-dsa/i.test(out);
 } catch { MLDSA_SUPPORTED = false; }
 
-async function verifySignature(file: string, sigB64: string): Promise<string> {
-  // stub: signature verification delegated out-of-process with timeout; not implemented in this read-only build
-  return "unavailable";
+const OPENSSL = process.env.OPENSSL_PATH ?? "openssl";
+
+function runOsslVerify(pubPem: string, data: Buffer, sig: Buffer): Promise<"ok" | "fail" | "unavailable"> {
+  const tmp = mkdtempSync(join(tmpdir(), "avreg-"));
+  const dataFile = join(tmp, "data.bin");
+  const sigFile = join(tmp, "sig.bin");
+  const pubFile = join(tmp, "pub.pem");
+  try {
+    writeFileSync(dataFile, data);
+    writeFileSync(sigFile, sig);
+    writeFileSync(pubFile, pubPem);
+  } catch {
+    try { rmSync(tmp, { recursive: true, force: true }); } catch {}
+    return Promise.resolve("unavailable");
+  }
+  return new Promise((resolve) => {
+    execFile(OPENSSL, [
+      "pkeyutl", "-verify", "-pubin", "-inkey", pubFile, "-rawin",
+      "-in", dataFile, "-sigfile", sigFile,
+    ], { timeout: HUB_TIMEOUT_MS, encoding: "utf8" }, (err, stdout, stderr) => {
+      // cleanup only after the callback: the temp dir must outlive the process invocation
+      try { rmSync(tmp, { recursive: true, force: true }); } catch {}
+      resolve(err ? "fail" : "ok");
+    });
+  });
+}
+
+async function verifySignature(file: string, sig: Buffer, pubPem: string): Promise<string> {
+  if (!MLDSA_SUPPORTED || !pubPem) return "unavailable";
+  return runOsslVerify(pubPem, readFileSync(file), sig);
 }
 
 const server = createServer((req, res) => {
-  Promise.resolve(handle(req, res)).catch(() => {
+  Promise.resolve(handle(req, res)).catch((e) => {
     if (!res.headersSent) send(res, 500, { error: "internal" });
     else res.end();
   });
