@@ -1,0 +1,13 @@
+{
+  "spec": "av/domain/1",
+  "fqdn": "prime-materia.av",
+  "uor_addr": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "status": "active",
+  "route": {
+    "adapter": "prime-server",
+    "path": "/av/manifest?domain=prime-materia.av"
+  },
+  "cert_fingerprint": "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+  "source": "docs/domain-av-contract.md",
+  "kappa": "kappa:prime-materia.av"
+}

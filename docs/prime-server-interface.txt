@@ -1,0 +1,57 @@
+# prime-server interface of record — evidence capture
+
+**Interface of record**: HTTP JSON `GET /av/manifest?domain=<name.av>` on `127.0.0.1:8443` (TLS, mTLS on sensitive routes) — Node/TS `createPrimeServer` (`registrar/prime-server/src/server.ts`).
+**Interface of record (DNS)**: UDP DNS server `*.av` → `127.0.0.1` A-loopback on `127.0.0.1:5354` (`registrar/prime-server/src/dns/av_dns.ts`, `startAvDnsServer`).
+**Interface NOT present**: plaintext port `:53` DNS server; `GET /resolve` (does not exist).
+
+## Status (evidence, captured 2026-12-29)
+
+| Probe | Result |
+|---|---|
+| `prime-server` process running? | No (no process, no listener) |
+| Port `:53` DNS listener? | No (systemd-resolved on `127.0.0.53`/`:5353` mDNS only) |
+| Port `:8443` TLS HTTPS listener? | No |
+| Port `:8080` HTTP listener? | No |
+| `GET /resolve?name=test.av`? | N/A — server not running |
+| `dig @127.0.0.1 -p 53 test.av A`? | N/A — no `:53` server |
+| `/etc/resolver/av` exists? | No (`ls /etc/resolver/` empty/absent) |
+
+## Route source of truth (read from source, not claimed)
+
+**Rust gateway** (`registrar/prime-server/src/main.rs`, axum):
+- Binds `0.0.0.0:8080` (default `--addr`).
+- Routes: `GET /health`, `GET /metrics`, `GET /`, tinyurl router.
+- Spawns Node `dist/server.js` as a child (`node dist/server.js`).
+- Gateway-only mode (`PRIME_GATEWAY_ONLY`) skips Node entirely.
+
+**Node/TS runtime** (`registrar/prime-server/src/main.ts`, `src/server.ts`):
+- `createPrimeServer({host, port, tls, dataDir, defaultDomain, upstreamUrl})`.
+- Defaults: `host=127.0.0.1`, `port=8443`, `tls=true`, `dnsPort=5354`, `defaultDomain=prime-materia.av`.
+- `server.listen(port, host)` — HTTP/HTTPS on 127.0.0.1:8443.
+- `startAvDnsServer({host, port: dnsPort})` — UDP DNS `*.av` → `127.0.0.1` on 127.0.0.1:5354.
+
+**Resolution route** (server.ts `GET /av/manifest`):
+- `?domain=<name.av>` query param, or `Host` header ending in `.av`, else `defaultDomain`.
+- Returns `domain`, `artifactId`, `lipschitzBound`, `coneVerified`, `payload` (JSON) — or `404 Unknown .av domain`.
+- Cone-verified HTML payload served at `GET /` when `Host` ends in `.av`.
+
+**`AvResolver.resolve(domain)`** (runtime/av_resolver.ts:145): in-memory `Map<domain, HoloArtifact>`, returns artifact or `undefined`. Registration via `resolver.register({id, domain, ...})`. No on-disk lookup, no kappa resolve — memory only.
+
+## Interface-of-record decision
+
+The two front doors are **inconsistent by design**: HTTP is source of truth for records (`/av/manifest`, mTLS-gated, cone-verified), DNS is a stub (`*.av` → `127.0.0.1`, A-loopback, no name→content mapping). There is **no** `GET /resolve` and **no** port `:53` DNS server in source.
+
+Options for the interface of record:
+1. **HTTP-only**: `GET /av/manifest?domain=` (or `/resolve`) is canonical; DNS shim is advisory only (A-loopback). No port 53.
+2. **Both**: HTTP source of truth + thin DNS shim on port 53 reading the same `AvResolver` map. Open-resolver/amplification risk — bind to client subnet only.
+3. **DNS-only**: port 53 server answers A/TXT/SRV from kappa records. Not present in source; would be new surface.
+
+Until `docs/prime-server-interface.txt` exists, the interface line was a residual, not a claim. It now exists: **option 1 (HTTP-only) matches current source**; option 2 requires new code (a port-53 DNS shim over the `AvResolver` map).
+
+## Downstream implications for `av/domain/1`
+
+- `route.adapter` enum: `prime-server` (HTTP manifest), `node.av` (Node runtime), `c.av` (C adapter). The `prime-server` adapter resolves via `GET /av/manifest`.
+- `uor_addr` → `sha256:` content hash; resolution check = record → `uor_addr` → artifact hash match; missing/mismatch → HALT (`verify-domain`).
+- `cert_fingerprint` optional per-record; manifest-level `terminating_cert` fallback when prime-server terminates TLS for all names (current source: TLS on 8443, mTLS on sensitive routes).
+- `redirect` covers tinyurl case (`status: active`, `redirect: <target>`).
+- Revocation: `status: revoked` + optional `revoked_at`; rotation: new `uor_addr`, old → `rotating`.

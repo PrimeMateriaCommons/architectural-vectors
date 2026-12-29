@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "av/domain/1",
+  "title": "av/domain/1 — sovereign .av domain record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "fqdn", "uor_addr", "status", "route"],
+  "properties": {
+    "spec":             { "const": "av/domain/1" },
+    "fqdn":             { "type": "string",
+                          "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+av$" },
+    "uor_addr":         { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "cert_fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "route":            { "type": "object",
+                          "required": ["adapter"],
+                          "properties": {
+                            "adapter": { "enum": ["node.av", "prime-server", "c.av"] },
+                            "path":    { "type": "string" } } },
+    "status":           { "enum": ["active", "revoked", "rotating"] },
+    "revoked_at":       { "type": "string", "format": "date-time" },
+    "redirect":         { "type": ["string", "null"] },
+    "source":           { "type": "string",
+                          "description": "two-way bind: relative path to the .md source" },
+    "kappa":            { "type": "string",
+                          "description": "κ-label (derived from uor_addr, manifest-only elsewhere)" }
+  }
+}

@@ -88,6 +88,10 @@ Build the Rust driver from `copy-machine/` (`cargo build --offline`) if `bin/av`
 - `rust-main`: pinned by version string `rustc 1.102.0-dev` in `av.lock`; stage1 build optional for consumers (600MB+ checkout excluded).
 - Adapters: shipped as separate bundle `av-sdk-adapters-<ver>.tar.gz` (19 heterogeneous toolchains); not part of this core SDK.
 
+## Opt-in resolution
+
+`.av` is resolved **only** by clients explicitly pointed at prime-server — either the DNS stub (`127.0.0.1:5354` via `/etc/resolver/av` or systemd-resolved `~av`) or the HTTP manifest endpoint (`GET /av/manifest?domain=`). Default OS resolvers do **not** know `.av`; no public resolver is configured. This is opt-in: installing prime-server's CA + pointing the resolver at `127.0.0.1:5354` is a deliberate client action, not a system default. See `docs/prime-server-interface.txt` for the evidence capture.
+
 ## License
 
 `CC BY SA 4.0` (Creative Commons Attribution-ShareAlike 4.0 International) for everything outside `08_portfolio`, per repo policy (`LICENSE`/`NOTICE` at AGI2 root). Attribution required; adaptations must remain under CC BY SA 4.0. Flag for governance: the ShareAlike condition means adaptations must be licensed identically — relevant if this SDK is embedded in third-party code (opposite side of the ADR-000 tension recorded at Gate E).
