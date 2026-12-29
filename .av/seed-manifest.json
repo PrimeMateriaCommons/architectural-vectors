@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), no symlinks, excludes .git/target/__pycache__/nested-git",
+  "dir_hash_algorithm": "sha256(sorted(relpath:file_sha256)), git-tracked-only, excludes .git/target/__pycache__",
   "seed_root": ".av",
   "anchored_components": [
     {
@@ -13,115 +13,115 @@
       "name": "av-adapters/c+.av",
       "kind": "dir",
       "description": "C++ adapter package (Makefile/Cargo build)",
-      "uor_addr": "sha256:4a5fb46d31b17755f50d0b3cb1805900a15c7c41e5d01911f7049c0c87003b78"
+      "uor_addr": "sha256:d7dc3f18bd5ae6f82657cec7d711d8475c3f8fde432e6724ed82a81f5b874674"
     },
     {
       "name": "av-adapters/c.av",
       "kind": "dir",
       "description": "C adapter package (CMake/cc build, 592K)",
-      "uor_addr": "sha256:09dd2761f05a056655c026cda0b125e1b3f5cf710437928fc8f7c953eabc67a5"
+      "uor_addr": "sha256:a1f656e7fcb221596d350a636ffb7f3a520cfc516878b6f5a5ab07c3d2cacfe9"
     },
     {
       "name": "av-adapters/cobol.av",
       "kind": "dir",
       "description": "COBOL adapter package",
-      "uor_addr": "sha256:d38d91b3b1d4ff220d823a94073494aaa9e33ecce9adc7ea06b2ec33d1f80efb"
+      "uor_addr": "sha256:ede1a5fc892d9fab8d79f8cb9c686d490e76a087474f3be6332c6741f5ee5c05"
     },
     {
       "name": "av-adapters/core.av",
       "kind": "dir",
       "description": "Core manifold adapter package",
-      "uor_addr": "sha256:3fb7486f6398bd64ddce72eab6855203cf0bad867d3c0a3462140d30339ecb84"
+      "uor_addr": "sha256:3818f6a48e072f996a8cacab3351105172ac08a7db64b8f5cc3f3b5d2b76b28e"
     },
     {
       "name": "av-adapters/exact_expansion_core.av",
       "kind": "dir",
       "description": "Exact expansion core adapter package",
-      "uor_addr": "sha256:e2e8f25cdd945601f4369c78664d57f6a92a7229e5cd8423bf1677950e40ecf7"
+      "uor_addr": "sha256:ed17d0bca9bc5663725ef6062e1e94fd404b1d0af89809e7d8923c86c6584687"
     },
     {
       "name": "av-adapters/go.av",
       "kind": "dir",
       "description": "Go adapter package (go build)",
-      "uor_addr": "sha256:90300ce92813333a70dac9e713833697736d025e6a7ff6bb4de3a2da3f54126d"
+      "uor_addr": "sha256:18c169dd17512ba8e77826d56e2742efbf5ba54c535679421cd3a684cdc26ac3"
     },
     {
       "name": "av-adapters/hardware_compilation.av",
       "kind": "dir",
       "description": "Hardware compilation adapter package",
-      "uor_addr": "sha256:70c798a1b57692f2e2a3d0f12dc70bd1e5b6e59cc56f36a7284b3b1ec7609ffa"
+      "uor_addr": "sha256:241ae60d8f1b93c61c23224bc92b0130beba9e71cd63379b76e958db7361de88"
     },
     {
       "name": "av-adapters/json.av",
       "kind": "dir",
       "description": "JSON adapter package (json.tool validation)",
-      "uor_addr": "sha256:c217f62c93334192c3e24585f3ff84a13549cb7d0c726a13c595404ee6756cce"
+      "uor_addr": "sha256:d5e134bf6c66a4583a3b5e1e96de539dfd330cabb85bed86978a27afe1db87c5"
     },
     {
       "name": "av-adapters/kubernetes.av",
       "kind": "dir",
       "description": "Kubernetes adapter package",
-      "uor_addr": "sha256:ea4dfab69afe5b90683d57fd659920d0e48348c4e4c1cd9e30a6049f55c4e0a8"
+      "uor_addr": "sha256:c3b7ff78885d46849dbd2c2b2df218afc59bde05ac2dfe78b274a4f3f7a9366c"
     },
     {
       "name": "av-adapters/micro_python.av",
       "kind": "dir",
       "description": "MicroPython adapter package",
-      "uor_addr": "sha256:7eb0e763bd3e6185a9493835d0adf126967c7455b2be7adbf75978647b84d42b"
+      "uor_addr": "sha256:7cf9c2a3bb3595dd3024132524dccff434a63ecef32d0d26d96bca404cccbee5"
     },
     {
       "name": "av-adapters/ndk.av",
       "kind": "dir",
       "description": "Android NDK adapter package (ndk-build)",
-      "uor_addr": "sha256:4d33697feb02325a1bd0f5c4bf2d4d73babcdabe9f2f2c7a2ff2f55fb97534a4"
+      "uor_addr": "sha256:706b762e6a628758a229bf731b5591a7b32391ac7a1862164058bdfcf500b308"
     },
     {
       "name": "av-adapters/node.av",
       "kind": "dir",
       "description": "Node.js adapter package (tsc/node)",
-      "uor_addr": "sha256:98468c25c429a5dddfeebb2a8a486e8dc4bf0cc3e5abf312174f4aed36a02dff"
+      "uor_addr": "sha256:0f72ce91dd4fd4a561563c1055772fa1b476b74af4a0f8b0332da1caaecadac1"
     },
     {
       "name": "av-adapters/png.av",
       "kind": "dir",
       "description": "PNG adapter package (canonical; drifts tracked)",
-      "uor_addr": "sha256:04e4d6808f16fd30ba991bdc545d7596aea3b90d93ebae6e5f3191c5748ab397"
+      "uor_addr": "sha256:f56007ec001a520c317db3e52192a4341a42469f9e49e3880ca3851fb0d04393"
     },
     {
       "name": "av-adapters/protocol_compiler.av",
       "kind": "dir",
       "description": "Protocol compiler adapter package (1.1M)",
-      "uor_addr": "sha256:32b2548e721209b224219dd07d85f1b3d5af35b9a1dfcf045e8ed01323898bbb"
+      "uor_addr": "sha256:58056f4d5016e9e17f73f3fd1e3e64b5a2c85bc57e7ba0dfa0ba9a045c726b4d"
     },
     {
       "name": "av-adapters/ruby_rails.av",
       "kind": "dir",
       "description": "Ruby on Rails adapter package",
-      "uor_addr": "sha256:a4d9fa52c426622bdd3c7b4e9e2aeaacf069a2690a659ee1417bf97fe89c0372"
+      "uor_addr": "sha256:78521d06df0e4a95a68133f5ce45a73424611a3b54d7572a5586731cf36ef24c"
     },
     {
       "name": "av-adapters/rust.av",
       "kind": "dir",
       "description": "Rust adapter package (excludes nested git repos)",
-      "uor_addr": "sha256:00a5f4340b3d831cf8796de27704d052330551a67a393d9ee8a38c4a3752fd6c"
+      "uor_addr": "sha256:4f13851f2874fb3e08d1f2121a04b3dc7254403d236c7dacd7fd0d80931ae0a0"
     },
     {
       "name": "av-adapters/tex.av",
       "kind": "dir",
       "description": "TeX adapter package (tectonic)",
-      "uor_addr": "sha256:4a449cf510c3dd81762918e9436da9dee8787575762350c3a7ece16fd1fb48c1"
+      "uor_addr": "sha256:de44eb33a57871d6f13dc7396379b4ed3d52a0b120ea2f4d03c666b05d107568"
     },
     {
       "name": "av-adapters/typescript.av",
       "kind": "dir",
       "description": "TypeScript adapter package (tsc --noEmit)",
-      "uor_addr": "sha256:f1e09e50281ba3f5dca8c4d067ab350edd6ae5be6ceabf386e4566fdcd8d9ac9"
+      "uor_addr": "sha256:11dd6ba2f0beb1e32b509e3bc49dda3508c7990685948469fcd74f0516ea4cd4"
     },
     {
       "name": "av-adapters/wasm.av",
       "kind": "dir",
       "description": "Wasm adapter package (cargo wasm32)",
-      "uor_addr": "sha256:bb9cee62efdc4166cbc9078d0a74e0299c7bb46337340640c69a2ab77d5dff9b"
+      "uor_addr": "sha256:e84a2da7fff0b459cec9457ac0cd9f6885fab43f1267fdecc53e2472a2c35f03"
     },
     {
       "name": "av.lock",
@@ -133,43 +133,43 @@
       "name": "copy-machine",
       "kind": "dir",
       "description": "Copy Machine pipeline driver (av-scan -> av-compile -> av-gen -> av-sync)",
-      "uor_addr": "sha256:a3f29602bbe39e2f00106ec4ba6e1893f1162a7426e00350e5e572132301fa7f"
+      "uor_addr": "sha256:106dd12271aac93dd061a2a3991b5488c9a8032fcc6cf97f6cfd7337b16d2f72"
     },
     {
       "name": "docs",
       "kind": "dir",
       "description": "Architectural-vectors documentation",
-      "uor_addr": "sha256:ed8e6bfc9ee1cc11b2052d6593cd4f7574a18713e32fafddf768c67960bd6575"
+      "uor_addr": "sha256:46eaeaecdadcbe8a5cc8ef8936cd1ce629eaf2471850cb7ac9ba3c8ed78d96a5"
     },
     {
       "name": "docs/06_completed",
       "kind": "dir",
       "description": "Phase 5 completed ADRs (ADR-0265\u20130273: NANDA attestation closeout)",
-      "uor_addr": "sha256:370b6c76e0cd24b3982854f465caccd8ed3c65e6ba7e3e5192342dcd3741c0a9"
+      "uor_addr": "sha256:39dbf049a7c9be30a5006bfbcaf14709a86c7d4326abd8b4b49ffe619573a561"
     },
     {
       "name": "fixtures",
       "kind": "dir",
       "description": "Phase 2b 100-vector dyadic schedule fixtures",
-      "uor_addr": "sha256:f720655f2c70c830b914fbc7bb893bf253b7cfdfd86dd840bd97b203c6120165"
+      "uor_addr": "sha256:9142399fbe5a89fd56d48a5b966ff7aac0ef93aa799b32999e26ca0553ba3a28"
     },
     {
       "name": "guardrails",
       "kind": "dir",
       "description": "Phase 1 OSCAL/NIST/DoD control-to-theorem mapping table and validator",
-      "uor_addr": "sha256:a60deb2dccf52a6c82fe5c570b45b736279f5b05af1a9351990cdd3babe83de5"
+      "uor_addr": "sha256:a260106c55cbd3523c1edb2973f6c561f6c5f8badbe545d5f5f44570e1cc82e5"
     },
     {
       "name": "library",
       "kind": "dir",
       "description": "Lean 4 libraries including LeanAv emit adapter",
-      "uor_addr": "sha256:d2468191ff6b1d4a8d506ee0e52fe48d1b415249df3bc5a2f968db08a0d99632"
+      "uor_addr": "sha256:ebcf3dac6ab6eb1977053d85e4064e30c71a7714729f1588849c697d8adf8c77"
     },
     {
       "name": "mir.av",
       "kind": "dir",
       "description": "Phase 3 MIR capture receipts and manifest",
-      "uor_addr": "sha256:043f02bcc241ab3051e5ff1ef6b76fb5dccb7e1c20d1c57dd2fd4e1417d080b4"
+      "uor_addr": "sha256:de551b1a5f37b9f6c852601d65592f9d6a1b94944c867f6608facb4c48d2a7d8"
     },
     {
       "name": "preflight.sh",
@@ -181,13 +181,13 @@
       "name": "proofs",
       "kind": "dir",
       "description": "Phase 2a Lean 4 Kuramoto schedule specification and proofs",
-      "uor_addr": "sha256:8569ed4475a00c47d539b71ebfe65533a531a39ce8dcf82c589ff2a320191a15"
+      "uor_addr": "sha256:f1e244f8609fd9275a324a67ed0467e5537e269a7731077540907aa77726b3c1"
     },
     {
       "name": "proofs.av",
       "kind": "dir",
       "description": "Emitted per-theorem .lean.av receipts and manifest",
-      "uor_addr": "sha256:bc10f10913310e55ed4cc999e775bf4809c340fd861d94acd0b5cfd9c4476bc6"
+      "uor_addr": "sha256:47d4553c09dc705bbb5c3fce247902ddd9377697a26c68737fab057dcc5f759f"
     },
     {
       "name": "rust-main/src/version",
@@ -199,19 +199,19 @@
       "name": "schemas",
       "kind": "dir",
       "description": "Phase 0 .tex #printaxiom -> .av proposition schema and lean-proof-av schema",
-      "uor_addr": "sha256:3dbec203af9a811095813a72d041bed20a6ae5fc9bba711dd0b7733c2e461faf"
+      "uor_addr": "sha256:e90eaa6c966d900c0305ae57934dd387d9432a479a6f948235895969d29de05c"
     },
     {
       "name": "scripts",
       "kind": "dir",
       "description": "Anchoring and determinism harness scripts",
-      "uor_addr": "sha256:ef36baf296aeaff42001266266116cf7a323d80cfbfa10558fca2447af470f69"
+      "uor_addr": "sha256:208bb788fa4d8bf231da3014646f1f68ac97752b3c07fd555cabedecfbf824ae"
     },
     {
       "name": "tools",
       "kind": "dir",
       "description": "Lean 4 lean_av_emit CLI tool",
-      "uor_addr": "sha256:ae8e28b180030eb12d7e774b6befcba3bea501c2c5c664116f510f21de44547d"
+      "uor_addr": "sha256:283bdb88fbf230a82de75ea70740ed9bbac825fdad347a39e105cf2da4743e56"
     }
   ]
 }
