@@ -1,0 +1,16 @@
+name = "lean_av_emit"
+version = "0.1.0"
+defaultTargets = ["lean_av_emit"]
+
+[[require]]
+name = "LeanAv"
+path = "../../library/LeanAv"
+
+[[require]]
+name = "Phase2a"
+path = "../../proofs/phase2a"
+
+[[lean_exe]]
+name = "lean_av_emit"
+root = "Main"
+supportInterpreter = true
