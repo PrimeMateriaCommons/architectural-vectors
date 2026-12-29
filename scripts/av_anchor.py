@@ -3,9 +3,30 @@
 import hashlib
 import json
 import os
+import subprocess
 import sys
 
-ROOT = os.path.abspath(os.path.curdir)
+def discover_root() -> str:
+    """Resolve the repository root robustly.
+
+    Preference order: ``git rev-parse --show-toplevel`` (works from any
+    subdirectory of a git work tree), then the directory two levels above
+    this file (the layout-invariant root). Fails loudly outside a repo so
+    the anchor never silently writes a manifest at the wrong root.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        if out:
+            return os.path.abspath(out)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.path.abspath(os.path.join(here, os.pardir))
+
+ROOT = discover_root()
 MANIFEST_PATH = os.path.join(ROOT, ".av", "seed-manifest.json")
 SHA_PATH = os.path.join(ROOT, ".av", "seed-manifest.sha256")
 
@@ -65,7 +86,9 @@ def tracked_relpaths(path: str) -> list[str]:
                              capture_output=True, text=True, check=True).stdout
     except subprocess.CalledProcessError:
         out = ""
-    return [os.path.relpath(f, ROOT).replace(os.sep, "/") for f in out.splitlines() if f]
+    # git ls-files paths are already repo-relative; use them directly (abspath on
+    # a relative path would fold CWD into it, breaking subdirectory invocation).
+    return [f.replace(os.sep, "/") for f in out.splitlines() if f]
 
 def sha256_dir(path: str) -> str:
     pairs = []
