@@ -90,4 +90,4 @@ Build the Rust driver from `copy-machine/` (`cargo build --offline`) if `bin/av`
 
 ## License
 
-`CC-BY-NC-ND-4.0` (`LICENSE` + `NOTICE` included, repo-root). No derivatives, no commercial use; derivative works are not permitted — this is the NoDerivatives side of Gate E (`LICENSE`/`NOTICE`/`DATA-LICENSE` agree; grep returns only CC-BY-NC-ND). Flag for governance: an SDK consumable by third-party code carries a NoDerivatives restriction (opposite side of the ADR-000 tension); embedding in third-party code is not permitted under this license.
+`CC BY SA 4.0` (Creative Commons Attribution-ShareAlike 4.0 International) for everything outside `08_portfolio`, per repo policy (`LICENSE`/`NOTICE` at AGI2 root). Attribution required; adaptations must remain under CC BY SA 4.0. Flag for governance: the ShareAlike condition means adaptations must be licensed identically — relevant if this SDK is embedded in third-party code (opposite side of the ADR-000 tension recorded at Gate E).
