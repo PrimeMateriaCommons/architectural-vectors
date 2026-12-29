@@ -9,9 +9,6 @@
     "types": [
       "node"
     ],
-    "typeRoots": [
-      "../registrar/node_modules/@types"
-    ],
     "outDir": "dist",
     "rootDir": "src"
   },
